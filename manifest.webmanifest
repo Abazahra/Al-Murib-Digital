@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Al-Mu'rib Digital",
+  "short_name": "Al-Mu'rib",
+  "description": "Analisis kitab gundul, Nahwu, Sharaf dan Balaghah.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f3e8",
+  "theme_color": "#064e3b",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

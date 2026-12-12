@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#064e3b">
+    <meta name="description" content="Aplikasi analisis kitab gundul: harakat, Nahwu, Sharaf, Balaghah, Tafsir dan Hadis.">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+    <link rel="apple-touch-icon" href="./icons/icon.svg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Al-Mu'rib Digital — Aplikasi HP Nahwu & Sharaf</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter untuk UI & Amiri untuk Teks Arab Klasik -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        parchment: {
+                            50: '#fdfcf8',
+                            100: '#f7f3e8',
+                            200: '#efe6d0',
+                            300: '#e2d1ae',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .arabic-text {
+            font-family: 'Amiri', serif;
+            line-height: 2.1;
+        }
+        .arabic-word-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .arabic-word-btn:hover {
+            transform: translateY(-2px);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-parchment-100 text-slate-800 min-h-screen flex justify-center selection:bg-emerald-200">
+
+    <!-- App Container (Mobile-First Shell) -->
+    <div class="w-full max-w-2xl bg-parchment-50 min-h-screen flex flex-col shadow-xl border-x border-parchment-200 relative pb-20">
+
+        <!-- App Top Bar -->
+        <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-30 border-b border-emerald-800">
+            <div class="px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
+                        <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-bold text-base tracking-tight">Al-Mu'rib Digital</h1>
+                            <span class="arabic-text text-amber-300 text-base font-bold leading-none">المُعْرِبُ الرَّقْمِيُّ</span>
+                        </div>
+                        <p class="text-[11px] text-emerald-200">Kitab Gundul • Nahwu, Sharaf & Balaghah</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button onclick="switchAppTab('settings')" id="headerApiBtn" class="text-xs bg-emerald-800 active:bg-emerald-700 text-emerald-100 px-2.5 py-2 rounded-xl border border-emerald-700 flex items-center gap-1 transition" title="Pengaturan API Key">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span class="hidden sm:inline">API Key</span>
+                    </button>
+                    <button onclick="switchAppTab('analyze'); clearInput();" class="text-xs bg-emerald-800 active:bg-emerald-700 text-emerald-100 px-3 py-2 rounded-xl border border-emerald-700 flex items-center gap-1 transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span>Baru</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- VIEW 1: HALAMAN UTAMA (ANALISIS) -->
+        <main id="view-analyze" class="flex-1 px-3.5 py-4 space-y-4">
+
+            <!-- Input Card -->
+            <section class="bg-white rounded-2xl shadow-xs border border-parchment-200 p-4">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <label for="arabicInput" class="font-semibold text-slate-800 flex items-center gap-1.5 text-sm">
+                        <i data-lucide="pen-tool" class="w-4 h-4 text-emerald-700"></i>
+                        <span>Teks Arab Gundul</span>
+                    </label>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="toggleKeyboard()" class="text-xs bg-parchment-100 active:bg-parchment-200 text-slate-700 px-2.5 py-1.5 rounded-lg border border-parchment-300 flex items-center gap-1 transition">
+                            <i data-lucide="keyboard" class="w-3.5 h-3.5 text-emerald-700"></i>
+                            <span>Keyboard</span>
+                        </button>
+                        <button onclick="clearInput()" class="text-xs text-slate-500 active:text-red-600 px-2 py-1.5 rounded-lg transition">
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Textarea Arab -->
+                <div class="relative">
+                    <textarea 
+                        id="arabicInput" 
+                        dir="rtl" 
+                        lang="ar"
+                        rows="2"
+                        placeholder="اكتب الجملة العربية هنا... (Contoh: ضرب زيد عمرا)"
+                        class="w-full arabic-text text-2xl p-3.5 rounded-xl bg-parchment-50 border-2 border-parchment-200 focus:border-emerald-600 focus:bg-white focus:outline-none transition text-slate-900 placeholder:text-slate-400 placeholder:text-base"
+                    ></textarea>
+                </div>
+
+                <!-- Virtual Arabic Keyboard (Collapsible) -->
+                <div id="virtualKeyboard" class="hidden mt-2.5 p-2.5 bg-parchment-100 rounded-xl border border-parchment-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-medium text-slate-600">Huruf Hijaiyah</span>
+                        <button onclick="toggleKeyboard()" class="text-xs text-slate-500 px-1.5 py-0.5">Tutup ✕</button>
+                    </div>
+                    <div id="keyboardKeys" dir="rtl" class="grid grid-cols-8 sm:grid-cols-10 gap-1">
+                        <!-- Keys injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Horizontal Scrollable Example Chips -->
+                <div class="mt-3">
+                    <span class="text-[11px] text-slate-500 font-medium block mb-1.5">Contoh Cepat (Geser):</span>
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                        <button onclick="setExample('ضرب زيد عمرا')" class="arabic-text text-base bg-parchment-100 active:bg-emerald-100 border border-parchment-200 px-3 py-1 rounded-full shrink-0 transition">
+                            ضرب زيد عمرا
+                        </button>
+                        <button onclick="setExample('إن الله غفور رحيم')" class="arabic-text text-base bg-parchment-100 active:bg-emerald-100 border border-parchment-200 px-3 py-1 rounded-full shrink-0 transition">
+                            إن الله غفور رحيم
+                        </button>
+                        <button onclick="setExample('اهدنا الصراط المستقيم')" class="arabic-text text-base bg-parchment-100 active:bg-emerald-100 border border-parchment-200 px-3 py-1 rounded-full shrink-0 transition">
+                            اهدنا الصراط المستقيم
+                        </button>
+                        <button onclick="setExample('العلم نور يهدي إلى الحق')" class="arabic-text text-base bg-parchment-100 active:bg-emerald-100 border border-parchment-200 px-3 py-1 rounded-full shrink-0 transition">
+                            العلم نور يهدي إلى الحق
+                        </button>
+                        <button onclick="setExample('الكلام هو اللفظ المركب المفيد بالوضع')" class="arabic-text text-base bg-parchment-100 active:bg-emerald-100 border border-parchment-200 px-3 py-1 rounded-full shrink-0 transition">
+                            الكلام هو اللفظ المركب...
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Full-Width Mobile Action Button -->
+                <button 
+                    id="analyzeBtn"
+                    onclick="analyzeText()" 
+                    class="w-full mt-3 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-semibold py-3.5 px-5 rounded-xl shadow-sm flex items-center justify-center gap-2 transition cursor-pointer text-sm"
+                >
+                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                    <span>Beri Harakat & Bedah I'rab</span>
+                </button>
+            </section>
+
+            <!-- Error / Message Box -->
+            <div id="messageBox" class="hidden rounded-xl p-3.5 border flex items-start gap-2.5">
+                <i id="messageIcon" data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                <div class="flex-1 text-xs leading-relaxed" id="messageText"></div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden bg-white rounded-2xl border border-parchment-200 p-8 text-center space-y-3">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 animate-pulse">
+                    <i data-lucide="book-open" class="w-6 h-6 animate-bounce"></i>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-slate-800 text-base">Menganalisis Teks & Kitab...</h3>
+                    <p class="text-xs text-slate-500 mt-1">Menyusun harakat, I'rab Nahwu, Tashrif Sharaf, Balaghah & Tafsir.</p>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div id="resultSection" class="hidden space-y-4">
+
+                <!-- 1. Hasil Tasykil Lengkap & Terjemahan -->
+                <section class="bg-gradient-to-br from-emerald-900 to-emerald-950 text-white rounded-2xl p-4 shadow-md border border-emerald-800">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-[11px] uppercase tracking-wider font-semibold bg-emerald-800/80 text-amber-300 px-2.5 py-1 rounded-full border border-emerald-700">
+                            Hasil Tasykil
+                        </span>
+                        <button onclick="copyVocalized()" class="text-xs bg-white/10 active:bg-white/25 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span id="copyBtnText">Salin Arab</span>
+                        </button>
+                    </div>
+
+                    <!-- Teks Arab Berharakat (Tap per kata) -->
+                    <div class="mb-3">
+                        <p class="text-[11px] text-emerald-200 mb-2 flex items-center gap-1">
+                            <i data-lucide="hand" class="w-3.5 h-3.5 text-amber-300"></i>
+                            <span>Ketuk kata di bawah untuk melihat rincian I'rab:</span>
+                        </p>
+                        <div id="interactiveWordsContainer" dir="rtl" class="flex flex-wrap gap-2 p-3 rounded-xl bg-emerald-950/60 border border-emerald-800/80 items-center">
+                            <!-- Word buttons injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Terjemahan & Struktur Kalimat -->
+                    <div class="space-y-2 pt-2.5 border-t border-emerald-800/80 text-xs">
+                        <div class="bg-emerald-950/40 p-3 rounded-xl border border-emerald-800/60">
+                            <span class="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold block mb-0.5">Terjemahan Makna</span>
+                            <p id="translationText" class="text-white font-medium text-sm leading-relaxed"></p>
+                        </div>
+                        <div class="bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-800/60 flex items-center justify-between">
+                            <span class="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold">Struktur Jumlah</span>
+                            <p id="sentenceTypeText" class="text-amber-300 font-semibold text-xs"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Kartu Detail Kata Terpilih (Dengan Swipe & Mobile Sub-Tabs) -->
+                <section id="wordDetailPanel" class="bg-white rounded-2xl shadow-xs border border-parchment-200 overflow-hidden">
+                    <!-- Header Kartu Kata + Navigasi Geser -->
+                    <div class="bg-parchment-100 p-4 border-b border-parchment-200">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span id="wordCounter" class="text-xs font-semibold text-emerald-900 bg-emerald-100/80 px-2.5 py-1 rounded-full"></span>
+                            <div class="flex items-center gap-1.5">
+                                <button id="prevWordBtn" onclick="prevWord()" class="p-2 rounded-xl bg-white active:bg-parchment-200 disabled:opacity-40 border border-parchment-300 text-slate-700 transition" aria-label="Kata Sebelumnya">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <button id="nextWordBtn" onclick="nextWord()" class="p-2 rounded-xl bg-white active:bg-parchment-200 disabled:opacity-40 border border-parchment-300 text-slate-700 transition" aria-label="Kata Berikutnya">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3.5">
+                            <div class="bg-emerald-900 text-amber-300 px-4 py-2 rounded-xl border border-emerald-800 shrink-0">
+                                <span id="detailWordArabic" dir="rtl" class="arabic-text text-3xl font-bold"></span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span id="detailWordCategory" class="text-[11px] font-bold uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md"></span>
+                                    <span id="detailIrabSummary" class="text-[11px] font-semibold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-md"></span>
+                                </div>
+                                <p id="detailWordMeaning" class="text-sm font-bold text-slate-800 mt-1 truncate"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Sub-Tabs untuk Rincian Ilmu -->
+                    <div class="grid grid-cols-4 bg-slate-50 border-b border-slate-200 text-xs font-semibold">
+                        <button onclick="switchDetailTab('nahwu')" id="dtab-nahwu" class="py-3 px-1 text-center border-b-2 border-emerald-700 text-emerald-800 bg-white transition">
+                            Nahwu
+                        </button>
+                        <button onclick="switchDetailTab('sharaf')" id="dtab-sharaf" class="py-3 px-1 text-center border-b-2 border-transparent text-slate-500 transition">
+                            Sharaf
+                        </button>
+                        <button onclick="switchDetailTab('makna')" id="dtab-makna" class="py-3 px-1 text-center border-b-2 border-transparent text-slate-500 transition">
+                            Makna
+                        </button>
+                        <button onclick="switchDetailTab('kitab')" id="dtab-kitab" class="py-3 px-1 text-center border-b-2 border-transparent text-slate-500 transition">
+                            Kitab
+                        </button>
+                    </div>
+
+                    <!-- Tab Content 1: Ilmu Nahwu -->
+                    <div id="dpanel-nahwu" class="p-4 space-y-3.5">
+                        <div class="grid grid-cols-2 gap-2.5 text-xs">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[11px] text-slate-500 block">Kedudukan (Mawqi')</span>
+                                <span id="nahwuPosition" class="font-bold text-slate-800 mt-0.5 block text-sm"></span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[11px] text-slate-500 block">Hukum I'rab / Bina'</span>
+                                <span id="nahwuCase" class="font-bold text-emerald-800 mt-0.5 block text-sm"></span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[11px] text-slate-500 block">Tanda I'rab ('Alamah)</span>
+                                <span id="nahwuSign" class="font-semibold text-slate-800 mt-0.5 block"></span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[11px] text-slate-500 block">'Amil Pengaruh</span>
+                                <span id="nahwuAmil" class="font-semibold text-slate-800 mt-0.5 block"></span>
+                            </div>
+                        </div>
+
+                        <div class="bg-parchment-50 p-3.5 rounded-xl border border-parchment-200 space-y-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">Redaksi I'rab Lengkap</span>
+                            <p id="nahwuFullIrabArabic" dir="rtl" class="arabic-text text-xl text-slate-900 font-bold text-right"></p>
+                            <p id="nahwuFullIrabIndo" class="text-xs text-slate-600 leading-relaxed pt-1.5 border-t border-parchment-200"></p>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content 2: Ilmu Sharaf -->
+                    <div id="dpanel-sharaf" class="hidden p-4 space-y-3.5">
+                        <div class="grid grid-cols-2 gap-2.5 text-xs">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[11px] text-slate-500 block">Shighah (Bentuk)</span>
+                                <span id="sharafShighah" class="font-bold text-slate-800 mt-0.5 block text-sm"></span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[11px] text-slate-500 block">Wazan (Timbangan)</span>
+                                <span id="sharafWazan" dir="rtl" class="arabic-text text-lg font-bold text-amber-800 block leading-tight"></span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[11px] text-slate-500 block">Akar Kata (Jadzr)</span>
+                                <span id="sharafRoot" dir="rtl" class="arabic-text text-lg font-bold text-slate-800 block leading-tight"></span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[11px] text-slate-500 block">Jenis Bina'</span>
+                                <span id="sharafBina" class="font-semibold text-slate-800 mt-0.5 block"></span>
+                            </div>
+                        </div>
+
+                        <div class="bg-parchment-50 p-3.5 rounded-xl border border-parchment-200 space-y-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">Tashrif Istilahi & Keterangan Bab</span>
+                            <p id="sharafTashrif" dir="rtl" class="arabic-text text-xl text-slate-900 font-bold text-right"></p>
+                            <p id="sharafNote" class="text-xs text-slate-600 leading-relaxed pt-1.5 border-t border-parchment-200"></p>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content 3: Makna Balaghah, Tafsir, Hadis & Peristiwa -->
+                    <div id="dpanel-makna" class="hidden p-4 space-y-3 bg-amber-50/40">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-amber-950">Uslub & Balaghah</span>
+                            <span id="balaghahStyleBadge" class="text-[11px] font-semibold bg-amber-800 text-amber-100 px-2.5 py-0.5 rounded-full"></span>
+                        </div>
+
+                        <div class="bg-white p-3.5 rounded-xl border border-amber-200/80 space-y-1">
+                            <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase text-amber-800">
+                                <i data-lucide="feather" class="w-3.5 h-3.5"></i>
+                                <span>Ilmu Balaghah & Bayan</span>
+                            </div>
+                            <p id="balaghahBayanText" class="text-xs text-slate-700 leading-relaxed"></p>
+                        </div>
+
+                        <div class="bg-white p-3.5 rounded-xl border border-amber-200/80 space-y-1.5">
+                            <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase text-emerald-800">
+                                <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i>
+                                <span>Maksud dalam Tafsir & Hadis</span>
+                            </div>
+                            <p id="tafsirHadithText" class="text-xs text-slate-700 leading-relaxed"></p>
+                            <p id="tafsirHadithDalil" dir="rtl" class="arabic-text text-lg text-emerald-950 font-bold pt-1.5 border-t border-slate-100"></p>
+                        </div>
+
+                        <div id="relatedEventContainer" class="bg-white p-3.5 rounded-xl border border-amber-200/80 space-y-1">
+                            <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase text-rose-800">
+                                <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                                <span>Peristiwa Terkait (Asbabun Nuzul / Sirah)</span>
+                            </div>
+                            <p id="relatedEventText" class="text-xs text-slate-700 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content 4: Rujukan Kitab -->
+                    <div id="dpanel-kitab" class="hidden p-4 space-y-3 bg-emerald-50/50">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <span class="text-xs font-bold text-emerald-950">Sumber Rujukan</span>
+                            <span id="kitabSourceBadge" class="text-[11px] font-semibold bg-emerald-800 text-amber-200 px-2.5 py-0.5 rounded-full"></span>
+                        </div>
+                        
+                        <div class="bg-white p-3.5 rounded-xl border border-emerald-200/80">
+                            <p id="kitabQuoteArabic" dir="rtl" class="arabic-text text-xl text-emerald-950 font-bold text-right"></p>
+                        </div>
+
+                        <p id="kitabDefinitionIndo" class="text-xs text-slate-700 leading-relaxed bg-white p-3.5 rounded-xl border border-emerald-100"></p>
+                    </div>
+                </section>
+
+                <!-- 3. Daftar Ringkas Seluruh Kata (Mobile Card List) -->
+                <section class="bg-white rounded-2xl shadow-xs border border-parchment-200 overflow-hidden">
+                    <div class="px-4 py-3 bg-parchment-100 border-b border-parchment-200 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                            <i data-lucide="list-tree" class="w-4 h-4 text-emerald-700"></i>
+                            <span>Ringkasan Semua Kata</span>
+                        </h3>
+                        <span class="text-[11px] text-slate-500">Ketuk untuk pilih</span>
+                    </div>
+                    <div id="summaryMobileList" class="divide-y divide-slate-100">
+                        <!-- Mobile word summary cards injected via JS -->
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- VIEW 2: RIWAYAT BELAJAR (TERSMPAN DI HP) -->
+        <section id="view-history" class="hidden flex-1 px-3.5 py-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="font-bold text-base text-emerald-950">Riwayat Belajar</h2>
+                    <p class="text-xs text-slate-500">Tersimpan otomatis di perangkat Anda</p>
+                </div>
+                <button onclick="clearHistory()" class="text-xs text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100 font-medium">
+                    Hapus Semua
+                </button>
+            </div>
+            <div id="historyListContainer" class="space-y-2.5">
+                <!-- History items injected via JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 3: REFERENSI KITAB -->
+        <section id="view-kitab" class="hidden flex-1 px-3.5 py-4 space-y-3">
+            <div>
+                <h2 class="font-bold text-base text-emerald-950 flex items-center gap-2">
+                    <i data-lucide="library" class="w-5 h-5 text-emerald-700"></i>
+                    <span>Kitab Rujukan Mu'tabarah</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Landasan keilmuan Nahwu, Sharaf, Balaghah & Tafsir aplikasi ini</p>
+            </div>
+
+            <div class="space-y-2.5 text-xs text-slate-600">
+                <div class="p-3.5 rounded-2xl bg-white border border-parchment-200 shadow-2xs">
+                    <h4 class="font-bold text-sm text-emerald-900">1. Matan Al-Ajurrumiyyah (متن الآجرومية)</h4>
+                    <p class="mt-1 leading-relaxed">Karya Imam Abu Abdillah Muhammad bin Muhammad bin Dawud Ash-Shinhaji. Rujukan dasar pembagian kalam, tanda-tanda i'rab, marfu'at, manshubat, dan makhfudhat.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border border-parchment-200 shadow-2xs">
+                    <h4 class="font-bold text-sm text-emerald-900">2. Alfiyyah Ibnu Malik (ألفية ابن مالك)</h4>
+                    <p class="mt-1 leading-relaxed">Karya Imam Jamaluddin Muhammad bin Abdullah bin Malik. Rujukan nadhom kaidah nahwu dan sharaf tingkat lanjut beserta syarah Ibnu 'Aqil.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border border-parchment-200 shadow-2xs">
+                    <h4 class="font-bold text-sm text-emerald-900">3. Matan Al-Bina wal Asas & Al-Kailani (متن البناء والأساس)</h4>
+                    <p class="mt-1 leading-relaxed">Rujukan utama ilmu Sharaf untuk menentukan bab tsulatsi mujarrad, mazid, ruba'i, serta jenis bina' (shahih, mudha'af, mu'tal).</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border border-parchment-200 shadow-2xs">
+                    <h4 class="font-bold text-sm text-emerald-900">4. Qathrun Nada wa Ballush Shada (قطر الندى وبل الصدى)</h4>
+                    <p class="mt-1 leading-relaxed">Karya Imam Ibnu Hisyam Al-Anshari. Rujukan pendalaman definisi kalimat, mu'rab dan mabni, serta amil-amil nawasikh.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 shadow-2xs">
+                    <h4 class="font-bold text-sm text-amber-950">5. Al-Balaghah Al-Wadhihah & Jawahirul Balaghah</h4>
+                    <p class="mt-1 leading-relaxed">Rujukan Ilmu Ma'ani, Ilmu Bayan (Tasybih, Majaz, Isti'arah, Kinayah), dan Ilmu Badi' dalam memahami rahasia makna kalimat.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 shadow-2xs">
+                    <h4 class="font-bold text-sm text-amber-950">6. Kitab Tafsir & Syarah Hadis Mu'tabar</h4>
+                    <p class="mt-1 leading-relaxed">Merujuk pada Tafsir Ibnu Katsir, Tafsir Al-Jalalain, At-Tabari, serta Fathul Bari dan Syarah Shahih Muslim dalam menggali maksud lafaz.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: PENGATURAN API KEY (AGAR BISA JALAN DI HP/HOSTING) -->
+        <section id="view-settings" class="hidden flex-1 px-3.5 py-4 space-y-4">
+            <div>
+                <h2 class="font-bold text-base text-emerald-950 flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-5 h-5 text-emerald-700"></i>
+                    <span>Pengaturan Koneksi AI (API Key)</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Wajib diisi jika aplikasi dibuka dari browser HP atau hosting sendiri</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-parchment-200 p-4 space-y-3 shadow-2xs">
+                <label for="userApiKeyInput" class="text-xs font-bold text-slate-800 block">
+                    Masukkan Gemini API Key Anda:
+                </label>
+                <div class="relative">
+                    <input 
+                        type="password" 
+                        id="userApiKeyInput" 
+                        placeholder="AIzaSy..." 
+                        class="w-full text-sm p-3 pr-20 rounded-xl bg-parchment-50 border-2 border-parchment-200 focus:border-emerald-600 focus:bg-white focus:outline-none transition font-mono"
+                    />
+                    <button type="button" onclick="toggleApiKeyVisibility()" id="toggleKeyVisBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500 bg-parchment-100 px-2.5 py-1 rounded-lg">
+                        Lihat
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="saveUserApiKey()" class="flex-1 bg-emerald-700 active:bg-emerald-800 text-white text-xs font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Simpan API Key</span>
+                    </button>
+                    <button onclick="removeUserApiKey()" class="bg-red-50 active:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold py-3 px-3.5 rounded-xl transition">
+                        Hapus
+                    </button>
+                </div>
+
+                <div id="apiKeyStatusBox" class="text-xs p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">
+                    Status: Belum ada API Key tersimpan di HP ini.
+                </div>
+            </div>
+
+            <!-- Panduan Cara Mendapatkan API Key Gratis -->
+            <div class="bg-amber-50/80 rounded-2xl border border-amber-200 p-4 space-y-2.5 text-xs text-slate-700">
+                <h3 class="font-bold text-amber-950 flex items-center gap-1.5 text-sm">
+                    <i data-lucide="help-circle" class="w-4 h-4 text-amber-700"></i>
+                    <span>Cara Mendapatkan API Key Gratis (1 Menit):</span>
+                </h3>
+                <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+                    <li>Buka situs <strong>aistudio.google.com</strong> di browser HP/Laptop dan login dengan akun Google (Gmail).</li>
+                    <li>Ketuk menu <strong>Get API key</strong> (Dapatkan kunci API).</li>
+                    <li>Ketuk tombol <strong>Create API key</strong> (Buat kunci API).</li>
+                    <li>Salin kode yang muncul (diawali huruf <code class="bg-white px-1 py-0.5 rounded border border-amber-200 font-mono">AIza...</code>), lalu tempelkan pada kolom di atas dan tekan <strong>Simpan</strong>.</li>
+                </ol>
+                <p class="text-[11px] text-amber-900 pt-1 border-t border-amber-200/80">
+                    *API Key disimpan aman hanya di memori browser HP Anda sendiri (tidak dikirim ke pihak lain).
+                </p>
+            </div>
+        </section>
+
+        <!-- Bottom Navigation Bar (Mobile App Style) -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl bg-white/95 backdrop-blur-md border-t border-parchment-200 z-40 px-2 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+            <div class="grid grid-cols-4 gap-1">
+                <button onclick="switchAppTab('analyze')" id="nav-analyze" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-800 bg-emerald-50 font-semibold transition">
+                    <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>
+                    <span class="text-[11px]">Analisis</span>
+                </button>
+                <button onclick="switchAppTab('history')" id="nav-history" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-emerald-800 font-medium transition">
+                    <i data-lucide="history" class="w-5 h-5 mb-0.5"></i>
+                    <span class="text-[11px]">Riwayat</span>
+                </button>
+                <button onclick="switchAppTab('kitab')" id="nav-kitab" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-emerald-800 font-medium transition">
+                    <i data-lucide="book-marked" class="w-5 h-5 mb-0.5"></i>
+                    <span class="text-[11px]">Kitab</span>
+                </button>
+                <button onclick="switchAppTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-emerald-800 font-medium transition relative">
+                    <span id="navKeyAlertDot" class="hidden absolute top-1.5 right-5 w-2 h-2 rounded-full bg-amber-500"></span>
+                    <i data-lucide="settings" class="w-5 h-5 mb-0.5"></i>
+                    <span class="text-[11px]">Pengaturan</span>
+                </button>
+            </div>
+        </nav>
+
+    </div>
+
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // State Aplikasi
+        let analysisData = null;
+        let selectedWordIndex = 0;
+        let activeDetailTab = 'nahwu';
+        const HISTORY_KEY = 'almurib_mobile_history_v1';
+        const API_KEY_STORAGE = 'almurib_gemini_api_key_v1';
+
+        // Daftar Huruf Hijaiyah untuk Keyboard Virtual
+        const arabicLetters = [
+            'ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح', 'ج', 'د',
+            'ش', 'س', 'ي', 'ب', 'ل', 'ا', 'ت', 'ن', 'م', 'ك', 'ط', 'ذ',
+            'ئ', 'ء', 'ؤ', 'ر', 'لا', 'ى', 'ة', 'و', 'ز', 'ظ', 'أ', 'إ', 'آ', ' '
+        ];
+
+        // Manajemen API Key Pengguna di LocalStorage HP
+        function getSavedApiKey() {
+            return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+        }
+
+        function saveUserApiKey() {
+            const val = document.getElementById('userApiKeyInput').value.trim();
+            if (!val) {
+                updateApiKeyUI('Silakan tempelkan kode Gemini API Key terlebih dahulu.', 'error');
+                return;
+            }
+            localStorage.setItem(API_KEY_STORAGE, val);
+            updateApiKeyUI('API Key berhasil disimpan! Silakan kembali ke menu Analisis.', 'success');
+        }
+
+        function removeUserApiKey() {
+            localStorage.removeItem(API_KEY_STORAGE);
+            document.getElementById('userApiKeyInput').value = '';
+            updateApiKeyUI('API Key telah dihapus dari perangkat ini.', 'neutral');
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('userApiKeyInput');
+            const btn = document.getElementById('toggleKeyVisBtn');
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Sembunyi';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Lihat';
+            }
+        }
+
+        function updateApiKeyUI(customMsg = null, statusType = 'neutral') {
+            const saved = getSavedApiKey();
+            const input = document.getElementById('userApiKeyInput');
+            const statusBox = document.getElementById('apiKeyStatusBox');
+            const alertDot = document.getElementById('navKeyAlertDot');
+
+            if (saved && !input.value) {
+                input.value = saved;
+            }
+
+            if (saved) {
+                alertDot.classList.add('hidden');
+                statusBox.className = 'text-xs p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium';
+                statusBox.textContent = customMsg || `Status: API Key aktif (${saved.substring(0, 6)}••••••).`;
+            } else {
+                alertDot.classList.remove('hidden');
+                if (statusType === 'error') {
+                    statusBox.className = 'text-xs p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 font-medium';
+                    statusBox.textContent = customMsg;
+                } else {
+                    statusBox.className = 'text-xs p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900';
+                    statusBox.textContent = customMsg || 'Status: Belum ada API Key tersimpan. Jika dibuka di HP/hosting sendiri, silakan masukkan API Key gratis di atas.';
+                }
+            }
+        }
+
+        // Navigasi Tab Utama Aplikasi HP (Analisis / Riwayat / Kitab / Pengaturan)
+        function switchAppTab(tabName) {
+            const views = ['analyze', 'history', 'kitab', 'settings'];
+            views.forEach(v => {
+                const viewEl = document.getElementById(`view-${v}`);
+                const navEl = document.getElementById(`nav-${v}`);
+                if (v === tabName) {
+                    viewEl.classList.remove('hidden');
+                    navEl.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-800 bg-emerald-50 font-semibold transition relative';
+                } else {
+                    viewEl.classList.add('hidden');
+                    navEl.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-emerald-800 font-medium transition relative';
+                }
+            });
+            if (tabName === 'history') {
+                renderHistoryList();
+            } else if (tabName === 'settings') {
+                updateApiKeyUI();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Navigasi Sub-Tab Detail Kata (Nahwu / Sharaf / Makna / Kitab)
+        function switchDetailTab(tabName) {
+            activeDetailTab = tabName;
+            const tabs = ['nahwu', 'sharaf', 'makna', 'kitab'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`dtab-${t}`);
+                const panel = document.getElementById(`dpanel-${t}`);
+                if (t === tabName) {
+                    btn.className = 'py-3 px-1 text-center border-b-2 border-emerald-700 text-emerald-800 bg-white font-bold transition';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'py-3 px-1 text-center border-b-2 border-transparent text-slate-500 font-medium transition';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        // Dukungan Swipe Gesture pada Kartu Detail Kata di HP
+        function initTouchSwipe() {
+            const panel = document.getElementById('wordDetailPanel');
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            panel.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
+
+            panel.addEventListener('touchend', (e) => {
+                const deltaX = e.changedTouches[0].screenX - touchStartX;
+                const deltaY = e.changedTouches[0].screenY - touchStartY;
+                // Hanya trigger jika geseran horizontal dominan
+                if (Math.abs(deltaX) > 60 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+                    if (deltaX < 0) {
+                        nextWord();
+                    } else {
+                        prevWord();
+                    }
+                }
+            }, { passive: true });
+        }
+
+        // Simpan ke Riwayat Lokal HP
+        function saveToHistory(rawText, data) {
+            try {
+                let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+                history = history.filter(item => item.rawText !== rawText);
+                history.unshift({
+                    id: Date.now(),
+                    rawText,
+                    fullVocalizedText: data.fullVocalizedText,
+                    translation: data.translation,
+                    timestamp: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                    data
+                });
+                if (history.length > 20) history = history.slice(0, 20);
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            } catch (e) {
+                // Abaikan jika storage penuh
+            }
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('historyListContainer');
+            const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            if (history.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-parchment-200 p-8 text-center text-slate-500 space-y-2">
+                        <i data-lucide="folder-open" class="w-8 h-8 mx-auto text-slate-300"></i>
+                        <p class="text-sm font-medium">Belum ada riwayat analisis</p>
+                        <p class="text-xs">Kalimat yang Anda bedah akan otomatis tersimpan di sini.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = '';
+            history.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-parchment-200 p-4 shadow-2xs active:bg-parchment-50 cursor-pointer transition space-y-1.5';
+                card.onclick = () => {
+                    document.getElementById('arabicInput').value = item.rawText;
+                    analysisData = item.data;
+                    selectedWordIndex = 0;
+                    switchAppTab('analyze');
+                    renderResults();
+                };
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>${item.timestamp}</span>
+                        <span class="text-emerald-700 font-semibold">Buka Analisis →</span>
+                    </div>
+                    <p dir="rtl" class="arabic-text text-xl font-bold text-emerald-950 text-right">${item.fullVocalizedText}</p>
+                    <p class="text-xs text-slate-600 line-clamp-2">${item.translation}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function clearHistory() {
+            localStorage.removeItem(HISTORY_KEY);
+            renderHistoryList();
+        }
+
+        // Render Virtual Keyboard
+        function initKeyboard() {
+            const container = document.getElementById('keyboardKeys');
+            arabicLetters.forEach(char => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = char === ' ' ? 'Spasi' : char;
+                btn.className = `arabic-text text-lg font-bold py-1.5 px-1.5 rounded-lg bg-white active:bg-emerald-100 border border-parchment-300 text-slate-800 shadow-2xs transition ${char === ' ' ? 'col-span-2 text-xs font-sans' : ''}`;
+                btn.onclick = () => insertAtCursor(char);
+                container.appendChild(btn);
+            });
+        }
+
+        function insertAtCursor(char) {
+            const input = document.getElementById('arabicInput');
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const text = input.value;
+            input.value = text.substring(0, start) + char + text.substring(end);
+            input.selectionStart = input.selectionEnd = start + char.length;
+            input.focus();
+        }
+
+        function toggleKeyboard() {
+            const kb = document.getElementById('virtualKeyboard');
+            kb.classList.toggle('hidden');
+        }
+
+        function setExample(text) {
+            const input = document.getElementById('arabicInput');
+            input.value = text;
+            input.focus();
+        }
+
+        function clearInput() {
+            document.getElementById('arabicInput').value = '';
+            document.getElementById('resultSection').classList.add('hidden');
+            hideMessage();
+        }
+
+        function showMessage(text, type = 'error') {
+            const box = document.getElementById('messageBox');
+            const msgText = document.getElementById('messageText');
+            const icon = document.getElementById('messageIcon');
+
+            box.className = 'rounded-xl p-4 border flex items-start gap-3';
+            if (type === 'error') {
+                box.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+                icon.setAttribute('data-lucide', 'alert-circle');
+            } else {
+                box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+                icon.setAttribute('data-lucide', 'info');
+            }
+            msgText.textContent = text;
+            box.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function hideMessage() {
+            document.getElementById('messageBox').classList.add('hidden');
+        }
+
+        // Helper Exponential Backoff Fetch
+        async function fetchWithRetry(url, options, maxRetries = 4) {
+            const delays = [1000, 2000, 4000, 8000];
+            for (let i = 0; i <= maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (i === maxRetries) throw err;
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        // Fungsi Utama Analisis Nahwu & Sharaf menggunakan Gemini API
+        async function analyzeText() {
+            const rawText = document.getElementById('arabicInput').value.trim();
+            if (!rawText) {
+                showMessage('Silakan masukkan kata atau kalimat bahasa Arab terlebih dahulu.');
+                return;
+            }
+
+            hideMessage();
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('analyzeBtn').classList.add('opacity-60');
+
+            const systemPrompt = `Anda adalah seorang Ulama Ahli Nahwu, Sharaf, Balaghah (Ma'ani, Bayan, Badi'), Tafsir, dan Hadis yang mengajar Kitab Kuning (Turats) dan berpegang teguh pada kitab-kitab mu'tabarah (seperti Matan Al-Ajurrumiyyah, Alfiyyah Ibnu Malik, Qathrun Nada, Matan Al-Bina wal Asas, Al-Balaghah Al-Wadhihah, Jawahirul Balaghah, Tafsir Ibnu Katsir, Al-Jalalain, dan Fathul Bari).
+Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
+1. Memberikan harakat (tasykil) lengkap yang paling tepat dan fasih sesuai konteks kaidah Nahwu dan Sharaf.
+2. Menerjemahkan kalimat secara akurat ke bahasa Indonesia.
+3. Menentukan struktur kalimat (Jumlah Ismiyyah, Jumlah Fi'liyyah, atau Mufrad).
+4. Memecah teks menjadi per-kata (kalimah) dan memberikan analisis mendalam untuk SETIAP kata:
+   - Teks berharakat lengkap.
+   - Arti kata dalam konteks kalimat.
+   - Jenis kalimah (Isim, Fi'il, atau Huruf beserta rinciannya, misal: Fi'il Madhi, Isim Mufrad, Huruf Jar).
+   - Analisis Nahwu: Kedudukan (Mawqi' I'rab seperti Fa'il, Maf'ul Bih, Mubtada', Khabar, dll), Hukum (Marfu', Manshub, Majrur, Majzum, atau Mabni), Tanda I'rab ('Alamah seperti Dhammah Dhahirah, Fathah, Kasrah, Sukun, dll), serta 'Amil yang mempengaruhinya.
+   - Redaksi I'rab klasik dalam bahasa Arab yang WAJIB diberi harakat/tanda baca (syakal) secara lengkap dan menyeluruh pada setiap katanya (contoh: ضَرَبَ: فِعْلٌ مَاضٍ مَبْنِيٌّ عَلَى الْفَتْحِ الظَّاهِرِ لَا مَحَلَّ لَهُ مِنَ الْإِعْرَابِ) beserta penjelasannya dalam bahasa Indonesia.
+   - Analisis Sharaf: Shighah (bentuk kata), Wazan (timbangan sharaf seperti فَعَلَ، يَفْعُلُ، فَاعِلٌ), Akar kata 3 huruf (Jadzr), Jenis Bina' (Shahih Salim, Mudha'af, Ajwaf, Naqish, atau Jamid untuk huruf/isim jamid), serta Tashrif Istilahi singkat berharakat lengkap.
+   - Definisi & Dalil Kaidah berdasarkan Sumber Kitab Mu'tabarah: Cantumkan nama kitab sumbernya (misal: "Matan Al-Ajurrumiyyah - Bab Al-Fa'il" atau "Alfiyyah Ibnu Malik - Bait ke-..."), kutipan teks Arab asli (matan/nadzom) dari kitab tersebut yang wajib diberi harakat/syakal lengkap, serta penjelasan definisinya dalam bahasa Indonesia.
+   - Makna & Maksud Mendalam (Balaghah, Bayan, Tafsir & Hadis):
+     * Kategori gaya bahasa (Uslub / Fann Al-Bayan) seperti Hakikat, Majaz Lughawi/Aqli, Isti'arah, Tasybih, Kinayah, Ijaz, Ithnab, atau Khabar/Insya'.
+     * Penjelasan aspek Ilmu Balaghah & Bayan terkait pemilihan lafaz tersebut dan rahasia maknanya (asrarul balaghah).
+     * Maksud dan kandungan makna kata tersebut menurut para ulama ahli Tafsir (misal: Ibnu Katsir, Al-Qurthubi, Al-Jalalain) dan syarah Hadis (misal: Fathul Bari, Syarah An-Nawawi), beserta kutipan ayat Al-Qur'an atau potongan Hadis berharakat lengkap yang menggunakan kata/akar kata serupa jika relevan.
+     * Peristiwa yang berkaitan (Asbabun Nuzul, Asbabul Wurud, atau kisah Sirah Nabawiyah/sejarah Islam) jika lafaz atau kalimat tersebut merujuk pada suatu peristiwa bersejarah. Jika merupakan lafaz umum tanpa peristiwa khusus, jelaskan konteks historis penggunaannya secara ringkas.`;
+            const payload = {
+                contents: [{
+                    parts: [{
+                        text: `Analisis teks Arab berikut secara lengkap sesuai kaidah Nahwu, Sharaf, rujukan kitab, serta kandungan makna Balaghah, Bayan, Tafsir, dan Hadis: "${rawText}"`
+                    }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            fullVocalizedText: { type: "STRING", description: "Teks Arab lengkap dengan harakat yang benar" },
+                            translation: { type: "STRING", description: "Terjemahan bahasa Indonesia yang akurat" },
+                            sentenceType: { type: "STRING", description: "Jenis struktur kalimat, misal: Jumlah Fi'liyyah (جملة فعلية)" },
+                            words: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        vocalized: { type: "STRING", description: "Kata Arab dengan harakat lengkap" },
+                                        meaning: { type: "STRING", description: "Arti kata dalam konteks ini" },
+                                        wordCategory: { type: "STRING", description: "Jenis kalimah, misal: Fi'il Madhi / Isim Mufrad / Huruf Jar" },
+                                        nahwu: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                position: { type: "STRING", description: "Kedudukan I'rab (Mawqi'), misal: Fa'il (Subjek), Maf'ul Bih (Objek), Fi'il Madhi" },
+                                                grammaticalCase: { type: "STRING", description: "Hukum I'rab atau Bina', misal: Marfu' (مرفوع), Manshub (منصوب), Mabni 'alal Fathi" },
+                                                sign: { type: "STRING", description: "Tanda I'rab, misal: Dhammah Dhahirah, Fathah Dhahirah" },
+                                                amil: { type: "STRING", description: "Amil yang mempengaruhi, misal: Fi'il sebelumnya (ضَرَبَ)" },
+                                                arabicIrabFormula: { type: "STRING", description: "Redaksi I'rab klasik lengkap dalam bahasa Arab yang WAJIB berharakat/bersyakal penuh pada setiap hurufnya (tasykil kamil), contoh: زَيْدٌ: فَاعِلٌ مَرْفُوعٌ وَعَلَامَةُ رَفْعِهِ الضَّمَّةُ الظَّاهِرَةُ عَلَى آخِرِهِ" },
+                                                indonesianExplanation: { type: "STRING", description: "Penjelasan alasan I'rab dalam bahasa Indonesia" }
+                                            },
+                                            required: ["position", "grammaticalCase", "sign", "amil", "arabicIrabFormula", "indonesianExplanation"]
+                                        },
+                                        sharaf: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                shighah: { type: "STRING", description: "Shighah kata, misal: Fi'il Madhi Tsulatsi Mujarrad, Isim Fa'il, Mashdar, atau Jamid" },
+                                                wazan: { type: "STRING", description: "Wazan kata berharakat, misal: فَعَلَ atau فَاعِلٌ (tulis غَيْرُ مُتَصَرِّف jika huruf/jamid)" },
+                                                root: { type: "STRING", description: "Akar kata 3 huruf, misal: ض - ر - ب (atau - jika huruf)" },
+                                                bina: { type: "STRING", description: "Jenis Bina', misal: Shahih Salim, Ajwaf Wawi, Naqish Ya'i, atau Mabni/Jamid" },
+                                                tashrifSummary: { type: "STRING", description: "Contoh tashrif istilahi singkat berharakat, misal: ضَرَبَ - يَضْرِبُ - ضَرْبًا" },
+                                                sharafNote: { type: "STRING", description: "Catatan morfologi atau bab tashrif dari kitab Al-Bina" }
+                                            },
+                                            required: ["shighah", "wazan", "root", "bina", "tashrifSummary", "sharafNote"]
+                                        },
+                                        kitabReference: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                bookName: { type: "STRING", description: "Nama kitab dan bab rujukan, misal: Matan Al-Ajurrumiyyah - Bab Al-Fa'il" },
+                                                arabicQuote: { type: "STRING", description: "Kutipan matan atau nadzom Arab asli berharakat dari kitab tersebut" },
+                                                definitionExplanation: { type: "STRING", description: "Penjelasan definisi berdasarkan kutipan kitab tersebut dalam bahasa Indonesia" }
+                                            },
+                                            required: ["bookName", "arabicQuote", "definitionExplanation"]
+                                        },
+                                        deepMeaning: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                balaghahCategory: { type: "STRING", description: "Kategori Uslub / Ilmu Bayan, misal: Hakikat Lughawiyyah, Isti'arah Tashrihiyyah, Majaz, Kinayah, atau Uslub Insya'i" },
+                                                balaghahBayanAnalysis: { type: "STRING", description: "Penjelasan rahasia makna dan keindahan bahasa menurut Ilmu Balaghah (Ma'ani, Bayan, Badi')" },
+                                                tafsirHadithContext: { type: "STRING", description: "Maksud dan penafsiran kata menurut ulama Tafsir (Ibnu Katsir, Al-Jalalain, dll) dan syarah Hadis" },
+                                                quranOrHadithDalil: { type: "STRING", description: "Contoh kutipan ayat Al-Qur'an atau potongan Hadis berharakat beserta sumbernya (misal: QS. Al-Fatihah: 6) yang memakai kata ini" },
+                                                relatedEvent: { type: "STRING", description: "Peristiwa bersejarah yang berkaitan (Asbabun Nuzul, Asbabul Wurud, atau Sirah) jika ada, atau keterangan jika lafaz bersifat umum" }
+                                            },
+                                            required: ["balaghahCategory", "balaghahBayanAnalysis", "tafsirHadithContext", "quranOrHadithDalil", "relatedEvent"]
+                                        }
+                                    },
+                                    required: ["vocalized", "meaning", "wordCategory", "nahwu", "sharaf", "kitabReference", "deepMeaning"]
+                                }
+                            }
+                        },
+                        required: ["fullVocalizedText", "translation", "sentenceType", "words"]
+                    }
+                }
+            };
+
+            const defaultApiKey = "";
+            const activeApiKey = getSavedApiKey() || defaultApiKey;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeApiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    const errDetail = result?.error?.message || `Kode HTTP ${response.status}`;
+                    throw new Error(errDetail);
+                }
+
+                const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJsonText) {
+                    throw new Error("Respon kosong dari server AI.");
+                }
+
+                analysisData = JSON.parse(rawJsonText);
+                selectedWordIndex = 0;
+                saveToHistory(rawText, analysisData);
+                renderResults();
+
+            } catch (error) {
+                console.error("Analysis Error:", error);
+                if (!activeApiKey) {
+                    showMessage("API Key belum diisi! Ketuk menu 'Pengaturan' di pojok kanan bawah untuk menempelkan Gemini API Key gratis Anda.");
+                } else {
+                    showMessage(`Gagal memproses: ${error.message}. Periksa kembali API Key Anda di menu Pengaturan.`);
+                }
+            } finally {
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('analyzeBtn').disabled = false;
+                document.getElementById('analyzeBtn').classList.remove('opacity-60');
+            }
+        }
+
+        // Render Hasil Keseluruhan
+        function renderResults() {
+            if (!analysisData || !analysisData.words || analysisData.words.length === 0) return;
+
+            // 1. Terjemahan & Struktur Kalimat
+            document.getElementById('translationText').textContent = analysisData.translation;
+            document.getElementById('sentenceTypeText').textContent = analysisData.sentenceType;
+
+            // 2. Render Kata-Kata Interaktif
+            const wordsContainer = document.getElementById('interactiveWordsContainer');
+            wordsContainer.innerHTML = '';
+
+            analysisData.words.forEach((wordObj, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectWord(idx);
+                
+                const isSelected = idx === selectedWordIndex;
+                btn.className = `arabic-word-btn px-4 py-2 rounded-xl border text-right cursor-pointer flex flex-col items-center ${
+                    isSelected 
+                    ? 'bg-amber-400 text-emerald-950 border-amber-300 shadow-md ring-2 ring-amber-300/50' 
+                    : 'bg-emerald-800/80 hover:bg-emerald-700 text-white border-emerald-700'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="arabic-text text-2xl font-bold leading-snug">${wordObj.vocalized}</span>
+                    <span class="text-[10px] font-sans mt-0.5 ${isSelected ? 'text-emerald-900 font-semibold' : 'text-emerald-200'}">
+                        ${wordObj.nahwu.position}
+                    </span>
+                `;
+                wordsContainer.appendChild(btn);
+            });
+
+            // 3. Render Ringkasan Semua Kata (Mobile Card List)
+            const mobileList = document.getElementById('summaryMobileList');
+            mobileList.innerHTML = '';
+
+            analysisData.words.forEach((wordObj, idx) => {
+                const item = document.createElement('div');
+                item.onclick = () => {
+                    selectWord(idx);
+                    document.getElementById('wordDetailPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                };
+                item.className = `p-3.5 flex items-center justify-between gap-3 cursor-pointer transition ${idx === selectedWordIndex ? 'bg-emerald-50/90' : 'active:bg-slate-50'}`;
+                item.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-bold text-slate-800">${wordObj.nahwu.position}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">${wordObj.wordCategory}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">${wordObj.nahwu.grammaticalCase} • ${wordObj.sharaf.shighah}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span dir="rtl" class="arabic-text text-2xl font-bold text-emerald-950 block leading-none">${wordObj.vocalized}</span>
+                        <span class="text-[10px] text-slate-500">${wordObj.meaning}</span>
+                    </div>
+                `;
+                mobileList.appendChild(item);
+            });
+
+            // 4. Render Detail Kata Terpilih
+            renderSelectedWordDetail();
+
+            // Tampilkan Result Section
+            document.getElementById('resultSection').classList.remove('hidden');
+        }
+
+        function selectWord(index) {
+            selectedWordIndex = index;
+            renderResults();
+        }
+
+        function prevWord() {
+            if (selectedWordIndex > 0) {
+                selectWord(selectedWordIndex - 1);
+            }
+        }
+
+        function nextWord() {
+            if (analysisData && selectedWordIndex < analysisData.words.length - 1) {
+                selectWord(selectedWordIndex + 1);
+            }
+        }
+
+        function renderSelectedWordDetail() {
+            const wordObj = analysisData.words[selectedWordIndex];
+            if (!wordObj) return;
+
+            // Header Info
+            document.getElementById('detailWordArabic').textContent = wordObj.vocalized;
+            document.getElementById('detailWordCategory').textContent = wordObj.wordCategory;
+            document.getElementById('detailWordMeaning').textContent = `"${wordObj.meaning}"`;
+            document.getElementById('detailIrabSummary').textContent = `${wordObj.nahwu.position} • ${wordObj.nahwu.grammaticalCase}`;
+
+            // Counter & Nav Buttons
+            document.getElementById('wordCounter').textContent = `Kata ${selectedWordIndex + 1} dari ${analysisData.words.length}`;
+            document.getElementById('prevWordBtn').disabled = selectedWordIndex === 0;
+            document.getElementById('nextWordBtn').disabled = selectedWordIndex === analysisData.words.length - 1;
+
+            // Nahwu Details
+            document.getElementById('nahwuPosition').textContent = wordObj.nahwu.position;
+            document.getElementById('nahwuCase').textContent = wordObj.nahwu.grammaticalCase;
+            document.getElementById('nahwuSign').textContent = wordObj.nahwu.sign;
+            document.getElementById('nahwuAmil').textContent = wordObj.nahwu.amil;
+            document.getElementById('nahwuFullIrabArabic').textContent = wordObj.nahwu.arabicIrabFormula;
+            document.getElementById('nahwuFullIrabIndo').textContent = wordObj.nahwu.indonesianExplanation;
+
+            // Sharaf Details
+            document.getElementById('sharafShighah').textContent = wordObj.sharaf.shighah;
+            document.getElementById('sharafWazan').textContent = wordObj.sharaf.wazan;
+            document.getElementById('sharafRoot').textContent = wordObj.sharaf.root;
+            document.getElementById('sharafBina').textContent = wordObj.sharaf.bina;
+            document.getElementById('sharafTashrif').textContent = wordObj.sharaf.tashrifSummary;
+            document.getElementById('sharafNote').textContent = wordObj.sharaf.sharafNote;
+
+            // Deep Meaning: Balaghah, Bayan, Tafsir & Hadis
+            if (wordObj.deepMeaning) {
+                document.getElementById('balaghahStyleBadge').textContent = wordObj.deepMeaning.balaghahCategory;
+                document.getElementById('balaghahBayanText').textContent = wordObj.deepMeaning.balaghahBayanAnalysis;
+                document.getElementById('tafsirHadithText').textContent = wordObj.deepMeaning.tafsirHadithContext;
+                document.getElementById('tafsirHadithDalil').textContent = wordObj.deepMeaning.quranOrHadithDalil;
+                document.getElementById('relatedEventText').textContent = wordObj.deepMeaning.relatedEvent || "Tidak ada peristiwa khusus yang melatarbelakangi secara spesifik (lafaz umum).";
+            }
+
+            // Kitab Source Details
+            document.getElementById('kitabSourceBadge').textContent = wordObj.kitabReference.bookName;
+            document.getElementById('kitabQuoteArabic').textContent = wordObj.kitabReference.arabicQuote;
+            document.getElementById('kitabDefinitionIndo').textContent = wordObj.kitabReference.definitionExplanation;
+        }
+
+        // Salin Teks Berharakat
+        function copyVocalized() {
+            if (!analysisData || !analysisData.fullVocalizedText) return;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = analysisData.fullVocalizedText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const btnText = document.getElementById('copyBtnText');
+            btnText.textContent = 'Tersalin!';
+            setTimeout(() => {
+                btnText.textContent = 'Salin Teks';
+            }, 2000);
+        }
+
+        // Jalankan inisialisasi saat halaman dimuat
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA service worker:', err));
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initKeyboard();
+            initTouchSwipe();
+            updateApiKeyUI();
+        });
+    </script>
+</body>
+</html>
