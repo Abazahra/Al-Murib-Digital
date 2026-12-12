@@ -144,6 +144,22 @@
                     ></textarea>
                 </div>
 
+                <!-- OCR Kamera: foto teks Arab gundul -->
+                <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="camera" class="w-4 h-4 text-emerald-800"></i>
+                        <span class="text-sm font-semibold text-emerald-950">Masukkan Arab dari Foto</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 mb-2">Foto tulisan Arab gundul dari kitab atau buku. Hasil OCR akan dimasukkan ke kolom teks agar dapat diperiksa dan diedit sebelum dianalisis.</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="document.getElementById('arabicCameraInput').click()" class="rounded-lg bg-emerald-700 text-white text-xs font-semibold py-2.5 px-3 flex items-center justify-center gap-2"><i data-lucide="camera" class="w-4 h-4"></i> Kamera</button>
+                        <button type="button" onclick="document.getElementById('arabicGalleryInput').click()" class="rounded-lg bg-white border border-emerald-300 text-emerald-900 text-xs font-semibold py-2.5 px-3 flex items-center justify-center gap-2"><i data-lucide="image" class="w-4 h-4"></i> Galeri</button>
+                    </div>
+                    <input id="arabicCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="processArabicPhoto(this)">
+                    <input id="arabicGalleryInput" type="file" accept="image/*" class="hidden" onchange="processArabicPhoto(this)">
+                    <div id="ocrStatus" class="hidden mt-2 text-xs text-emerald-900" role="status" aria-live="polite"></div>
+                </div>
+
                 <!-- Virtual Arabic Keyboard (Collapsible) -->
                 <div id="virtualKeyboard" class="hidden mt-2.5 p-2.5 bg-parchment-100 rounded-xl border border-parchment-200">
                     <div class="flex items-center justify-between mb-2">
@@ -691,6 +707,48 @@
         function toggleKeyboard() {
             const kb = document.getElementById('virtualKeyboard');
             kb.classList.toggle('hidden');
+        }
+
+        // OCR Arab di perangkat: gambar tidak dikirim ke server/API.
+        async function processArabicPhoto(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const status = document.getElementById('ocrStatus');
+            status.classList.remove('hidden');
+            status.textContent = 'Menyiapkan foto...';
+            try {
+                if (!file.type.startsWith('image/')) throw new Error('File yang dipilih bukan gambar.');
+                if (file.size > 15 * 1024 * 1024) throw new Error('Ukuran foto terlalu besar (maksimal 15 MB).');
+                if (!window.Tesseract) {
+                    status.textContent = 'Memuat mesin OCR Arab...';
+                    await new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+                        script.onload = resolve;
+                        script.onerror = () => reject(new Error('Mesin OCR tidak dapat dimuat. Periksa koneksi internet lalu coba lagi.'));
+                        document.head.appendChild(script);
+                    });
+                }
+                status.textContent = 'Mengenali tulisan Arab pada foto. Mohon tunggu...';
+                const result = await Tesseract.recognize(file, 'ara', {
+                    logger: message => {
+                        if (message.status === 'recognizing text') status.textContent = 'Membaca tulisan Arab: ' + Math.round((message.progress || 0) * 100) + '%';
+                    }
+                });
+                const recognized = (result.data.text || '').replace(/[\u200e\u200f]/g, '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+                if (!recognized) throw new Error('Tulisan Arab belum terbaca. Coba foto lebih dekat, terang, dan fokus.');
+                const arabicOnly = recognized.replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\sـًٌٍَُِّْٰٕٓٔ]/g, ' ').replace(/\s+/g, ' ').trim();
+                if (!arabicOnly) throw new Error('Belum ditemukan teks Arab yang dapat digunakan. Coba foto ulang dengan tulisan lebih jelas.');
+                const area = document.getElementById('arabicInput');
+                area.value = [area.value.trim(), arabicOnly].filter(Boolean).join(' ');
+                area.focus();
+                status.textContent = 'Teks berhasil dikenali. Periksa dan koreksi hasilnya, karena OCR tulisan kitab dapat keliru, lalu tekan “Beri Harakat & Bedah I\'rab”.';
+            } catch (error) {
+                console.error('OCR Arab:', error);
+                status.textContent = 'OCR belum berhasil: ' + error.message;
+            } finally {
+                input.value = '';
+            }
         }
 
         function setExample(text) {
