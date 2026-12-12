@@ -1,0 +1,7 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#064e3b"/>
+<path d="M96 130q82-30 160 20v240q-78-50-160-20zM416 130q-82-30-160 20v240q78-50 160-20z" fill="#f7f3e8" stroke="#d6a84f" stroke-width="14" stroke-linejoin="round"/>
+<path d="M256 150v240" stroke="#d6a84f" stroke-width="12"/>
+<text x="256" y="300" text-anchor="middle" font-size="90" font-family="serif" fill="#d6a84f">ع</text>
+</svg>
