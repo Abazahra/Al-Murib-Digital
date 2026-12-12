@@ -766,6 +766,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
      * Penjelasan aspek Ilmu Balaghah & Bayan terkait pemilihan lafaz tersebut dan rahasia maknanya (asrarul balaghah).
      * Maksud dan kandungan makna kata tersebut menurut para ulama ahli Tafsir (misal: Ibnu Katsir, Al-Qurthubi, Al-Jalalain) dan syarah Hadis (misal: Fathul Bari, Syarah An-Nawawi), beserta kutipan ayat Al-Qur'an atau potongan Hadis berharakat lengkap yang menggunakan kata/akar kata serupa jika relevan.
      * Peristiwa yang berkaitan (Asbabun Nuzul, Asbabul Wurud, atau kisah Sirah Nabawiyah/sejarah Islam) jika lafaz atau kalimat tersebut merujuk pada suatu peristiwa bersejarah. Jika merupakan lafaz umum tanpa peristiwa khusus, jelaskan konteks historis penggunaannya secara ringkas.`;
+5. Susun NARASI KESELURUHAN yang membahas kalimat sebagai satu kesatuan, bukan mengulang analisis kata satu per satu. Hubungkan terjemahan dan pesan kalimat, jenis serta susunan jumlah, hubungan unsur Nahwu dan I'rab, pola Sharaf kata-kata penting, sisi Balaghah, serta konteks Tafsir/Hadis bila relevan. Uraikan alur pemahaman secara runtut dan mudah dipahami. Jangan mengada-adakan dalil, sebab nuzul, hadis, atau rujukan; nyatakan jika tidak ada konteks khusus yang dapat dipastikan.
             const payload = {
                 contents: [{
                     parts: [{
@@ -783,6 +784,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                             fullVocalizedText: { type: "STRING", description: "Teks Arab lengkap dengan harakat yang benar" },
                             translation: { type: "STRING", description: "Terjemahan bahasa Indonesia yang akurat" },
                             sentenceType: { type: "STRING", description: "Jenis struktur kalimat, misal: Jumlah Fi'liyyah (جملة فعلية)" },
+                            overallNarrative: { type: "STRING", description: "Narasi terpadu bahasa Indonesia tentang makna kalimat secara utuh dan hubungan Nahwu, Sharaf, Balaghah, serta konteks relevan; bukan ringkasan per kata." },
                             words: {
                                 type: "ARRAY",
                                 items: {
@@ -840,7 +842,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                                 }
                             }
                         },
-                        required: ["fullVocalizedText", "translation", "sentenceType", "words"]
+                        required: ["fullVocalizedText", "translation", "sentenceType", "overallNarrative", "words"]
                     }
                 }
             };
@@ -888,6 +890,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
             // 1. Terjemahan & Struktur Kalimat
             document.getElementById('translationText').textContent = analysisData.translation;
             document.getElementById('sentenceTypeText').textContent = analysisData.sentenceType;
+            document.getElementById('overallNarrativeText').textContent = analysisData.overallNarrative || 'Narasi keseluruhan belum tersedia pada hasil analisis ini.';
 
             // 2. Render Kata-Kata Interaktif
             const wordsContainer = document.getElementById('interactiveWordsContainer');
