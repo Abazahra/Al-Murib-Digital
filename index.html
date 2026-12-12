@@ -99,9 +99,9 @@
                 </div>
 
                 <div class="flex items-center gap-1.5">
-                    <button onclick="switchAppTab('settings')" id="headerApiBtn" class="text-xs bg-emerald-800 active:bg-emerald-700 text-emerald-100 px-2.5 py-2 rounded-xl border border-emerald-700 flex items-center gap-1 transition" title="Pengaturan API Key">
-                        <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-300"></i>
-                        <span class="hidden sm:inline">API Key</span>
+                    <button onclick="switchAppTab('settings')" id="headerApiBtn" class="text-xs bg-emerald-800 active:bg-emerald-700 text-emerald-100 px-2.5 py-2 rounded-xl border border-emerald-700 flex items-center gap-1 transition" title="Status Koneksi AI">
+                        <i data-lucide="cloud" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span class="hidden sm:inline">AI Server</span>
                     </button>
                     <button onclick="switchAppTab('analyze'); clearInput();" class="text-xs bg-emerald-800 active:bg-emerald-700 text-emerald-100 px-3 py-2 rounded-xl border border-emerald-700 flex items-center gap-1 transition">
                         <i data-lucide="plus" class="w-3.5 h-3.5 text-amber-300"></i>
@@ -465,62 +465,22 @@
             </div>
         </section>
 
-        <!-- VIEW 4: PENGATURAN API KEY (AGAR BISA JALAN DI HP/HOSTING) -->
+        <!-- VIEW 4: KONEKSI AI -->
         <section id="view-settings" class="hidden flex-1 px-3.5 py-4 space-y-4">
             <div>
                 <h2 class="font-bold text-base text-emerald-950 flex items-center gap-2">
-                    <i data-lucide="key-round" class="w-5 h-5 text-emerald-700"></i>
-                    <span>Pengaturan Koneksi AI (API Key)</span>
+                    <i data-lucide="cloud" class="w-5 h-5 text-emerald-700"></i>
+                    <span>Koneksi AI Al-Murib Digital</span>
                 </h2>
-                <p class="text-xs text-slate-500 mt-0.5">Wajib diisi jika aplikasi dibuka dari browser HP atau hosting sendiri</p>
+                <p class="text-xs text-slate-500 mt-0.5">Aplikasi menggunakan layanan AI terpusat. Pengguna tidak perlu memasukkan API Key sendiri.</p>
             </div>
-
-            <div class="bg-white rounded-2xl border border-parchment-200 p-4 space-y-3 shadow-2xs">
-                <label for="userApiKeyInput" class="text-xs font-bold text-slate-800 block">
-                    Masukkan Gemini API Key Anda:
-                </label>
-                <div class="relative">
-                    <input 
-                        type="password" 
-                        id="userApiKeyInput" 
-                        placeholder="AIzaSy..." 
-                        class="w-full text-sm p-3 pr-20 rounded-xl bg-parchment-50 border-2 border-parchment-200 focus:border-emerald-600 focus:bg-white focus:outline-none transition font-mono"
-                    />
-                    <button type="button" onclick="toggleApiKeyVisibility()" id="toggleKeyVisBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500 bg-parchment-100 px-2.5 py-1 rounded-lg">
-                        Lihat
-                    </button>
+            <div class="bg-white rounded-2xl border border-emerald-200 p-4 space-y-2 shadow-2xs">
+                <div class="flex items-center gap-2 text-emerald-800 font-semibold text-sm">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <span>Konfigurasi server</span>
                 </div>
-
-                <div class="flex items-center gap-2">
-                    <button onclick="saveUserApiKey()" class="flex-1 bg-emerald-700 active:bg-emerald-800 text-white text-xs font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
-                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                        <span>Simpan API Key</span>
-                    </button>
-                    <button onclick="removeUserApiKey()" class="bg-red-50 active:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold py-3 px-3.5 rounded-xl transition">
-                        Hapus
-                    </button>
-                </div>
-
-                <div id="apiKeyStatusBox" class="text-xs p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">
-                    Status: Belum ada API Key tersimpan di HP ini.
-                </div>
-            </div>
-
-            <!-- Panduan Cara Mendapatkan API Key Gratis -->
-            <div class="bg-amber-50/80 rounded-2xl border border-amber-200 p-4 space-y-2.5 text-xs text-slate-700">
-                <h3 class="font-bold text-amber-950 flex items-center gap-1.5 text-sm">
-                    <i data-lucide="help-circle" class="w-4 h-4 text-amber-700"></i>
-                    <span>Cara Mendapatkan API Key Gratis (1 Menit):</span>
-                </h3>
-                <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
-                    <li>Buka situs <strong>aistudio.google.com</strong> di browser HP/Laptop dan login dengan akun Google (Gmail).</li>
-                    <li>Ketuk menu <strong>Get API key</strong> (Dapatkan kunci API).</li>
-                    <li>Ketuk tombol <strong>Create API key</strong> (Buat kunci API).</li>
-                    <li>Salin kode yang muncul (diawali huruf <code class="bg-white px-1 py-0.5 rounded border border-amber-200 font-mono">AIza...</code>), lalu tempelkan pada kolom di atas dan tekan <strong>Simpan</strong>.</li>
-                </ol>
-                <p class="text-[11px] text-amber-900 pt-1 border-t border-amber-200/80">
-                    *API Key disimpan aman hanya di memori browser HP Anda sendiri (tidak dikirim ke pihak lain).
-                </p>
+                <p class="text-xs text-slate-600 leading-relaxed">Koneksi analisis diproses melalui server Al-Murib Digital. Kunci API disimpan sebagai Secret di server dan tidak disimpan pada perangkat pengguna.</p>
+                <p class="text-[11px] text-slate-500">Jika analisis gagal, coba kembali beberapa saat lagi. Riwayat analisis tetap tersimpan pada perangkat ini.</p>
             </div>
         </section>
 
@@ -540,9 +500,8 @@
                     <span class="text-[11px]">Kitab</span>
                 </button>
                 <button onclick="switchAppTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-emerald-800 font-medium transition relative">
-                    <span id="navKeyAlertDot" class="hidden absolute top-1.5 right-5 w-2 h-2 rounded-full bg-amber-500"></span>
-                    <i data-lucide="settings" class="w-5 h-5 mb-0.5"></i>
-                    <span class="text-[11px]">Pengaturan</span>
+                    <i data-lucide="cloud" class="w-5 h-5 mb-0.5"></i>
+                    <span class="text-[11px]">Koneksi AI</span>
                 </button>
             </div>
         </nav>
@@ -558,7 +517,6 @@
         let selectedWordIndex = 0;
         let activeDetailTab = 'nahwu';
         const HISTORY_KEY = 'almurib_mobile_history_v1';
-        const API_KEY_STORAGE = 'almurib_gemini_api_key_v1';
 
         // Daftar Huruf Hijaiyah untuk Keyboard Virtual
         const arabicLetters = [
@@ -567,64 +525,8 @@
             'ئ', 'ء', 'ؤ', 'ر', 'لا', 'ى', 'ة', 'و', 'ز', 'ظ', 'أ', 'إ', 'آ', ' '
         ];
 
-        // Manajemen API Key Pengguna di LocalStorage HP
-        function getSavedApiKey() {
-            return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
-        }
-
-        function saveUserApiKey() {
-            const val = document.getElementById('userApiKeyInput').value.trim();
-            if (!val) {
-                updateApiKeyUI('Silakan tempelkan kode Gemini API Key terlebih dahulu.', 'error');
-                return;
-            }
-            localStorage.setItem(API_KEY_STORAGE, val);
-            updateApiKeyUI('API Key berhasil disimpan! Silakan kembali ke menu Analisis.', 'success');
-        }
-
-        function removeUserApiKey() {
-            localStorage.removeItem(API_KEY_STORAGE);
-            document.getElementById('userApiKeyInput').value = '';
-            updateApiKeyUI('API Key telah dihapus dari perangkat ini.', 'neutral');
-        }
-
-        function toggleApiKeyVisibility() {
-            const input = document.getElementById('userApiKeyInput');
-            const btn = document.getElementById('toggleKeyVisBtn');
-            if (input.type === 'password') {
-                input.type = 'text';
-                btn.textContent = 'Sembunyi';
-            } else {
-                input.type = 'password';
-                btn.textContent = 'Lihat';
-            }
-        }
-
-        function updateApiKeyUI(customMsg = null, statusType = 'neutral') {
-            const saved = getSavedApiKey();
-            const input = document.getElementById('userApiKeyInput');
-            const statusBox = document.getElementById('apiKeyStatusBox');
-            const alertDot = document.getElementById('navKeyAlertDot');
-
-            if (saved && !input.value) {
-                input.value = saved;
-            }
-
-            if (saved) {
-                alertDot.classList.add('hidden');
-                statusBox.className = 'text-xs p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium';
-                statusBox.textContent = customMsg || `Status: API Key aktif (${saved.substring(0, 6)}••••••).`;
-            } else {
-                alertDot.classList.remove('hidden');
-                if (statusType === 'error') {
-                    statusBox.className = 'text-xs p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 font-medium';
-                    statusBox.textContent = customMsg;
-                } else {
-                    statusBox.className = 'text-xs p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900';
-                    statusBox.textContent = customMsg || 'Status: Belum ada API Key tersimpan. Jika dibuka di HP/hosting sendiri, silakan masukkan API Key gratis di atas.';
-                }
-            }
-        }
+        // API Key dikelola secara aman di server Cloudflare.
+        function updateApiKeyUI() { /* Tidak memerlukan API Key pada perangkat pengguna. */ }
 
         // Navigasi Tab Utama Aplikasi HP (Analisis / Riwayat / Kitab / Pengaturan)
         function switchAppTab(tabName) {
@@ -943,9 +845,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                 }
             };
 
-            const defaultApiKey = "";
-            const activeApiKey = getSavedApiKey() || defaultApiKey;
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeApiKey}`;
+            const apiUrl = "https://almurib-gemini-api.al-murib-digital.workers.dev/analyze";
 
             try {
                 const response = await fetch(apiUrl, {
@@ -973,11 +873,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
 
             } catch (error) {
                 console.error("Analysis Error:", error);
-                if (!activeApiKey) {
-                    showMessage("API Key belum diisi! Ketuk menu 'Pengaturan' di pojok kanan bawah untuk menempelkan Gemini API Key gratis Anda.");
-                } else {
-                    showMessage(`Gagal memproses: ${error.message}. Periksa kembali API Key Anda di menu Pengaturan.`);
-                }
+                showMessage(`Gagal memproses melalui server AI: ${error.message}. Silakan coba kembali beberapa saat lagi.`);
             } finally {
                 document.getElementById('loadingState').classList.add('hidden');
                 document.getElementById('analyzeBtn').disabled = false;
