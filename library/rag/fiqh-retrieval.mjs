@@ -142,6 +142,8 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
         author: item.book.metadata.author,
         madhhab: item.book.metadata.madhhab || "Belum ditetapkan dalam metadata",
         source: item.book.metadata.source_name,
+        sourceUri: item.book.metadata.source_uri || "",
+        sourceUrl: item.book.metadata.source_url || "",
         license: item.book.metadata.license,
         heading: item.chunk.heading || "Judul bagian tidak tercatat",
         pageMarkers: item.chunk.page_markers || [],
