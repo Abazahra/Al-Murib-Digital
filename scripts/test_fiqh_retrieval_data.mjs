@@ -35,13 +35,17 @@ for (const metadata of catalog.books.filter((book) => book.search_ready && book.
     assert.equal(digest(source), part.sha256, `${slug}: source part checksum mismatch`);
     const excerpt = source.subarray(chunk.start_byte, chunk.end_byte);
     assert.equal(digest(excerpt), chunk.text_sha256, `${slug}: excerpt checksum mismatch for ${term}`);
-    assert.ok(new TextDecoder("utf-8", { fatal: true }).decode(excerpt).length > 0);
+    const excerptText = new TextDecoder("utf-8", { fatal: true }).decode(excerpt);
+    assert.ok(excerptText.length > 0);
+    assert.ok(
+      tokenizeArabic(excerptText).includes(normalizeArabic(term)),
+      `${slug}: retrieved excerpt does not contain indexed query term ${term}`
+    );
     bookHits++;
     verified++;
-    break;
   }
   assert.ok(bookHits > 0, `${slug}: no sample fiqh term found in the actual search index`);
-  console.log(`PASS ${slug}: catalog, compressed indexes, sample term, source part and excerpt checksum verified.`);
+  console.log(`PASS ${slug}: catalog, compressed indexes, ${bookHits} query-term excerpts, source parts and excerpt checksums verified.`);
 }
 assert.equal(verified, catalog.books.filter((book) => book.search_ready && book.reader_ready).length);
 console.log(`PASS: ${verified} original excerpts verified across indexed fiqh books.`);
