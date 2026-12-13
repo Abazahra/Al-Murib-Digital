@@ -11,7 +11,7 @@ assert.match(html, /KUTIPAN ASLI \(ARAB GUNDUL\)/);
 assert.match(html, /Penanda halaman sumber/);
 assert.match(html, /Detail verifikasi sumber/);
 assert.match(html, /Buka sumber digital/);
-assert.match(html, /ref\.sourceUrl && \/\^https:\\/\\//);
+assert.ok(html.includes("if (ref.sourceUrl && /^https:\\/\\//i.test(ref.sourceUrl))"), "Source links must be HTTPS-only.");
 assert.match(html, /ID sumber: /);
 assert.match(html, /retrievalSearched/);
 assert.match(html, /Tidak ditemukan kutipan yang memenuhi kecocokan sumber/);
