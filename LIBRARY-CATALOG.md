@@ -116,3 +116,13 @@ Nilai unknown tidak boleh diubah menjadi true tanpa bukti tertulis.
 
 ---
 Dokumen ini adalah katalog kurasi awal. Belum ada kitab yang diunduh atau disalin ke aplikasi melalui commit ini. Lisensi harus diperiksa kembali saat memilih berkas konkret untuk integrasi.
+
+
+## 7. Pelaksanaan tahap kurasi fikih dan indeks (13 Desember 2026)
+
+- Daftar awal empat kitab induk fikih sudah dicatat di `library/sources.json`: al-Mabsut (Hanafi), al-Mudawwanah (Maliki), al-Umm (Syafi'i), dan al-Mughni (Hanbali).
+- Semua empat entri berstatus `metadata_only`. URI versi, edisi digital, dan lisensi per berkas belum dibuktikan; karena itu teks belum boleh diimpor.
+- Fiqh Corpus Arabic Digital Humanities dicatat sebagai sumber penemuan metadata, bukan izin redistribusi. README korpus menyebut mayoritas teks bersumber dari Shamela dan tidak menetapkan lisensi seragam per judul.
+- Panduan koleksi: [library/fiqh/README.md](library/fiqh/README.md).
+- Spesifikasi indeks yang dapat menelusuri kutipan ke file dan byte range: [library/INDEX-SPEC.md](library/INDEX-SPEC.md).
+- Tidak ada perubahan pada `index.html` atau mesin analisis aplikasi.
