@@ -1,6 +1,11 @@
 name: Import verified OpenITI fiqh source
 
 on:
+  push:
+    branches:
+      - fiqh-import-preparation
+    paths:
+      - '.github/import-requests/*.json'
   workflow_dispatch:
     inputs:
       book:
@@ -20,7 +25,7 @@ permissions:
 
 jobs:
   import:
-    if: ${{ inputs.confirm_import == 'IMPORT' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_import == 'IMPORT') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'REQUEST VERIFIED FIQH IMPORT:')) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout preparation branch only
@@ -33,12 +38,28 @@ jobs:
         id: source
         shell: bash
         env:
-          BOOK_ID: ${{ inputs.book }}
+          BOOK_INPUT: ${{ inputs.book }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, os
+          import json, os, subprocess
           from pathlib import Path
+          if os.environ['EVENT_NAME']=='push':
+              msg=subprocess.check_output(['git','log','-1','--format=%s'],text=True).strip()
+              if not msg.startswith('REQUEST VERIFIED FIQH IMPORT:'):
+                  raise SystemExit('Not an authorized import-request commit')
+              changed=subprocess.check_output(['git','diff-tree','--no-commit-id','--name-only','-r','HEAD'],text=True).splitlines()
+              requests=[p for p in changed if p.startswith('.github/import-requests/') and p.endswith('.json')]
+              if len(requests)!=1: raise SystemExit('Push must add exactly one import request JSON')
+              request=json.loads(Path(requests[0]).read_text(encoding='utf-8'))
+              if request.get('confirm_import')!='IMPORT': raise SystemExit('Import request confirmation missing')
+              book_id=request.get('book')
+          else:
+              book_id=os.environ['BOOK_INPUT']
+          if book_id not in ('fiqh-shafii-al-umm','fiqh-hanbali-al-mughni'):
+              raise SystemExit('Book ID is not an allowed import target')
+          os.environ['BOOK_ID']=book_id
           data=json.loads(Path('library/sources.json').read_text(encoding='utf-8'))
           matches=[x for x in data['sources'] if x.get('id')==os.environ['BOOK_ID']]
           if len(matches)!=1: raise SystemExit('Book ID must resolve to exactly one registry entry')
@@ -132,7 +153,7 @@ jobs:
         if: success()
         shell: bash
         env:
-          BOOK_ID: ${{ inputs.book }}
+          BOOK_ID: ${{ steps.source.outputs.BOOK_ID }}
           TITLE_ID: ${{ steps.source.outputs.TITLE_ID }}
           TITLE_AR: ${{ steps.source.outputs.TITLE_AR }}
           AUTHOR: ${{ steps.source.outputs.AUTHOR }}
@@ -218,7 +239,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fiqh-${{ inputs.book }}-integrity
+          name: fiqh-${{ steps.source.outputs.BOOK_ID }}-integrity
           path: |
             /tmp/openiti/diagnostics.json
             library/fiqh/*/manifest.json
@@ -232,5 +253,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add library/fiqh library/sources.json
           git diff --cached --check
-          git commit -m "Import verified OpenITI ${{ inputs.book }} source"
+          git commit -m "Import verified OpenITI ${{ steps.source.outputs.BOOK_ID }} source"
           git push origin HEAD:fiqh-import-preparation
