@@ -3,7 +3,10 @@
   "project": "Al-Mu'rib Digital",
   "purpose": "Registry of source texts considered for the local classical Islamic library. This file is metadata only; it does not bundle book text.",
   "policy": {
-    "import_only_statuses": ["verified_open", "public_domain_reviewed"],
+    "import_only_statuses": [
+      "verified_open",
+      "public_domain_reviewed"
+    ],
     "unknown_rights_must_not_be_imported": true,
     "record_exact_edition_and_source_uri": true,
     "separate_original_arabic_translation_and_explanation": true,
@@ -59,10 +62,51 @@
       "editorial_material_reviewed": false,
       "text_imported": false,
       "next_action": "Find an exact OpenITI or other explicitly reusable Arabic text record; confirm author/title metadata, version identifier, source URI, and license."
+    },
+    {
+      "id": "openiti-corpus-latest-2025-1-9",
+      "title_ar": null,
+      "title_id": "OpenITI Machine-Readable Corpus - release 2025.1.9",
+      "author": "Open Islamicate Texts Initiative",
+      "discipline": "source_corpus",
+      "madhhab": null,
+      "source_name": "OpenITI / Zenodo",
+      "source_url": "https://zenodo.org/records/17767721",
+      "source_doi": "10.5281/zenodo.17767721",
+      "corpus_release": "2025.1.9",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "verification_status": "metadata_only",
+      "rights_notes": "Zenodo identifies this release as CC BY-NC-SA 4.0. This record is a discovery source for locating exact work/version records; it does not prove that any particular text has been selected or imported.",
+      "redistribution_allowed": "subject_to_CC_BY_NC_SA_4.0_and_exact_file_review",
+      "commercial_use_allowed": false,
+      "adaptation_sharealike_required": true,
+      "editorial_material_reviewed": false,
+      "text_imported": false,
+      "next_action": "Search the KITAB OpenITI metadata catalogue for each target title; record exact Version ID, author/work/version YAML metadata, edition basis, and file URL before considering import.",
+      "evidence": [
+        "https://zenodo.org/records/17767721",
+        "https://kitab-project.org/metadata/",
+        "https://kitab-project.org/docs/openITI"
+      ]
     }
   ],
   "citation_template": {
-    "required_fields": ["author", "title", "edition_if_known", "source_name", "source_uri_or_doi", "corpus_release", "license", "access_date"],
+    "required_fields": [
+      "author",
+      "title",
+      "edition_if_known",
+      "source_name",
+      "source_uri_or_doi",
+      "corpus_release",
+      "license",
+      "access_date"
+    ],
     "note": "For OpenITI, cite the exact text URI as well as the exact corpus release used."
+  },
+  "metadata_workflow": {
+    "catalogue_url": "https://kitab-project.org/metadata/",
+    "instructions": "Search Arabic or transliterated title. Capture the exact Version ID. Open its text and matching YML version record. Record edition basis, annotator, source/version metadata, release tag and license. Do not import until exact version and rights review are complete.",
+    "important_note": "OpenITI may contain multiple digital versions of one work, based on different editions and digitisation sources. Select and cite one exact version, not merely a work title."
   }
 }
