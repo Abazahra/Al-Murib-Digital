@@ -38,29 +38,37 @@ const INDONESIAN_FIQH_ALIASES = [
   { terms: ["gadai"], primary: "رهن", related: ["مرهون"] },
 ];
 
+function arabicSearchVariants(value) {
+  const normalized = normalizeArabic(value);
+  if (!normalized) return [];
+  const variants = new Set([normalized]);
+  // Search both the lexical form and the form with the Arabic definite article.
+  // Do not strip ال globally: it can be meaningful in other words.
+  if (normalized.startsWith("ال") && normalized.length > 2) variants.add(normalized.slice(2));
+  else variants.add("ال" + normalized);
+  return [...variants];
+}
+
 function queryTerms(text) {
   const normalized = normalizeArabic(text);
   const terms = new Map();
   for (const term of tokenizeArabic(text)) {
-    if (term.length >= 3 && FIQH_HINTS.has(term)) terms.set(term, 3);
+    if (term.length >= 3 && FIQH_HINTS.has(term)) terms.set(term, { weight: 3, primary: false, canonical: term });
   }
   for (const alias of INDONESIAN_FIQH_ALIASES) {
     if (alias.terms.some(term => normalized.includes(normalizeArabic(term)))) {
-      terms.set(normalizeArabic(alias.primary), 5);
+      const primary = normalizeArabic(alias.primary);
+      for (const variant of arabicSearchVariants(primary)) {
+        terms.set(variant, { weight: variant === primary ? 5 : 4, primary: true, canonical: primary });
+      }
       for (const related of alias.related) {
-        const token = normalizeArabic(related);
-        if (!terms.has(token)) terms.set(token, 1);
+        for (const variant of arabicSearchVariants(related)) {
+          if (!terms.has(variant)) terms.set(variant, { weight: 1, primary: false, canonical: normalizeArabic(related) });
+        }
       }
     }
   }
-  return [...terms.entries()].slice(0, 12).map(([term, weight]) => ({
-    term,
-    weight,
-    primary: INDONESIAN_FIQH_ALIASES.some(alias =>
-      alias.terms.some(label => normalized.includes(normalizeArabic(label))) &&
-      normalizeArabic(alias.primary) === term
-    )
-  }));
+  return [...terms.entries()].slice(0, 16).map(([term, details]) => ({ term, ...details }));
 }
 
 export async function retrieveFiqhReferences(query, maxResults = 3) {
@@ -76,14 +84,16 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
     try {
     const book = await getBook(metadata.book_id, state);
     const scored = new Map();
-    const requiredTerms = weightedTerms.filter(item => item.primary).map(item => item.term);
+    const requiredTerms = [...new Set(weightedTerms.filter(item => item.primary).map(item => item.canonical))];
     for (const { term, weight } of weightedTerms) {
       const hits = book.terms[term] || [];
       for (const id of hits) scored.set(id, (scored.get(id) || 0) + weight);
     }
     const candidates = [...scored.entries()]
       .filter(([id, score]) => score > 0 &&
-        requiredTerms.every(term => (book.terms[term] || []).includes(id)))
+        requiredTerms.every(canonical => weightedTerms
+          .filter(item => item.primary && item.canonical === canonical)
+          .some(item => (book.terms[item.term] || []).includes(id))))
       .sort((a, b) => b[1] - a[1] || a[0] - b[0])
       .slice(0, 2);
     return { book, candidates };
@@ -104,9 +114,10 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
       const quote = await readFiqhChunk(item.book, item.chunk);
       const normalizedQuote = normalizeArabic(quote);
       const quoteTerms = new Set(tokenizeArabic(normalizedQuote));
-      const requiredPresent = weightedTerms.filter(({ primary }) => primary).every(({ term }) => quoteTerms.has(term));
+      const requiredPresent = weightedTerms.filter(({ primary }) => primary).every(({ canonical }) =>
+        arabicSearchVariants(canonical).some(variant => quoteTerms.has(variant)));
       if (!requiredPresent) {
-        console.warn("Kutipan dibuang karena istilah pokok tidak ada di teks kutipan:", item.book.metadata.book_id, item.requiredTerms);
+        console.warn("Kutipan dibuang karena istilah pokok tidak ada di teks kutipan:", item.book.metadata.book_id, weightedTerms.filter(({ primary }) => primary).map(({ canonical }) => canonical));
         continue;
       }
       references.push({
@@ -125,8 +136,9 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
         endByte: item.chunk.end_byte,
         checksum: item.chunk.text_sha256,
         relevanceScore: item.score,
-        matchedTerms: weightedTerms.filter(({ term }) => (item.book.terms[term] || []).includes(item.chunkId)).map(({ term }) => term),
-        requiredTerms: weightedTerms.filter(({ primary }) => primary).map(({ term }) => term)
+        matchedTerms: [...new Set(weightedTerms.filter(({ term }) => (item.book.terms[term] || []).includes(item.chunkId)).map(({ canonical }) => canonical))],
+        matchedIndexTerms: weightedTerms.filter(({ term }) => (item.book.terms[term] || []).includes(item.chunkId)).map(({ term }) => term),
+        requiredTerms: weightedTerms.filter(({ primary }) => primary).map(({ canonical }) => canonical)
       });
     } catch (error) {
       console.warn("Rujukan fikih dilewati karena verifikasi sumber gagal:", error);
@@ -146,7 +158,7 @@ export function formatFiqhReferencesForPrompt(result) {
   if (!result?.searched) return "";
   if (!result.references?.length) return "\n\nRUJUKAN FIKIH: " + result.note;
   const blocks = result.references.map((ref, i) =>
-    `[RUJUKAN ${i + 1}] ${ref.book} (${ref.titleArabic}), pengarang: ${ref.author}; mazhab: ${ref.madhhab}; sumber: ${ref.source}; lisensi: ${ref.license}; istilah indeks yang cocok: ${(ref.matchedTerms || []).join(", ")}; bagian: ${ref.heading}; file: ${ref.sourceFile}, part ${ref.part}, byte ${ref.startByte}-${ref.endByte}, checksum kutipan: ${ref.checksum}\nKUTIPAN ASLI:\n${ref.quote}`
+    `[RUJUKAN ${i + 1}] ${ref.book} (${ref.titleArabic}), pengarang: ${ref.author}; mazhab: ${ref.madhhab}; sumber: ${ref.source}; lisensi: ${ref.license}; istilah pokok yang cocok: ${(ref.matchedTerms || []).join(", ")}; bentuk indeks: ${(ref.matchedIndexTerms || []).join(", ")}; bagian: ${ref.heading}; file: ${ref.sourceFile}, part ${ref.part}, byte ${ref.startByte}-${ref.endByte}, checksum kutipan: ${ref.checksum}\nKUTIPAN ASLI:\n${ref.quote}`
   );
   return "\n\nRUJUKAN KITAB FIKIH HASIL PENCARIAN (gunakan hanya bila relevan; jangan mengubah kutipan asli, jangan mengarang nomor halaman, dan bedakan kutipan dengan penjelasan AI):\n" + blocks.join("\n\n") + "\n\nCatatan: " + result.note;
 }
