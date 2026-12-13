@@ -23,34 +23,42 @@ const FIQH_HINTS = new Set([
 ].map(normalizeArabic));
 
 const INDONESIAN_FIQH_ALIASES = [
-  { terms: ["jual beli", "jual-beli", "perdagangan", "transaksi jual beli", "akad jual beli"], arabic: "بيع" },
-  { terms: ["riba", "bunga pinjaman", "bunga utang", "tambahan utang"], arabic: "ربا" },
-  { terms: ["utang", "hutang", "pinjaman", "qard", "qardh"], arabic: "قرض" },
-  { terms: ["sewa", "sewa menyewa", "ijarah"], arabic: "إجارة" },
-  { terms: ["pernikahan", "perkawinan", "nikah"], arabic: "نكاح" },
-  { terms: ["perceraian", "talak"], arabic: "طلاق" },
-  { terms: ["zakat"], arabic: "زكاة" },
-  { terms: ["shalat", "salat"], arabic: "صلاة" },
-  { terms: ["puasa"], arabic: "صوم" },
-  { terms: ["waris", "warisan"], arabic: "ميراث" },
-  { terms: ["wakaf"], arabic: "وقف" },
-  { terms: ["wasiat"], arabic: "وصية" },
-  { terms: ["gadai"], arabic: "رهن" },
+  { terms: ["jual beli", "jual-beli", "perdagangan", "transaksi jual beli", "akad jual beli"], primary: "بيع", related: ["شراء", "ثمن", "عقد"] },
+  { terms: ["riba", "bunga pinjaman", "bunga utang", "tambahan utang"], primary: "ربا", related: ["دين", "قرض"] },
+  { terms: ["utang", "hutang", "pinjaman", "qard", "qardh"], primary: "قرض", related: ["دين"] },
+  { terms: ["sewa", "sewa menyewa", "ijarah"], primary: "إجارة", related: ["أجرة", "كراء"] },
+  { terms: ["pernikahan", "perkawinan", "nikah"], primary: "نكاح", related: ["زواج", "صداق"] },
+  { terms: ["perceraian", "talak"], primary: "طلاق", related: ["عدة"] },
+  { terms: ["zakat"], primary: "زكاة", related: ["مال"] },
+  { terms: ["shalat", "salat"], primary: "صلاة", related: ["وضوء", "طهارة"] },
+  { terms: ["puasa"], primary: "صوم", related: ["صيام"] },
+  { terms: ["waris", "warisan"], primary: "ميراث", related: ["إرث", "تركة"] },
+  { terms: ["wakaf"], primary: "وقف", related: ["حبس"] },
+  { terms: ["wasiat"], primary: "وصية", related: ["موصى"] },
+  { terms: ["gadai"], primary: "رهن", related: ["مرهون"] },
 ];
 
-function uniqueTerms(text) {
+function queryTerms(text) {
   const normalized = normalizeArabic(text);
-  const terms = new Set(tokenizeArabic(text).filter(term => term.length >= 3 && FIQH_HINTS.has(term)));
+  const terms = new Map();
+  for (const term of tokenizeArabic(text)) {
+    if (term.length >= 3 && FIQH_HINTS.has(term)) terms.set(term, 3);
+  }
   for (const alias of INDONESIAN_FIQH_ALIASES) {
     if (alias.terms.some(term => normalized.includes(normalizeArabic(term)))) {
-      terms.add(normalizeArabic(alias.arabic));
+      terms.set(normalizeArabic(alias.primary), 5);
+      for (const related of alias.related) {
+        const token = normalizeArabic(related);
+        if (!terms.has(token)) terms.set(token, 1);
+      }
     }
   }
-  return [...terms].slice(0, 8);
+  return [...terms.entries()].slice(0, 12).map(([term, weight]) => ({ term, weight }));
 }
 
 export async function retrieveFiqhReferences(query, maxResults = 3) {
-  const terms = uniqueTerms(query);
+  const weightedTerms = queryTerms(query);
+  const terms = weightedTerms.map(item => item.term);
   if (!terms.some(term => FIQH_HINTS.has(term))) {
     return { searched: false, references: [], note: "Pertanyaan tidak terdeteksi sebagai persoalan fikih; pencarian kitab fikih dilewati agar rujukan tidak dipaksakan." };
   }
@@ -61,13 +69,13 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
     try {
     const book = await getBook(metadata.book_id, state);
     const scored = new Map();
-    for (const term of terms) {
+    for (const { term, weight } of weightedTerms) {
       const hits = book.terms[term] || [];
-      for (const id of hits) scored.set(id, (scored.get(id) || 0) + 1);
+      for (const id of hits) scored.set(id, (scored.get(id) || 0) + weight);
     }
     const candidates = [...scored.entries()]
       .filter(([, score]) => score > 0)
-      .sort((a, b) => b[1] - a[1])
+      .sort((a, b) => b[1] - a[1] || a[0] - b[0])
       .slice(0, 2);
     return { book, candidates };
     } catch (error) {
@@ -100,7 +108,8 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
         startByte: item.chunk.start_byte,
         endByte: item.chunk.end_byte,
         checksum: item.chunk.text_sha256,
-        relevanceScore: item.score
+        relevanceScore: item.score,
+        matchedTerms: weightedTerms.filter(({ term }) => (item.book.terms[term] || []).includes(item.chunk.id)).map(({ term }) => term)
       });
     } catch (error) {
       console.warn("Rujukan fikih dilewati karena verifikasi sumber gagal:", error);
