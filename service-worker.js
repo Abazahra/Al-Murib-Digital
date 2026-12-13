@@ -1,4 +1,4 @@
-const CACHE_NAME = 'al-murib-shell-v4';
+const CACHE_NAME = 'al-murib-shell-v5';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', event => {
