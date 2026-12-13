@@ -64,7 +64,7 @@
       ],
       "compressed_bytes": {
         "chunks": 797110,
-        "search": 2314396
+        "search": 2309149
       },
       "search_ready": true,
       "reader_ready": true
@@ -110,7 +110,7 @@
       ],
       "compressed_bytes": {
         "chunks": 381348,
-        "search": 1048446
+        "search": 1047499
       },
       "search_ready": true,
       "reader_ready": true
@@ -162,7 +162,7 @@
       ],
       "compressed_bytes": {
         "chunks": 602973,
-        "search": 1775186
+        "search": 1774592
       },
       "search_ready": true,
       "reader_ready": true
