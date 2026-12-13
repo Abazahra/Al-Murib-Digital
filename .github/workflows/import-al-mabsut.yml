@@ -48,7 +48,7 @@ jobs:
               raise SystemExit('YML URI mismatch')
           if 'PRIMARY_VERSION' not in yml or 'CLEANED_VERSION' not in yml:
               raise SystemExit('Expected primary cleaned version flags are missing')
-                    # Reproduce official OpenITI count_toks rules from openiti/helper/funcs.py and rgx.py.
+          # Reproduce official OpenITI count_toks rules from openiti/helper/funcs.py and rgx.py.
           tok_splitter = re.compile(r'((?:\\|[A-Z]+\\|)|[\s~#|]+)')
           do_not_count = re.compile(
               r'[|$][A-Z]+[|$]|@|\bY[A-Z]?\d+\b|'
@@ -86,7 +86,7 @@ jobs:
               raise SystemExit('SAFE STOP: official OpenITI counts do not match YML; source was not imported.')
           print('VALIDATION PASSED: official OpenITI CLENGTH and LENGTH both match.')
           PY
-                - name: Upload diagnostic report
+      - name: Upload diagnostic report
         if: always()
         uses: actions/upload-artifact@v4
         with:
