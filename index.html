@@ -1181,7 +1181,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                         document.querySelector('#loadingState p').textContent = 'Teks diproses berurutan. Jangan tutup halaman sampai seluruh bagian selesai.';
                     }
                     const segmentPayload = { ...payload, contents: [{ parts: [{ text: 'Analisis bagian ' + (segmentIndex + 1) + ' dari ' + analysisChunks.length + '. Analisis teks ini secara lengkap, pertahankan urutan kata, jangan menghilangkan kata, dan jangan mengarang sambungan yang tidak tersedia.\\n\\nTeks Arab:\\n' + segment + (segmentIndex === analysisChunks.length - 1 ? fiqhPromptContext : '') }] }] };
-                    const requestHeaders = { 'Content-Type': 'application/json', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmc3pkcWJzeWNsdHZpdW95Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDMwMDgsImV4cCI6MjExMjcxOTAwOH0.3bvuWcjlODhWmfLFjKfO5f6Vki1Qda31ivfbE0AfXts', 'apikey': 'sb_publishable_dQi8s6O2sLj78yiNL_e2jQ_uRgy0XMh' };
+                    const requestHeaders = { 'Content-Type': 'application/json', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmc3pkcWJzeWNsZ3N1dHZpdW95Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDMwMDgsImV4cCI6MjExMjcxOTAwOH0.3bvuWcjlODhWmfLFjKfO5f6Vki1Qda31ivfbE0AfXts', 'apikey': 'sb_publishable_dQi8s6O2sLj78yiNL_e2jQ_uRgy0XMh' };
                     let response;
                     let result;
                     const maxAttempts = 4;
