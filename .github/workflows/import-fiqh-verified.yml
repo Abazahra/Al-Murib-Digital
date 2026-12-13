@@ -256,4 +256,6 @@ jobs:
           git add library/fiqh library/sources.json
           git diff --cached --check
           git commit -m "Import verified OpenITI ${{ steps.source.outputs.BOOK_ID }} source"
+          git fetch origin fiqh-import-preparation
+          git rebase origin/fiqh-import-preparation
           git push origin HEAD:fiqh-import-preparation
