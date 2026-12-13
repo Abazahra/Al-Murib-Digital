@@ -89,10 +89,10 @@ jobs:
           yml=Path('/tmp/openiti/source-version.yml').read_text(encoding='utf-8')
           text=src.decode('utf-8')
           def yfield(name):
-              m=re.search(r'^00#VERS#'+re.escape(name)+r'\\s*:\\s*(\\d+)\\s*$',yml,re.M)
+              m=re.search(r'^00#VERS#'+re.escape(name)+r'\s*:\s*(\d+)\s*$',yml,re.M)
               if not m: raise SystemExit('Missing or invalid YML field '+name)
               return int(m.group(1))
-          uri=re.search(r'^00#VERS#URI######:\\s*(\\S+)',yml,re.M)
+          uri=re.search(r'^00#VERS#URI######:\s*(\S+)',yml,re.M)
           if not uri or uri.group(1)!=os.environ['URI']: raise SystemExit('Exact YML URI mismatch')
           if 'PRIMARY_VERSION' not in yml or 'CLEANED_VERSION' not in yml: raise SystemExit('Required primary/cleaned flags absent')
           if 'removed by HRH' not in yml and 'removed by' not in yml: raise SystemExit('Clean-operation provenance not found')
@@ -103,13 +103,13 @@ jobs:
           marker='#META#Header#End#'
           if marker not in text: raise SystemExit('OpenITI header separator missing')
           body=text.split(marker,1)[1]
-          tok_splitter=re.compile(r'((?:\\|[A-Z]+\\|)|[\\s~#|]+)')
-          do_not_count=re.compile(r'[|$][A-Z]+[|$]|@|\\bY[A-Z]?\\d+\\b|(?:Folio|Page)(?:Beg|Beginning|End)?V|\\bms[A-Z]?\\d+|!?\\[[^\\]]*\\]\\([^)]*\\)|^\\W*\\d+\\W+$')
+          tok_splitter=re.compile(r'((?:\|[A-Z]+\|)|[\s~#|]+)')
+          do_not_count=re.compile(r'[|$][A-Z]+[|$]|@|\bY[A-Z]?\d+\b|(?:Folio|Page)(?:Beg|Beginning|End)?V|\bms[A-Z]?\d+|!?\[[^\]]*\]\([^)]*\)|^\W*\d+\W+$')
           count_chars=count_words=0
           for tok in re.split(tok_splitter,body):
-              if re.search(r'\\w',tok) and not do_not_count.search(tok):
+              if re.search(r'\w',tok) and not do_not_count.search(tok):
                   if not tok.endswith('-'): count_words+=1
-                  count_chars+=len(re.findall(r'\\w',tok))
+                  count_chars+=len(re.findall(r'\w',tok))
           if count_chars!=expected_chars or count_words!=expected_words:
               raise SystemExit(f'SAFE STOP: official counts differ. chars={count_chars}/{expected_chars}, words={count_words}/{expected_words}')
           diag={
@@ -124,7 +124,7 @@ jobs:
             'license':'CC BY-NC-SA 4.0',
             'validation':'passed'
           }
-          Path('/tmp/openiti/diagnostics.json').write_text(json.dumps(diag,ensure_ascii=False,indent=2)+'\\n',encoding='utf-8')
+          Path('/tmp/openiti/diagnostics.json').write_text(json.dumps(diag,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
           print(json.dumps(diag,ensure_ascii=False,indent=2))
           PY
 
@@ -181,7 +181,7 @@ jobs:
             'official_openiti_token_count':diag['official_openiti_token_count'],
             'text_checksum_sha256':sha,'parts':records,'reconstruction_verified':True
           }
-          (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\\n',encoding='utf-8')
+          (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
           disk=b''.join((out/f'source.part-{i:03d}.mARkdown').read_bytes() for i in range(1,len(chunks)+1))
           if disk!=src or hashlib.sha256(disk).hexdigest()!=sha: raise SystemExit('Final disk reconstruction mismatch')
           print(json.dumps({'book_id':os.environ['BOOK_ID'],'parts':len(records),'source_bytes':len(src),'sha256':sha,'reconstruction_verified':True},indent=2))
@@ -211,7 +211,7 @@ jobs:
             'last_verified_at':'2026-12-13',
             'next_action':'Preserve raw OpenITI source and manifest; build derived indexes only from the verified parts.'
           })
-          p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\\n',encoding='utf-8')
+          p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
           PY
 
       - name: Upload verification report
