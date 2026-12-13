@@ -49,44 +49,44 @@ jobs:
           if 'PRIMARY_VERSION' not in yml or 'CLEANED_VERSION' not in yml:
               raise SystemExit('Expected primary cleaned version flags are missing')
                     # Reproduce official OpenITI count_toks rules from openiti/helper/funcs.py and rgx.py.
-                    tok_splitter = re.compile(r'((?:\\|[A-Z]+\\|)|[\s~#|]+)')
-                    do_not_count = re.compile(
-                        r'[|$][A-Z]+[|$]|@|\bY[A-Z]?\d+\b|'
-                        r'(?:Folio|Page)(?:Beg|Beginning|End)?V|\bms[A-Z]?\d+|'
-                        r'!?\[[^\]]*\]\([^)]*\)|^\W*\d+\W+$'
-                    )
-                    marker = '#META#Header#End#'
-                    if marker not in text:
-                        raise SystemExit('OpenITI header separator missing')
-                    body = text.split(marker, 1)[1]
-                    tokens = re.split(tok_splitter, body)
-                    official_chars = 0
-                    official_words = 0
-                    for tok in tokens:
-                        if re.search(r'\w', tok) and not do_not_count.search(tok):
-                            if not tok.endswith('-'):
-                                official_words += 1
-                            official_chars += len(re.findall(r'\w', tok))
-                    diagnostics = {
-                        'source_bytes': len(src),
-                        'raw_unicode_codepoints_including_header': len(text),
-                        'official_openiti_char_count': official_chars,
-                        'official_openiti_token_count': official_words,
-                        'metadata_clength': expected_chars,
-                        'metadata_length_words': expected_words,
-                        'official_char_count_matches_metadata': official_chars == expected_chars,
-                        'official_token_count_matches_metadata': official_words == expected_words,
-                        'sha256': hashlib.sha256(src).hexdigest(),
-                        'uri': uri.group(1),
-                    }
-                    Path('/tmp/openiti/diagnostics.json').write_text(json.dumps(diagnostics, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          tok_splitter = re.compile(r'((?:\\|[A-Z]+\\|)|[\s~#|]+)')
+          do_not_count = re.compile(
+              r'[|$][A-Z]+[|$]|@|\bY[A-Z]?\d+\b|'
+              r'(?:Folio|Page)(?:Beg|Beginning|End)?V|\bms[A-Z]?\d+|'
+              r'!?\[[^\]]*\]\([^)]*\)|^\W*\d+\W+$'
+          )
+          marker = '#META#Header#End#'
+          if marker not in text:
+              raise SystemExit('OpenITI header separator missing')
+          body = text.split(marker, 1)[1]
+          tokens = re.split(tok_splitter, body)
+          official_chars = 0
+          official_words = 0
+          for tok in tokens:
+              if re.search(r'\w', tok) and not do_not_count.search(tok):
+                  if not tok.endswith('-'):
+                      official_words += 1
+                  official_chars += len(re.findall(r'\w', tok))
+          diagnostics = {
+              'source_bytes': len(src),
+              'raw_unicode_codepoints_including_header': len(text),
+              'official_openiti_char_count': official_chars,
+              'official_openiti_token_count': official_words,
+              'metadata_clength': expected_chars,
+              'metadata_length_words': expected_words,
+              'official_char_count_matches_metadata': official_chars == expected_chars,
+              'official_token_count_matches_metadata': official_words == expected_words,
+              'sha256': hashlib.sha256(src).hexdigest(),
+              'uri': uri.group(1),
+          }
+          Path('/tmp/openiti/diagnostics.json').write_text(json.dumps(diagnostics, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           print(json.dumps(diagnostics, ensure_ascii=False, indent=2))
-          # Import remains blocked unless BOTH OpenITI metadata counts match.
+          # Keep this guard: no source is committed unless BOTH official OpenITI counters match.
           if official_chars != expected_chars or official_words != expected_words:
               raise SystemExit('SAFE STOP: official OpenITI counts do not match YML; source was not imported.')
           print('VALIDATION PASSED: official OpenITI CLENGTH and LENGTH both match.')
           PY
-      - name: Upload diagnostic report
+                - name: Upload diagnostic report
         if: always()
         uses: actions/upload-artifact@v4
         with:
