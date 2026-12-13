@@ -86,7 +86,7 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
 
   // Ambil paling banyak satu kutipan terbaik dari setiap kitab agar hasil tidak didominasi satu mazhab.
   const ranked = loaded.filter(Boolean).flatMap(({ book, candidates }) =>
-    candidates.slice(0, 1).map(([id, score]) => ({ book, chunk: book.chunks[id], score }))
+    candidates.slice(0, 1).map(([id, score]) => ({ book, chunk: book.chunks[id], chunkId: id, score }))
   ).sort((a, b) => b.score - a.score).slice(0, maxResults);
 
   const references = [];
@@ -109,7 +109,7 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
         endByte: item.chunk.end_byte,
         checksum: item.chunk.text_sha256,
         relevanceScore: item.score,
-        matchedTerms: weightedTerms.filter(({ term }) => (item.book.terms[term] || []).includes(item.chunk.id)).map(({ term }) => term)
+        matchedTerms: weightedTerms.filter(({ term }) => (item.book.terms[term] || []).includes(item.chunkId)).map(({ term }) => term)
       });
     } catch (error) {
       console.warn("Rujukan fikih dilewati karena verifikasi sumber gagal:", error);
