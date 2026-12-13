@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "project": "Al-Mu'rib Digital",
+  "purpose": "Registry of source texts considered for the local classical Islamic library. This file is metadata only; it does not bundle book text.",
+  "policy": {
+    "import_only_statuses": ["verified_open", "public_domain_reviewed"],
+    "unknown_rights_must_not_be_imported": true,
+    "record_exact_edition_and_source_uri": true,
+    "separate_original_arabic_translation_and_explanation": true,
+    "preserve_attribution_and_license": true
+  },
+  "sources": [
+    {
+      "id": "tafsir-ibn-kathir-openiti-2020-2-3",
+      "title_ar": "تفسير القرآن العظيم",
+      "title_id": "Tafsir Ibn Kathir",
+      "author": "Isma'il ibn Umar Ibn Kathir",
+      "author_death_hijri": "774 H",
+      "discipline": "tafsir",
+      "madhhab": null,
+      "source_name": "Open Islamicate Texts Initiative (OpenITI)",
+      "source_url": "https://zenodo.org/records/4075046",
+      "source_doi": "10.5281/zenodo.4075046",
+      "corpus_release": "2020.2.3",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "edition_publisher": "Dar al-Kutub al-Ilmiyyah, Beirut",
+      "editor": "Muhammad Husayn Shams al-Din",
+      "verification_status": "metadata_only",
+      "rights_notes": "OpenITI states its releases are CC BY-NC-SA 4.0. Kutub identifies its Arabic Ibn Kathir text as sourced from this OpenITI DOI. The cited reader page warns that modern editorial footnotes, comments, or introductions may remain. Verify the exact OpenITI text URI/version and inspect/remove or separately clear modern editorial material before ingest.",
+      "redistribution_allowed": "subject_to_CC_BY_NC_SA_4.0_and_exact_file_review",
+      "commercial_use_allowed": false,
+      "adaptation_sharealike_required": true,
+      "editorial_material_reviewed": false,
+      "text_imported": false,
+      "next_action": "Locate the exact Ibn Kathir text URI and version in OpenITI metadata; inspect file headers and editorial matter; calculate SHA-256 after approved import.",
+      "evidence": [
+        "https://openiti.org/documentation/",
+        "https://www.ihyaussunnah.co.uk/kutub/tafsir-ibn-kathir.html?read=1"
+      ]
+    },
+    {
+      "id": "nahwu-al-ajurrumiyyah",
+      "title_ar": "المقدمة الآجرومية",
+      "title_id": "Al-Ajurrumiyyah",
+      "author": "Muhammad ibn Muhammad ibn Dawud al-Sanhaji (Ibn Ajurrum)",
+      "discipline": "nahwu",
+      "madhhab": null,
+      "source_name": null,
+      "source_url": null,
+      "source_doi": null,
+      "corpus_release": null,
+      "license": null,
+      "verification_status": "metadata_only",
+      "rights_notes": "Classical work; a specific digital transcription, edition, and reuse license have not yet been identified. Do not import a random scan or modern annotated edition.",
+      "redistribution_allowed": "unknown",
+      "commercial_use_allowed": "unknown",
+      "adaptation_sharealike_required": "unknown",
+      "editorial_material_reviewed": false,
+      "text_imported": false,
+      "next_action": "Find an exact OpenITI or other explicitly reusable Arabic text record; confirm author/title metadata, version identifier, source URI, and license."
+    }
+  ],
+  "citation_template": {
+    "required_fields": ["author", "title", "edition_if_known", "source_name", "source_uri_or_doi", "corpus_release", "license", "access_date"],
+    "note": "For OpenITI, cite the exact text URI as well as the exact corpus release used."
+  }
+}
