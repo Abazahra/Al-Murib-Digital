@@ -1,104 +1,56 @@
-# Spesifikasi Indeks Pencarian Perpustakaan
+# Koleksi Fikih Empat Mazhab — Al-Mu'rib Digital
 
-Status: rancangan data dan validasi; belum terhubung ke UI atau mesin analisis.
+Status: kurasi sumber telah maju; tiga versi OpenITI telah diverifikasi pada tingkat file dan metadata. Teks lengkap belum diimpor ke repositori Al-Mu'rib.
 
-## Sasaran
+Keempat mazhab diperlakukan setara. Daftar awal ini adalah titik mulai kurasi, bukan fatwa atau klaim bahwa satu kitab mewakili seluruh mazhab.
 
-Pencarian harus mengembalikan kutipan Arab yang dapat ditelusuri kembali ke berkas sumber dan lokasi aslinya. AI bukan sumber primer: AI hanya boleh merangkum atau menjelaskan hasil yang ditemukan dan harus menyertakan rujukan.
+## Kitab induk dan status sumber
 
-## Prinsip arsitektur
+| Mazhab | Kitab | Versi OpenITI | Status verifikasi |
+|---|---|---|---|
+| Hanafi | المبسوط — Al-Mabsut | `0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1` | Versi dan YML cocok; CLEANED_VERSION; siap tahap impor |
+| Maliki | المدونة الكبرى — Al-Mudawwanah al-Kubra | URI versi belum dipastikan | Metadata/atribusi sumber ditemukan; path dan YML belum cocok |
+| Syafi'i | الأم — Al-Umm | `0204Shafici.Umm.JK000147-ara1` | Versi dan YML cocok; CLEANED_VERSION; siap tahap impor |
+| Hanbali | المغني — Al-Mughni | `0620IbnQudamaMaqdisi.Mughni.JK000154-ara1` | Versi dan YML cocok; CLEANED_VERSION; siap tahap impor |
 
-1. **Raw source immutable** — simpan berkas OpenITI mARkdown apa adanya; jangan menimpa atau membersihkan teks sumber.
-2. **Metadata terpisah** — identitas kitab, pengarang, mazhab, edisi, lisensi, URI, dan checksum berada di registry.
-3. **Derived index** — hasil parsing, normalisasi, tokenisasi, dan chunk dibuat ulang dari sumber; jangan dianggap sebagai teks edisi baru.
-4. **Traceability** — setiap hasil harus menyimpan file path, part, byte offsets, heading, dan page marker bila tersedia.
-5. **Rights-aware** — hanya status `verified_open` dan `public_domain_reviewed` yang boleh masuk indeks teks penuh yang didistribusikan. Metadata-only hanya dapat dicari sebagai metadata.
-6. **No fabricated pagination** — halaman hanya ditampilkan jika penanda halaman sumber tersedia dan tervalidasi.
+### Verifikasi teknis yang telah dilakukan
 
-## Struktur entri kitab
+Untuk Al-Mabsut, Al-Umm, dan Al-Mughni:
+- File teks dan file YML pasangan berhasil diambil dari repositori OpenITI yang tepat.
+- URI di dalam YML cocok dengan nama versi.
+- Metadata YML menandai `PRIMARY_VERSION` dan `CLEANED_VERSION`.
+- Catatan OpenITI menyebut pengantar, catatan kaki, dan indeks editorial dihapus melalui OpenITI Clean operation (2023).
+- Identitas edisi dan lisensi digital diperiksa silang dengan rekaman Rosetta.
+- Ukuran sumber menurut YML:
+  - Al-Mabsut: 2.474.865 kata; 10.184.443 karakter (CLENGTH).
+  - Al-Umm: 1.188.658 kata; 4.644.860 karakter (CLENGTH).
+  - Al-Mughni: 1.747.737 kata; 7.108.675 karakter (CLENGTH).
 
-Registry `library/sources.json` adalah sumber metadata tingkat kitab. Setiap entri teks yang diimpor wajib memiliki:
+Pemeriksaan ini belum menggantikan proofreading ilmiah atau pencocokan kutipan ke eksemplar cetak. File teks belum disalin ke repositori aplikasi; status `text_imported` tetap false.
 
-- `id`, `title_ar`, `title_id`
-- `author`, `author_death_hijri`
-- `discipline`, `madhhab`, `work_type`
-- `edition_publisher`, `editor`, `edition_year`
-- `source_name`, `source_url`, `source_uri`, `source_doi`, `source_version_id`
-- `license`, `license_url`, `verification_status`, `attribution`
-- `redistribution_allowed`, `commercial_use_allowed`, `adaptation_sharealike_required`
-- `editorial_material_reviewed`, `text_imported`
-- `text_checksum_sha256`, `text_format`, `last_verified_at`
+## Sumber dan hak
 
-Nilai hak yang tidak diketahui harus tetap null/unknown. Jangan mengubahnya menjadi true secara asumsi.
+- Ketiga versi OpenITI digital di atas dinyatakan CC BY-NC-SA 4.0. Atribusi OpenITI wajib, penggunaan komersial tidak diizinkan, dan adaptasi harus menggunakan lisensi serupa.
+- Al-Mabsut: diketik dari edisi Beirut, Dar al-Ma'rifa; materi parateks dihapus menurut YML.
+- Al-Umm: Dar al-Ma'rifa, Beirut, cetakan kedua 1973; materi parateks dihapus menurut YML.
+- Al-Mughni: Dar al-Fikr, Beirut, cetakan pertama 1405 H / 1985 M; materi parateks dihapus menurut YML.
+- Al-Mudawwanah: ditemukan rekaman pembaca yang mengatribusikan teks kepada OpenITI, dari Shamela no. 587, edisi Dar al-Kutub al-Ilmiyyah 1415 H / 1994 M, dan menyebut CC BY-NC-SA 4.0. Namun exact version URI dan file YAML belum berhasil dipastikan. Teks tidak boleh diimpor sampai itu selesai.
 
-## Format dokumen indeks (target)
+## Sumber pemeriksaan
 
-Satu record per potongan teks, disimpan sebagai JSONL atau diimpor ke database lokal saat proses build:
+- [Al-Mabsut — OpenITI version](https://github.com/OpenITI/0500AH/blob/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1)
+- [Al-Mabsut — version metadata](https://github.com/OpenITI/0500AH/blob/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1.yml)
+- [Al-Umm — OpenITI version](https://github.com/OpenITI/0225AH/blob/master/data/0204Shafici/0204Shafici.Umm/0204Shafici.Umm.JK000147-ara1)
+- [Al-Umm — version metadata](https://github.com/OpenITI/0225AH/blob/master/data/0204Shafici/0204Shafici.Umm/0204Shafici.Umm.JK000147-ara1.yml)
+- [Al-Mughni — OpenITI version](https://github.com/OpenITI/0625AH/blob/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.Mughni/0620IbnQudamaMaqdisi.Mughni.JK000154-ara1)
+- [Al-Mughni — version metadata](https://github.com/OpenITI/0625AH/blob/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.Mughni/0620IbnQudamaMaqdisi.Mughni.JK000154-ara1.yml)
+- [Al-Mudawwanah — source discovery](https://babelmadina.com/livre/s_fmudawwana/1797)
+- [OpenITI metadata search](https://kitab-project.org/metadata/)
 
-```json
-{
-  "schema_version": 1,
-  "chunk_id": "tafsir-ibn-kathir:part-01:000001",
-  "book_id": "tafsir-ibn-kathir-openiti-2020-2-3",
-  "madhhab": null,
-  "discipline": "tafsir",
-  "source_file": "library/tafsir/ibn-kathir/part-01.mARkdown",
-  "part_number": 1,
-  "start_byte": 0,
-  "end_byte": 2400,
-  "text_sha256": "sha256-of-exact-chunk-bytes",
-  "heading_path": [],
-  "page_marker": null,
-  "text": "Exact source excerpt; no AI rewriting",
-  "search_text_normalized": "normalized Arabic used only for matching"
-}
-```
+## Tahap berikutnya
 
-Offset byte dihitung terhadap file UTF-8 asli, bukan karakter JavaScript. Rentang menggunakan awal inklusif dan akhir eksklusif. Batas chunk tidak boleh memotong kata atau unit heading; simpan teks asli dan normalisasi terpisah.
-
-## Normalisasi pencarian Arab
-
-Buat beberapa bentuk pencarian tanpa mengubah kutipan sumber:
-- normalisasi Unicode ke NFC;
-- samakan variasi alif/hamzah untuk jalur pencarian tambahan;
-- opsi pencarian tanpa harakat;
-- normalisasi tatwil dan spasi;
-- pertahankan bentuk asli untuk hasil yang ditampilkan;
-- jangan hapus huruf atau tanda baca dari teks kutipan sumber.
-
-Pencarian harus mendukung dua jalur: exact phrase pada teks asli dan pencarian ternormalisasi. Hasil ternormalisasi tetap menampilkan teks sumber asli.
-
-## Strategi pengindeksan
-
-- Fase awal: generator indeks offline dari file mARkdown; output berupa manifest dan JSONL terkompresi per kitab.
-- Fase aplikasi: gunakan indeks lokal yang sesuai dengan platform (misalnya SQLite FTS5 pada build yang mendukung SQLite, atau inverted index ringan di IndexedDB untuk GitHub Pages statis).
-- Jangan mengirim seluruh korpus besar ke browser sekaligus. Muat manifest kecil dahulu, kemudian paket indeks per kitab/mazhab sesuai kebutuhan.
-- Pencarian lintas mazhab menggabungkan hasil dengan filter mazhab, kitab, pengarang, dan bidang.
-- Ranking hasil mengutamakan kecocokan frasa, lalu kecocokan token; ranking tidak boleh dianggap sebagai penilaian kekuatan dalil.
-
-## Bentuk hasil pencarian
-
-Setiap hasil minimum menampilkan:
-1. kutipan Arab persis;
-2. judul kitab dan pengarang;
-3. mazhab (jika relevan);
-4. edisi/sumber digital dan lisensi;
-5. heading/bab dan halaman jika tersedia;
-6. tautan atau identitas file sumber;
-7. status verifikasi teks.
-
-## Gerbang validasi sebelum integrasi
-
-- JSON metadata valid dan semua ID unik;
-- setiap teks yang diimpor memiliki checksum SHA-256;
-- semua part terdaftar, urut, dan dapat digabung ulang;
-- tidak ada part hilang atau duplikat;
-- setiap chunk dapat dipetakan ke byte range sumber;
-- uji pencarian exact dan tanpa harakat;
-- uji kutipan balik (reconstruct excerpt from source offsets);
-- hasil metadata-only tidak pernah mengeluarkan teks penuh;
-- lisensi dan atribusi muncul pada tampilan sumber.
-
-## Batas ruang lingkup saat ini
-
-Dokumen ini tidak mengubah `index.html`, tidak mengaktifkan pencarian aplikasi, tidak menambahkan API key, dan tidak menyatakan teks kitab fikih sudah tersedia. Tahap berikutnya adalah verifikasi rekaman versi sumber satu per satu.
+1. Impor satu per satu tiga versi yang sudah diverifikasi; pertahankan file mentah dan YML, pecah menjadi bagian yang aman untuk GitHub, lalu hitung SHA-256 dari teks gabungan.
+2. Validasi bahwa penggabungan bagian menghasilkan teks identik dengan sumber OpenITI.
+3. Temukan versi OpenITI persis untuk Al-Mudawwanah dan ulangi pemeriksaan.
+4. Bangun indeks per kitab/bab dengan lokasi sumber yang dapat ditelusuri.
+5. Baru setelah uji integritas dan hak lolos, integrasikan ke aplikasi. `index.html` tetap tidak diubah.
