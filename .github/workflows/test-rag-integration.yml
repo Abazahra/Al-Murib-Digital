@@ -25,3 +25,5 @@ jobs:
         run: node scripts/test_fiqh_ui.mjs
       - name: Test source-grounded retrieval module
         run: node scripts/test_rag_integration.mjs
+      - name: Verify real fiqh indexes and source excerpts
+        run: node scripts/test_fiqh_retrieval_data.mjs
