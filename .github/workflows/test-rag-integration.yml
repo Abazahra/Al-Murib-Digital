@@ -18,6 +18,7 @@ on:
       - 'library/rag/**'
       - 'library/index/fiqh/**'
       - 'scripts/test_rag_integration.mjs'
+      - 'scripts/test_fiqh_retrieval_data.mjs'
       - '.github/workflows/test-rag-integration.yml'
 permissions:
   contents: read
@@ -25,10 +26,10 @@ jobs:
   test-rag:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: feature/turath-rag-integration
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Parse application inline scripts
