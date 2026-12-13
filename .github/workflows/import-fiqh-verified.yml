@@ -211,7 +211,7 @@ jobs:
       - name: Update only the selected registry entry after integrity checks
         if: success()
         env:
-          BOOK_ID: ${{ inputs.book }}
+          BOOK_ID: ${{ steps.source.outputs.BOOK_ID }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
