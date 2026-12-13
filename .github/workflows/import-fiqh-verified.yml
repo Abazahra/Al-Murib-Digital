@@ -255,6 +255,10 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add library/fiqh library/sources.json
           git diff --cached --check
+          if git diff --cached --quiet; then
+            echo 'No new files or registry changes; this source is already imported and verified.'
+            exit 0
+          fi
           git commit -m "Import verified OpenITI ${{ steps.source.outputs.BOOK_ID }} source"
           git fetch origin fiqh-import-preparation
           git rebase origin/fiqh-import-preparation
