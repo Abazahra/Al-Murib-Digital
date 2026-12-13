@@ -1,3 +1,4 @@
+# Rebuild trigger: includes continuation-part handling in scripts/build_fiqh_index.py
 name: Build verified fiqh search and reader indexes
 
 on:
