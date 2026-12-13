@@ -48,21 +48,34 @@ jobs:
               raise SystemExit('YML URI mismatch')
           if 'PRIMARY_VERSION' not in yml or 'CLEANED_VERSION' not in yml:
               raise SystemExit('Expected primary cleaned version flags are missing')
-          # Diagnostics only: do not treat a local count as a replacement for OpenITI's recorded metadata.
-          # Report common counting variants so the discrepancy is measurable and reviewable.
-          normalized_newlines = text.replace('\r\n', '\n').replace('\r', '\n')
-          non_newline_chars = len(normalized_newlines.replace('\n', ''))
-          stripped_trailing = len(''.join(line.rstrip() for line in normalized_newlines.splitlines()))
-          words_whitespace = len(text.split())
+          # Reproduce official OpenITI count_toks rules from openiti/helper/funcs.py and rgx.py.
+          tok_splitter = re.compile(r'((?:\\|[A-Z]+\\|)|[\\s~#|]+)')
+          do_not_count = re.compile(
+              r'[|$][A-Z]+[|$]|@|\\bY[A-Z]?\\d+\\b|'
+              r'(?:Folio|Page)(?:Beg|Beginning|End)?V|\\bms[A-Z]?\\d+|'
+              r'!?\\[[^\\]]*\\]\\([^)]*\\)|^\\W*\\d+\\W+$'
+          )
+          marker = '#META#Header#End#'
+          if marker not in text:
+              raise SystemExit('OpenITI header separator missing')
+          body = text.split(marker, 1)[1]
+          tokens = re.split(tok_splitter, body)
+          official_chars = 0
+          official_words = 0
+          for tok in tokens:
+              if re.search(r'\\w', tok) and not do_not_count.search(tok):
+                  if not tok.endswith('-'):
+                      official_words += 1
+                  official_chars += len(re.findall(r'\\w', tok))
           diagnostics = {
               'source_bytes': len(src),
-              'python_unicode_codepoints_including_newlines': len(text),
-              'python_codepoints_excluding_newlines': non_newline_chars,
-              'python_codepoints_after_rstrip_each_line': stripped_trailing,
-              'whitespace_separated_tokens': words_whitespace,
+              'raw_unicode_codepoints_including_header': len(text),
+              'official_openiti_char_count': official_chars,
+              'official_openiti_token_count': official_words,
               'metadata_clength': expected_chars,
               'metadata_length_words': expected_words,
-              'difference_raw_vs_clength': len(text) - expected_chars,
+              'official_char_count_matches_metadata': official_chars == expected_chars,
+              'official_token_count_matches_metadata': official_words == expected_words,
               'sha256': hashlib.sha256(src).hexdigest(),
               'uri': uri.group(1),
           }
@@ -70,7 +83,7 @@ jobs:
           print(json.dumps(diagnostics, ensure_ascii=False, indent=2))
           # Import remains blocked unless BOTH OpenITI metadata counts match.
           if official_chars != expected_chars or official_words != expected_words:
-              raise SystemExit('SAFE STOP: Official OpenITI counts do not match YML; source was not imported.')
+              raise SystemExit('SAFE STOP: official OpenITI counts do not match YML; source was not imported.')
           print('VALIDATION PASSED: official OpenITI CLENGTH and LENGTH both match.')
           PY
       - name: Upload diagnostic report
