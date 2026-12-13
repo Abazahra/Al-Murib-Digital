@@ -20,11 +20,11 @@ jobs:
           ref: fiqh-import-preparation
           fetch-depth: 1
 
-      - name: Download, split and verify exact OpenITI source
+      - name: Download and diagnose exact OpenITI source
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/openiti library/fiqh/al-mabsut
+          mkdir -p /tmp/openiti
           curl --fail --location --retry 3 --retry-delay 2 \
             'https://raw.githubusercontent.com/OpenITI/0500AH/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1' \
             --output /tmp/openiti/al-mabsut.mARkdown
@@ -33,58 +33,52 @@ jobs:
             --output /tmp/openiti/source-version.yml
           python3 - <<'PY'
           from pathlib import Path
-          import hashlib, json
+          import hashlib, json, re, unicodedata
           src = Path('/tmp/openiti/al-mabsut.mARkdown').read_bytes()
-          yml = Path('/tmp/openiti/source-version.yml').read_bytes()
-          decoded = src.decode('utf-8')
-          expected_chars = 10184443
-          if len(decoded) != expected_chars:
-              raise SystemExit(f'CLENGTH mismatch: got {len(decoded)}, expected {expected_chars}')
-          if b'0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1' not in yml:
+          yml = Path('/tmp/openiti/source-version.yml').read_text(encoding='utf-8')
+          text = src.decode('utf-8')
+          def field(name):
+              m = re.search(r'^00#VERS#' + re.escape(name) + r'\s*:\s*(\d+)\s*$', yml, re.M)
+              if not m:
+                  raise SystemExit(f'Missing or invalid YML field: {name}')
+              return int(m.group(1))
+          expected_chars, expected_words = field('CLENGTH##'), field('LENGTH###')
+          uri = re.search(r'^00#VERS#URI######:\s*(\S+)', yml, re.M)
+          if not uri or uri.group(1) != '0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1':
               raise SystemExit('YML URI mismatch')
-          if b'PRIMARY\\_VERSION' not in yml or b'CLEANED\\_VERSION' not in yml:
-              raise SystemExit('YML version flags missing')
-          out = Path('library/fiqh/al-mabsut')
-          out.mkdir(parents=True, exist_ok=True)
-          # Split only at newline boundaries; concatenating parts recreates exact source bytes.
-          chunks, current = [], bytearray()
-          for line in src.splitlines(keepends=True):
-              if current and len(current) + len(line) > 750_000:
-                  chunks.append(bytes(current)); current.clear()
-              current.extend(line)
-          if current: chunks.append(bytes(current))
-          for i, chunk in enumerate(chunks, 1):
-              (out / f'part-{i:03d}.mARkdown').write_bytes(chunk)
-          (out / 'source-version.yml').write_bytes(yml)
-          reconstructed = b''.join((out / f'part-{i:03d}.mARkdown').read_bytes() for i in range(1, len(chunks)+1))
-          if reconstructed != src:
-              raise SystemExit('Reconstruction mismatch: imported parts differ from source bytes')
-          manifest = {
-              'book_id': 'fiqh-hanafi-al-mabsut',
-              'title_ar': 'المبسوط',
-              'title_id': 'Al-Mabsut',
-              'author': 'Muhammad ibn Ahmad al-Sarakhsi',
-              'source_uri': '0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1',
-              'source_url': 'https://github.com/OpenITI/0500AH/blob/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1',
-              'source_version_metadata': 'source-version.yml',
-              'license': 'CC BY-NC-SA 4.0',
-              'attribution': 'Open Islamicate Texts Initiative (OpenITI), version 0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1',
-              'text_format': 'UTF-8 OpenITI mARkdown; raw source bytes preserved',
+          if 'PRIMARY_VERSION' not in yml or 'CLEANED_VERSION' not in yml:
+              raise SystemExit('Expected primary cleaned version flags are missing')
+          # Diagnostics only: do not treat a local count as a replacement for OpenITI's recorded metadata.
+          # Report common counting variants so the discrepancy is measurable and reviewable.
+          normalized_newlines = text.replace('\r\n', '\n').replace('\r', '\n')
+          non_newline_chars = len(normalized_newlines.replace('\n', ''))
+          stripped_trailing = len(''.join(line.rstrip() for line in normalized_newlines.splitlines()))
+          words_whitespace = len(text.split())
+          diagnostics = {
               'source_bytes': len(src),
-              'source_characters': len(decoded),
-              'source_words_metadata': 2474865,
-              'text_checksum_sha256': hashlib.sha256(src).hexdigest(),
-              'part_count': len(chunks),
-              'part_size_target_bytes': 750000,
-              'parts': [{'path': f'part-{i:03d}.mARkdown', 'bytes': len(c), 'sha256': hashlib.sha256(c).hexdigest()} for i,c in enumerate(chunks,1)],
-              'reconstruction_verified': True,
-              'text_imported': True,
-              'commercial_use_allowed': False,
-              'adaptation_sharealike_required': True
+              'python_unicode_codepoints_including_newlines': len(text),
+              'python_codepoints_excluding_newlines': non_newline_chars,
+              'python_codepoints_after_rstrip_each_line': stripped_trailing,
+              'whitespace_separated_tokens': words_whitespace,
+              'metadata_clength': expected_chars,
+              'metadata_length_words': expected_words,
+              'difference_raw_vs_clength': len(text) - expected_chars,
+              'sha256': hashlib.sha256(src).hexdigest(),
+              'uri': uri.group(1),
           }
-          (out / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-          print(json.dumps({'source_bytes':len(src),'characters':len(decoded),'parts':len(chunks),'sha256':manifest['text_checksum_sha256'],'reconstruction_verified':True}))
+          Path('/tmp/openiti/diagnostics.json').write_text(json.dumps(diagnostics, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(diagnostics, ensure_ascii=False, indent=2))
+          # No import or metadata override until the counting convention is independently resolved.
+          if len(text) != expected_chars:
+              raise SystemExit('SAFE STOP: OpenITI CLENGTH does not equal raw Python Unicode code-point count; source was not imported.')
           PY
+      - name: Upload diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-mabsut-clength-diagnostics
+          path: /tmp/openiti/diagnostics.json
+          if-no-files-found: ignore
 
       - name: Commit verified source parts to preparation branch
         run: |
