@@ -22,10 +22,31 @@ const FIQH_HINTS = new Set([
   "حلال","الحلال","حرام","الحرام","واجب","الواجب","فرض","الفرض","مكروه","المكروه","مباح","المباح","فسخ","الفسخ","عدة","العدة","نفقة","النفقة","رضاع","الرضاع"
 ].map(normalizeArabic));
 
+const INDONESIAN_FIQH_ALIASES = [
+  { terms: ["jual beli", "jual-beli", "perdagangan", "transaksi jual beli", "akad jual beli"], arabic: "بيع" },
+  { terms: ["riba", "bunga pinjaman", "bunga utang", "tambahan utang"], arabic: "ربا" },
+  { terms: ["utang", "hutang", "pinjaman", "qard", "qardh"], arabic: "قرض" },
+  { terms: ["sewa", "sewa menyewa", "ijarah"], arabic: "إجارة" },
+  { terms: ["pernikahan", "perkawinan", "nikah"], arabic: "نكاح" },
+  { terms: ["perceraian", "talak"], arabic: "طلاق" },
+  { terms: ["zakat"], arabic: "زكاة" },
+  { terms: ["shalat", "salat"], arabic: "صلاة" },
+  { terms: ["puasa"], arabic: "صوم" },
+  { terms: ["waris", "warisan"], arabic: "ميراث" },
+  { terms: ["wakaf"], arabic: "وقف" },
+  { terms: ["wasiat"], arabic: "وصية" },
+  { terms: ["gadai"], arabic: "رهن" },
+];
+
 function uniqueTerms(text) {
-  return tokenizeArabic(text)
-    .filter(term => term.length >= 3 && FIQH_HINTS.has(term))
-    .slice(0, 8);
+  const normalized = normalizeArabic(text);
+  const terms = new Set(tokenizeArabic(text).filter(term => term.length >= 3 && FIQH_HINTS.has(term)));
+  for (const alias of INDONESIAN_FIQH_ALIASES) {
+    if (alias.terms.some(term => normalized.includes(normalizeArabic(term)))) {
+      terms.add(normalizeArabic(alias.arabic));
+    }
+  }
+  return [...terms].slice(0, 8);
 }
 
 export async function retrieveFiqhReferences(query, maxResults = 3) {
