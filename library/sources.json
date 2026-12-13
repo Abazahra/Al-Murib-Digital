@@ -60,8 +60,8 @@
       "commercial_use_allowed": false,
       "adaptation_sharealike_required": true,
       "editorial_material_reviewed": true,
-      "text_imported": false,
-      "next_action": "Import the exact OpenITI text unchanged with source metadata and attribution; preserve page markers. Any normalized or segmented derivative must be identified as an adaptation and carry CC BY-NC-SA 4.0.",
+      "text_imported": true,
+      "next_action": "Add a source/attribution notice adjacent to the text; retain raw OpenITI mARkdown page markers; perform scholarly proofreading before presenting as verified teaching content.",
       "edition_publisher": "Dar al-Sumay'i",
       "edition_year": "1419 H / 1998 CE",
       "editor": "Ahmad al-Amin al-Shanqiti (corrector, as stated on file page)",
@@ -77,7 +77,11 @@
       "source_version_metadata": "https://github.com/OpenITI/0725AH/blob/master/data/0723IbnAjrum/0723IbnAjrum.Ajrumiyya/0723IbnAjrum.Ajrumiyya.Shamela0011371-ara1.yml",
       "text_length_words": 1770,
       "text_length_characters": 12813,
-      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "imported_path": "library/nahwu/ajurrumiyyah-openiti.txt",
+      "imported_commit": "4e93f4c1fadbe78d2bc0e301dad56f7c673a047b",
+      "imported_text_characters": 12811,
+      "imported_source_sha": "OpenITI file at 0725AH repository, version URI 0723IbnAjrum.Ajrumiyya.Shamela0011371-ara1"
     },
     {
       "id": "openiti-corpus-latest-2025-1-9",
