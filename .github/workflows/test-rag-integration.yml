@@ -1,5 +1,15 @@
 name: Test source-grounded fiqh retrieval
 on:
+  push:
+    branches:
+      - feature/turath-rag-integration
+    paths:
+      - 'index.html'
+      - 'library/rag/**'
+      - 'library/index/fiqh/**'
+      - 'scripts/test_rag_integration.mjs'
+      - 'scripts/test_fiqh_retrieval_data.mjs'
+      - '.github/workflows/test-rag-integration.yml'
   pull_request:
     branches:
       - main
