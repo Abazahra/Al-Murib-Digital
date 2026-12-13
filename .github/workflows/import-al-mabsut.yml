@@ -49,7 +49,7 @@ jobs:
           if 'PRIMARY_VERSION' not in yml or 'CLEANED_VERSION' not in yml:
               raise SystemExit('Expected primary cleaned version flags are missing')
           # Reproduce official OpenITI count_toks rules from openiti/helper/funcs.py and rgx.py.
-          tok_splitter = re.compile(r'((?:\\|[A-Z]+\\|)|[\s~#|]+)')
+          tok_splitter = re.compile(r'((?:\|[A-Z]+\|)|[\s~#|]+)')
           do_not_count = re.compile(
               r'[|$][A-Z]+[|$]|@|\bY[A-Z]?\d+\b|'
               r'(?:Folio|Page)(?:Beg|Beginning|End)?V|\bms[A-Z]?\d+|'
