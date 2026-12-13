@@ -1006,7 +1006,7 @@
         }
 
         // Memecah teks panjang pada batas spasi agar kata Arab tidak terpotong.
-        function splitArabicText(text, maxChunkChars = 300) {
+        function splitArabicText(text, maxChunkChars = 100) {
             const words = text.trim().split(/\s+/);
             const chunks = [];
             let current = '';
@@ -1207,7 +1207,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                     const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
                     if (!rawJsonText) throw new Error('Respon AI kosong pada bagian ' + (segmentIndex + 1) + '.');
                     const parsedSegment = JSON.parse(rawJsonText);
-                    const expectedWordCount = segment.trim().split(/\\s+/).filter(Boolean).length;
+                    const expectedWordCount = segment.trim().split(/\s+/).filter(Boolean).length;
                     const returnedWordCount = Array.isArray(parsedSegment.words) ? parsedSegment.words.length : 0;
                     if (returnedWordCount < expectedWordCount) {
                         throw new Error('Bagian ' + (segmentIndex + 1) + ' belum lengkap: teks berisi ' + expectedWordCount + ' potongan kata, tetapi AI hanya mengembalikan ' + returnedWordCount + ' analisis kata. Bagian ini tidak akan dianggap berhasil.');
