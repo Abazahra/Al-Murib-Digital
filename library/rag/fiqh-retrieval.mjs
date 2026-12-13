@@ -129,7 +129,7 @@ export function formatFiqhReferencesForPrompt(result) {
   if (!result?.searched) return "";
   if (!result.references?.length) return "\n\nRUJUKAN FIKIH: " + result.note;
   const blocks = result.references.map((ref, i) =>
-    `[RUJUKAN ${i + 1}] ${ref.book} (${ref.titleArabic}), pengarang: ${ref.author}; mazhab: ${ref.madhhab}; sumber: ${ref.source}; lisensi: ${ref.license}; bagian: ${ref.heading}; file: ${ref.sourceFile}, part ${ref.part}, byte ${ref.startByte}-${ref.endByte}, checksum kutipan: ${ref.checksum}\nKUTIPAN ASLI:\n${ref.quote}`
+    `[RUJUKAN ${i + 1}] ${ref.book} (${ref.titleArabic}), pengarang: ${ref.author}; mazhab: ${ref.madhhab}; sumber: ${ref.source}; lisensi: ${ref.license}; istilah indeks yang cocok: ${(ref.matchedTerms || []).join(", ")}; bagian: ${ref.heading}; file: ${ref.sourceFile}, part ${ref.part}, byte ${ref.startByte}-${ref.endByte}, checksum kutipan: ${ref.checksum}\nKUTIPAN ASLI:\n${ref.quote}`
   );
   return "\n\nRUJUKAN KITAB FIKIH HASIL PENCARIAN (gunakan hanya bila relevan; jangan mengubah kutipan asli, jangan mengarang nomor halaman, dan bedakan kutipan dengan penjelasan AI):\n" + blocks.join("\n\n") + "\n\nCatatan: " + result.note;
 }
