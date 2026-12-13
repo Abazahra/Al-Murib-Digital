@@ -47,5 +47,6 @@ for (const metadata of catalog.books.filter((book) => book.search_ready && book.
   assert.ok(bookHits > 0, `${slug}: no sample fiqh term found in the actual search index`);
   console.log(`PASS ${slug}: catalog, compressed indexes, ${bookHits} query-term excerpts, source parts and excerpt checksums verified.`);
 }
-assert.equal(verified, catalog.books.filter((book) => book.search_ready && book.reader_ready).length);
+const expectedChecks = catalog.books.filter((book) => book.search_ready && book.reader_ready).length * testTerms.length;
+assert.equal(verified, expectedChecks);
 console.log(`PASS: ${verified} original excerpts verified across indexed fiqh books.`);
