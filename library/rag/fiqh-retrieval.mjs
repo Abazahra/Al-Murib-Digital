@@ -38,6 +38,20 @@ const INDONESIAN_FIQH_ALIASES = [
   { terms: ["gadai"], primary: "رهن", related: ["مرهون"] },
 ];
 
+function extractRelevantQuote(text, primaryTerms, maxLength = 2400) {
+  const forms = primaryTerms.flatMap(term => {
+    const normalized = normalizeArabic(term);
+    return [normalized, "ال" + normalized]
+      .flatMap(value => [value, value.replace(/^ا/, "إ"), value.replace(/^ا/, "أ")]);
+  });
+  const positions = forms.map(form => text.indexOf(form)).filter(index => index >= 0);
+  if (!positions.length) return text.slice(0, maxLength);
+  const first = Math.min(...positions);
+  const start = Math.max(0, first - Math.floor(maxLength * 0.3));
+  const end = Math.min(text.length, start + maxLength);
+  return text.slice(start, end);
+}
+
 function arabicSearchVariants(value) {
   const normalized = normalizeArabic(value);
   if (!normalized) return [];
@@ -112,9 +126,11 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
   for (const item of ranked) {
     try {
       const quote = await readFiqhChunk(item.book, item.chunk);
-      const normalizedQuote = normalizeArabic(quote);
+      const primaryTerms = weightedTerms.filter(({ primary }) => primary).map(({ canonical }) => canonical);
+      const displayQuote = extractRelevantQuote(quote, primaryTerms);
+      const normalizedQuote = normalizeArabic(displayQuote);
       const quoteTerms = new Set(tokenizeArabic(normalizedQuote));
-      const requiredPresent = weightedTerms.filter(({ primary }) => primary).every(({ canonical }) =>
+      const requiredPresent = primaryTerms.every(canonical =>
         arabicSearchVariants(canonical).some(variant => quoteTerms.has(variant)));
       if (!requiredPresent) {
         console.warn("Kutipan dibuang karena istilah pokok tidak ada di teks kutipan:", item.book.metadata.book_id, weightedTerms.filter(({ primary }) => primary).map(({ canonical }) => canonical));
@@ -129,7 +145,7 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
         license: item.book.metadata.license,
         heading: item.chunk.heading || "Judul bagian tidak tercatat",
         pageMarkers: item.chunk.page_markers || [],
-        quote: quote.slice(0, 2400),
+        quote: displayQuote,
         sourceFile: item.chunk.source_file,
         part: item.chunk.part,
         startByte: item.chunk.start_byte,
