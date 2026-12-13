@@ -1006,7 +1006,7 @@
         }
 
         // Memecah teks panjang pada batas spasi agar kata Arab tidak terpotong.
-        function splitArabicText(text, maxChunkChars = 850) {
+        function splitArabicText(text, maxChunkChars = 300) {
             const words = text.trim().split(/\s+/);
             const chunks = [];
             let current = '';
@@ -1100,6 +1100,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                     parts: [{ text: systemPrompt }]
                 },
                 generationConfig: {
+                    maxOutputTokens: 8192,
                     responseMimeType: "application/json",
                     responseSchema: {
                         type: "OBJECT",
@@ -1205,7 +1206,13 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                     if (!response?.ok) throw new Error('Bagian ' + (segmentIndex + 1) + ': ' + (result?.error?.message || 'Kode HTTP ' + response?.status));
                     const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
                     if (!rawJsonText) throw new Error('Respon AI kosong pada bagian ' + (segmentIndex + 1) + '.');
-                    segmentResults.push(JSON.parse(rawJsonText));
+                    const parsedSegment = JSON.parse(rawJsonText);
+                    const expectedWordCount = segment.trim().split(/\\s+/).filter(Boolean).length;
+                    const returnedWordCount = Array.isArray(parsedSegment.words) ? parsedSegment.words.length : 0;
+                    if (returnedWordCount < expectedWordCount) {
+                        throw new Error('Bagian ' + (segmentIndex + 1) + ' belum lengkap: teks berisi ' + expectedWordCount + ' potongan kata, tetapi AI hanya mengembalikan ' + returnedWordCount + ' analisis kata. Bagian ini tidak akan dianggap berhasil.');
+                    }
+                    segmentResults.push(parsedSegment);
                 }
                 analysisData = segmentResults.length === 1 ? segmentResults[0] : {
                     fullVocalizedText: segmentResults.map(item => item.fullVocalizedText || '').join(' '),
