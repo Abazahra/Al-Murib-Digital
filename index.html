@@ -1331,8 +1331,25 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                     quote.className = 'arabic-text text-lg leading-loose text-right text-slate-900 whitespace-pre-wrap';
                     quote.textContent = ref.quote;
                     const sourceExplanation = (analysisData.retrievedSourceExplanations || []).find(item => item.sourceIndex === index);
-                    const translationBlock = document.createElement('div');\n                    translationBlock.className = 'rounded-lg bg-emerald-50 border border-emerald-100 p-3 space-y-2';
-                    const translationHeading = document.createElement('p');\n                    translationHeading.className = 'text-xs font-bold text-emerald-900';\n                    translationHeading.textContent = 'Terjemahan Bahasa Indonesia';\n                    const translationText = document.createElement('p');\n                    translationText.className = 'text-sm leading-relaxed text-slate-800 whitespace-pre-wrap';\n                    translationText.textContent = sourceExplanation?.translation || 'Terjemahan khusus kutipan ini belum tersedia pada hasil AI.';\n                    const explanationHeading = document.createElement('p');\n                    explanationHeading.className = 'text-xs font-bold text-emerald-900 pt-1';\n                    explanationHeading.textContent = 'Penjelasan sederhana';\n                    const explanationText = document.createElement('p');\n                    explanationText.className = 'text-sm leading-relaxed text-slate-700 whitespace-pre-wrap';\n                    explanationText.textContent = sourceExplanation?.plainExplanation || 'Penjelasan sederhana belum tersedia pada hasil AI.';\n                    const relevanceText = document.createElement('p');\n                    relevanceText.className = 'text-xs text-slate-600';\n                    relevanceText.textContent = sourceExplanation?.relevance ? 'Hubungan dengan pertanyaan: ' + sourceExplanation.relevance : '';\n                    translationBlock.append(translationHeading, translationText, explanationHeading, explanationText, relevanceText);\n                    const location = document.createElement('p');
+                    const translationBlock = document.createElement('div');
+                    translationBlock.className = 'rounded-lg bg-emerald-50 border border-emerald-100 p-3 space-y-2';
+                    const translationHeading = document.createElement('p');
+                    translationHeading.className = 'text-xs font-bold text-emerald-900';
+                    translationHeading.textContent = 'Terjemahan Bahasa Indonesia';
+                    const translationText = document.createElement('p');
+                    translationText.className = 'text-sm leading-relaxed text-slate-800 whitespace-pre-wrap';
+                    translationText.textContent = sourceExplanation?.translation || 'Terjemahan khusus kutipan ini belum tersedia pada hasil AI.';
+                    const explanationHeading = document.createElement('p');
+                    explanationHeading.className = 'text-xs font-bold text-emerald-900 pt-1';
+                    explanationHeading.textContent = 'Penjelasan sederhana';
+                    const explanationText = document.createElement('p');
+                    explanationText.className = 'text-sm leading-relaxed text-slate-700 whitespace-pre-wrap';
+                    explanationText.textContent = sourceExplanation?.plainExplanation || 'Penjelasan sederhana belum tersedia pada hasil AI.';
+                    const relevanceText = document.createElement('p');
+                    relevanceText.className = 'text-xs text-slate-600';
+                    relevanceText.textContent = sourceExplanation?.relevance ? 'Hubungan dengan pertanyaan: ' + sourceExplanation.relevance : '';
+                    translationBlock.append(translationHeading, translationText, explanationHeading, explanationText, relevanceText);
+                    const location = document.createElement('p');
                     location.className = 'text-[10px] text-slate-500';
                     const pages = Array.isArray(ref.pageMarkers) && ref.pageMarkers.length
                         ? 'Penanda halaman sumber: ' + ref.pageMarkers.join(', ')
