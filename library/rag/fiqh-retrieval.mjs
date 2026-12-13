@@ -1,5 +1,20 @@
 import { loadFiqhCatalog, loadFiqhBook, readFiqhChunk, tokenizeArabic, normalizeArabic } from "../index/fiqh/reader.mjs";
 
+let catalogPromise;
+const bookPromises = new Map();
+
+async function getCatalog() {
+  if (!catalogPromise) catalogPromise = loadFiqhCatalog().catch((error) => { catalogPromise = undefined; throw error; });
+  return catalogPromise;
+}
+
+async function getBook(bookId, state) {
+  if (!bookPromises.has(bookId)) {
+    bookPromises.set(bookId, loadFiqhBook(bookId, state).catch((error) => { bookPromises.delete(bookId); throw error; }));
+  }
+  return bookPromises.get(bookId);
+}
+
 const FIQH_HINTS = new Set([
   "بيع","البيع","شراء","الشراء","ثمن","الثمن","ربا","الربا","دين","الدين","قرض","القرض","زكاة","الزكاة","صلاة","الصلاة","صوم","الصوم","صيام","الصيام","حج","الحج","طلاق","الطلاق",
   "نكاح","النكاح","زواج","الزواج","ميراث","الميراث","إرث","الإرث","وضوء","الوضوء","طهارة","الطهارة","نجاسة","النجاسة","مسح","المسح","غسل","الغسل","سجود","السجود","صيام",
@@ -19,10 +34,11 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
     return { searched: false, references: [], note: "Pertanyaan tidak terdeteksi sebagai persoalan fikih; pencarian kitab fikih dilewati agar rujukan tidak dipaksakan." };
   }
 
-  const state = await loadFiqhCatalog();
+  const state = await getCatalog();
   const books = state.catalog.books.filter(book => book.search_ready && book.reader_ready);
   const loaded = await Promise.all(books.map(async metadata => {
-    const book = await loadFiqhBook(metadata.book_id, state);
+    try {
+    const book = await getBook(metadata.book_id, state);
     const scored = new Map();
     for (const term of terms) {
       const hits = book.terms[term] || [];
@@ -33,10 +49,15 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 2);
     return { book, candidates };
+    } catch (error) {
+      console.warn("Indeks kitab dilewati karena gagal dimuat atau diverifikasi:", metadata.book_id, error);
+      return null;
+    }
   }));
 
-  const ranked = loaded.flatMap(({ book, candidates }) =>
-    candidates.map(([id, score]) => ({ book, chunk: book.chunks[id], score }))
+  // Ambil paling banyak satu kutipan terbaik dari setiap kitab agar hasil tidak didominasi satu mazhab.
+  const ranked = loaded.filter(Boolean).flatMap(({ book, candidates }) =>
+    candidates.slice(0, 1).map(([id, score]) => ({ book, chunk: book.chunks[id], score }))
   ).sort((a, b) => b.score - a.score).slice(0, maxResults);
 
   const references = [];
