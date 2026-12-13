@@ -540,6 +540,7 @@
 
         // State Aplikasi
         let analysisData = null;
+        let analysisInProgress = false;
         let selectedWordIndex = 0;
         let activeDetailTab = 'nahwu';
         const HISTORY_KEY = 'almurib_mobile_history_v1';
@@ -804,12 +805,31 @@
 
         // Fungsi Utama Analisis Nahwu & Sharaf menggunakan Gemini API
         async function analyzeText() {
+            if (analysisInProgress) return;
             const rawText = document.getElementById('arabicInput').value.trim();
             if (!rawText) {
                 showMessage('Silakan masukkan kata atau kalimat bahasa Arab terlebih dahulu.');
                 return;
             }
 
+            // Gunakan hasil analisis yang sudah tersimpan di riwayat perangkat.
+            // Teks harus sama persis agar analisis untuk susunan kata berbeda tidak tertukar.
+            try {
+                const savedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+                const cached = savedHistory.find(item => item.rawText === rawText && item.data && Array.isArray(item.data.words) && item.data.words.length);
+                if (cached) {
+                    analysisData = cached.data;
+                    selectedWordIndex = 0;
+                    hideMessage();
+                    renderResults();
+                    showMessage('Hasil analisis ini sudah tersimpan di perangkat. Ditampilkan kembali tanpa mengirim permintaan ke AI dan tanpa memakai kuota Gemini.', 'info');
+                    return;
+                }
+            } catch (cacheError) {
+                console.warn('Cache riwayat tidak dapat dibaca:', cacheError);
+            }
+
+            analysisInProgress = true;
             hideMessage();
             document.getElementById('resultSection').classList.add('hidden');
             document.getElementById('loadingState').classList.remove('hidden');
@@ -943,8 +963,15 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
 
             } catch (error) {
                 console.error("Analysis Error:", error);
-                showMessage(`Gagal memproses melalui server AI: ${error.message}. Silakan coba kembali beberapa saat lagi.`);
+                const detail = String(error.message || error);
+                const quotaHit = /quota|rate.?limit|free.?tier|resource.?exhausted|429/i.test(detail);
+                if (quotaHit) {
+                    showMessage('Kuota AI gratis sedang mencapai batas. Tidak ada percobaan ulang otomatis. Silakan tunggu sampai kuota pulih. Jika kalimat ini pernah dianalisis di perangkat yang sama, buka Riwayat atau tekan Analisis lagi untuk memakai hasil tersimpan.', 'info');
+                } else {
+                    showMessage(`Gagal memproses melalui server AI: ${detail}. Periksa koneksi lalu coba kembali.`);
+                }
             } finally {
+                analysisInProgress = false;
                 document.getElementById('loadingState').classList.add('hidden');
                 document.getElementById('analyzeBtn').disabled = false;
                 document.getElementById('analyzeBtn').classList.remove('opacity-60');
