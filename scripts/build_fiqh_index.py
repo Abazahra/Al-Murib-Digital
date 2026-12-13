@@ -63,16 +63,22 @@ def load_book(book_id: str, entry: dict) -> tuple[dict, list[tuple[dict, bytes]]
 def build_chunks(book_id: str, parts: list[tuple[dict, bytes]]) -> tuple[list[dict], dict[str, list[int]]]:
     chunks, postings = [], defaultdict(list)
     heading = None
+    header_seen = False
     for part_meta, part_bytes in parts:
         rel_path = part_meta["path"]
         marker = b"#META#Header#End#"
         header_end = part_bytes.find(marker)
-        if header_end < 0:
-            raise ValueError(f"{book_id}: missing OpenITI metadata header terminator in {rel_path}")
-        body_start = header_end + len(marker)
-        newline_pos = part_bytes.find(b"\n", body_start)
-        if newline_pos >= 0:
-            body_start = newline_pos + 1
+        if header_end >= 0:
+            body_start = header_end + len(marker)
+            newline_pos = part_bytes.find(b"\n", body_start)
+            if newline_pos >= 0:
+                body_start = newline_pos + 1
+            header_seen = True
+        elif header_seen:
+            # Later source parts are byte-continuations and intentionally have no repeated header.
+            body_start = 0
+        else:
+            raise ValueError(f"{book_id}: first part is missing OpenITI metadata header terminator in {rel_path}")
         lines = part_bytes[body_start:].splitlines(keepends=True)
         current, current_start, cursor = bytearray(), body_start, body_start
 
