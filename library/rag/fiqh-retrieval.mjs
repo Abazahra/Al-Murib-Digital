@@ -104,7 +104,7 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
       const quote = await readFiqhChunk(item.book, item.chunk);
       const normalizedQuote = normalizeArabic(quote);
       const quoteTerms = new Set(tokenizeArabic(normalizedQuote));
-      const requiredPresent = item.requiredTerms.every(term => quoteTerms.has(term));
+      const requiredPresent = weightedTerms.filter(({ primary }) => primary).every(({ term }) => quoteTerms.has(term));
       if (!requiredPresent) {
         console.warn("Kutipan dibuang karena istilah pokok tidak ada di teks kutipan:", item.book.metadata.book_id, item.requiredTerms);
         continue;
