@@ -1,0 +1,86 @@
+# Rebuild trigger: includes continuation-part handling in scripts/build_fiqh_index.py
+name: Build verified fiqh search and reader indexes
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fiqh-import-preparation
+    paths:
+      - 'library/fiqh/**/manifest.json'
+      - 'library/fiqh/**/*.mARkdown'
+      - 'scripts/build_fiqh_index.py'
+      - 'scripts/test_fiqh_reader.mjs'
+      - 'library/index/fiqh/reader.mjs'
+      - '.github/workflows/build-fiqh-index.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-fiqh-index-preparation
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preparation branch only
+        uses: actions/checkout@v4
+        with:
+          ref: fiqh-import-preparation
+          fetch-depth: 0
+
+      - name: Build indexes from verified immutable sources
+        run: python3 scripts/build_fiqh_index.py
+
+      - name: Validate generated index packages
+        run: |
+          python3 - <<'PY'
+          import gzip, hashlib, json
+          from pathlib import Path
+          root=Path('library/index/fiqh')
+          catalog=json.loads((root/'catalog.json').read_text(encoding='utf-8'))
+          assert len(catalog['books']) == 3
+          for book in catalog['books']:
+              base=root/book['slug']
+              chunks=json.loads(gzip.decompress((base/'chunks.json.gz').read_bytes()))
+              search=json.loads(gzip.decompress((base/'search-index.json.gz').read_bytes()))
+              assert chunks['book_id']==book['book_id']==search['book_id']
+              assert chunks['chunk_count']==book['chunk_count']==len(chunks['chunks'])
+              assert search['terms'] and all(isinstance(v,list) for v in search['terms'].values())
+              assert chunks['source_checksum_sha256']==book['source_checksum_sha256']==search['source_checksum_sha256']
+              source_cache={}
+              for i,chunk in enumerate(chunks['chunks']):
+                  assert chunk['chunk_no']==i
+                  assert chunk['start_byte'] < chunk['end_byte']
+                  assert chunk['source_file'].endswith('.mARkdown')
+                  if chunk['source_file'] not in source_cache:
+                      source_cache[chunk['source_file']]=Path(chunk['source_file']).read_bytes()
+                  source=source_cache[chunk['source_file']]
+                  excerpt=source[chunk['start_byte']:chunk['end_byte']]
+                  assert hashlib.sha256(excerpt).hexdigest()==chunk['text_sha256']
+                  excerpt.decode('utf-8',errors='strict')
+              valid_ids=set(range(len(chunks['chunks'])))
+              assert all(set(ids).issubset(valid_ids) for ids in search['terms'].values())
+              print(f"VALID {book['book_id']}: {len(chunks['chunks'])} chunks, {len(search['terms'])} terms")
+          PY
+
+      - name: Test browser reader and Arabic search normalization
+        run: node scripts/test_fiqh_reader.mjs
+
+      - name: Commit generated index packages on preparation branch only
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add library/index/fiqh
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo 'Indexes are already current.'
+            exit 0
+          fi
+          git commit -m "Build verified fiqh search and reader indexes"
+          git fetch origin fiqh-import-preparation
+          git rebase origin/fiqh-import-preparation
+          git push origin HEAD:fiqh-import-preparation

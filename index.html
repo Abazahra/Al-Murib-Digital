@@ -491,6 +491,51 @@
             </div>
         </section>
 
+        <!-- VIEW 5: PERPUSTAKAAN FIKIH -->
+        <section id="view-fiqh" class="hidden flex-1 px-3.5 py-4 space-y-4">
+            <div>
+                <h2 class="font-bold text-base text-emerald-950 flex items-center gap-2">
+                    <i data-lucide="library" class="w-5 h-5 text-emerald-700"></i>
+                    <span>Perpustakaan Fikih</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Telusuri teks Arab dari kitab-kitab fikih lintas mazhab. Hasil pencarian merujuk ke teks sumber asli.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-parchment-200 p-4 space-y-3">
+                <label for="fiqhBookSelect" class="block text-xs font-semibold text-slate-700">Pilih kitab</label>
+                <select id="fiqhBookSelect" class="w-full rounded-xl border border-parchment-300 bg-parchment-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-600">
+                    <option value="">Memuat daftar kitab...</option>
+                </select>
+                <label for="fiqhSearchInput" class="block text-xs font-semibold text-slate-700">Cari kata atau frasa Arab</label>
+                <div class="flex gap-2">
+                    <input id="fiqhSearchInput" type="search" dir="rtl" lang="ar" placeholder="مثال: كتاب الصلاة" class="arabic-text min-w-0 flex-1 rounded-xl border border-parchment-300 bg-parchment-50 px-3 py-2.5 text-lg text-slate-900 focus:outline-none focus:border-emerald-600">
+                    <button id="fiqhSearchButton" type="button" onclick="searchFiqhLibrary()" class="shrink-0 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white active:bg-emerald-800">Cari</button>
+                </div>
+                <p class="text-[11px] text-slate-500">Pencarian mengabaikan harakat untuk memudahkan pencocokan. Teks kutipan tetap ditampilkan dari sumber asli.</p>
+                <div id="fiqhStatus" class="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900" role="status" aria-live="polite">Menyiapkan katalog kitab...</div>
+            </div>
+
+            <div id="fiqhResults" class="space-y-2.5">
+                <div class="rounded-2xl border border-parchment-200 bg-white p-5 text-center text-xs text-slate-500">Pilih kitab dan masukkan kata Arab untuk memulai pencarian.</div>
+            </div>
+
+            <section id="fiqhReaderPanel" class="hidden overflow-hidden rounded-2xl border border-emerald-200 bg-white">
+                <div class="flex items-center justify-between gap-2 border-b border-emerald-100 bg-emerald-50 px-4 py-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-emerald-950">Teks Sumber</h3>
+                        <p id="fiqhReaderMeta" class="mt-0.5 text-[11px] text-emerald-700"></p>
+                    </div>
+                    <button type="button" onclick="closeFiqhReader()" class="rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs text-emerald-800">Tutup</button>
+                </div>
+                <pre id="fiqhReaderText" dir="auto" class="arabic-text whitespace-pre-wrap break-words p-4 text-right text-xl leading-loose text-slate-900"></pre>
+                <div class="border-t border-slate-100 px-4 py-2 text-[10px] leading-relaxed text-slate-500">Kutipan diambil dari berkas mARkdown asli dan diperiksa dengan SHA-256 sebelum ditampilkan. Periksa edisi sumber sebelum mengutip dalam tulisan ilmiah.</div>
+            </section>
+
+            <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[11px] leading-relaxed text-amber-950">
+                <strong>Catatan lisensi:</strong> Teks digital OpenITI berlisensi CC BY-NC-SA 4.0. Penggunaan komersial tidak diizinkan; atribusi dan ketentuan ShareAlike harus dipertahankan.
+            </div>
+        </section>
+
         <!-- VIEW 4: KONEKSI AI -->
         <section id="view-settings" class="hidden flex-1 px-3.5 py-4 space-y-4">
             <div>
@@ -512,7 +557,7 @@
 
         <!-- Bottom Navigation Bar (Mobile App Style) -->
         <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl bg-white/95 backdrop-blur-md border-t border-parchment-200 z-40 px-2 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
-            <div class="grid grid-cols-4 gap-1">
+            <div class="grid grid-cols-5 gap-1">
                 <button onclick="switchAppTab('analyze')" id="nav-analyze" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-800 bg-emerald-50 font-semibold transition">
                     <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>
                     <span class="text-[11px]">Analisis</span>
@@ -524,6 +569,10 @@
                 <button onclick="switchAppTab('kitab')" id="nav-kitab" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-emerald-800 font-medium transition">
                     <i data-lucide="book-marked" class="w-5 h-5 mb-0.5"></i>
                     <span class="text-[11px]">Kitab</span>
+                </button>
+                <button onclick="switchAppTab('fiqh')" id="nav-fiqh" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-emerald-800 font-medium transition">
+                    <i data-lucide="library" class="w-5 h-5 mb-0.5"></i>
+                    <span class="text-[11px]">Fikih</span>
                 </button>
                 <button onclick="switchAppTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-emerald-800 font-medium transition relative">
                     <i data-lucide="cloud" class="w-5 h-5 mb-0.5"></i>
@@ -557,7 +606,7 @@
 
         // Navigasi Tab Utama Aplikasi HP (Analisis / Riwayat / Kitab / Pengaturan)
         function switchAppTab(tabName) {
-            const views = ['analyze', 'history', 'kitab', 'settings'];
+            const views = ['analyze', 'history', 'kitab', 'fiqh', 'settings'];
             views.forEach(v => {
                 const viewEl = document.getElementById(`view-${v}`);
                 const navEl = document.getElementById(`nav-${v}`);
@@ -571,11 +620,153 @@
             });
             if (tabName === 'history') {
                 renderHistoryList();
+            } else if (tabName === 'fiqh') {
+                loadFiqhLibraryUI();
             } else if (tabName === 'settings') {
                 updateApiKeyUI();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+
+        // Perpustakaan Fikih: modul pencarian dan pembaca terverifikasi.
+        let fiqhReader = null;
+        let fiqhCatalogState = null;
+        let fiqhBookState = null;
+        let fiqhLibraryLoading = null;
+
+        async function loadFiqhLibraryUI() {
+            const status = document.getElementById('fiqhStatus');
+            if (fiqhCatalogState) return;
+            if (fiqhLibraryLoading) return fiqhLibraryLoading;
+            fiqhLibraryLoading = (async () => {
+                status.textContent = 'Memuat katalog dan modul pembaca...';
+                try {
+                    if (!fiqhReader) fiqhReader = await import('./library/index/fiqh/reader.mjs');
+                    fiqhCatalogState = await fiqhReader.loadFiqhCatalog();
+                    const select = document.getElementById('fiqhBookSelect');
+                    select.innerHTML = '';
+                    fiqhCatalogState.catalog.books.forEach(book => {
+                        const option = document.createElement('option');
+                        option.value = book.book_id;
+                        option.textContent = book.title_id + ' — ' + book.title_ar + ' (' + book.author + ')';
+                        select.appendChild(option);
+                    });
+                    status.textContent = fiqhCatalogState.catalog.books.length + ' kitab tersedia. Pilih kitab, lalu cari menggunakan kata Arab.';
+                } catch (error) {
+                    console.error('Perpustakaan fikih:', error);
+                    status.textContent = 'Katalog belum dapat dimuat: ' + error.message + '. Pastikan aplikasi dibuka melalui hosting yang menyajikan berkas repositori.';
+                } finally {
+                    fiqhLibraryLoading = null;
+                }
+            })();
+            return fiqhLibraryLoading;
+        }
+
+        async function searchFiqhLibrary() {
+            const status = document.getElementById('fiqhStatus');
+            const results = document.getElementById('fiqhResults');
+            const bookId = document.getElementById('fiqhBookSelect').value;
+            const query = document.getElementById('fiqhSearchInput').value.trim();
+            closeFiqhReader();
+            if (!query) {
+                status.textContent = 'Masukkan kata atau frasa Arab terlebih dahulu.';
+                document.getElementById('fiqhSearchInput').focus();
+                return;
+            }
+            if (!bookId) {
+                status.textContent = 'Pilih kitab yang akan ditelusuri.';
+                return;
+            }
+            const button = document.getElementById('fiqhSearchButton');
+            button.disabled = true;
+            button.classList.add('opacity-60');
+            results.innerHTML = '<div class="rounded-xl border border-parchment-200 bg-white p-4 text-center text-xs text-slate-500">Memuat indeks pencarian kitab...</div>';
+            status.textContent = 'Memuat indeks dan mencari kecocokan...';
+            try {
+                if (!fiqhReader) fiqhReader = await import('./library/index/fiqh/reader.mjs');
+                if (!fiqhBookState || fiqhBookState.metadata.book_id !== bookId) {
+                    fiqhBookState = await fiqhReader.loadFiqhBook(bookId, fiqhCatalogState);
+                }
+                const matches = fiqhReader.searchChunks(
+                    fiqhBookState.chunks,
+                    fiqhBookState.terms,
+                    query,
+                    30
+                );
+                results.innerHTML = '';
+                if (!matches.length) {
+                    results.innerHTML = '<div class="rounded-xl border border-parchment-200 bg-white p-4 text-center text-xs text-slate-500">Tidak ditemukan kecocokan untuk semua kata yang dimasukkan. Coba kata Arab lain atau bentuk tanpa harakat.</div>';
+                    status.textContent = 'Pencarian selesai: tidak ada hasil.';
+                    return;
+                }
+                const fragment = document.createDocumentFragment();
+                matches.forEach((chunk, index) => {
+                    const card = document.createElement('article');
+                    card.className = 'rounded-2xl border border-parchment-200 bg-white p-3.5 shadow-2xs space-y-2';
+                    const heading = document.createElement('div');
+                    heading.className = 'flex items-center justify-between gap-2 text-[11px] text-slate-500';
+                    const headingText = document.createElement('span');
+                    headingText.textContent = chunk.heading || ('Bagian ' + chunk.part);
+                    const page = document.createElement('span');
+                    page.className = 'shrink-0 rounded-md bg-parchment-100 px-2 py-1 text-slate-600';
+                    page.textContent = chunk.page_markers && chunk.page_markers.length ? 'Hal. ' + chunk.page_markers.join(', ') : 'Bagian ' + chunk.part;
+                    heading.append(headingText, page);
+                    const preview = document.createElement('p');
+                    preview.dir = 'auto';
+                    preview.className = 'arabic-text text-right text-lg leading-loose text-slate-900';
+                    preview.textContent = chunk.preview || '';
+                    const open = document.createElement('button');
+                    open.type = 'button';
+                    open.className = 'w-full rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900 active:bg-emerald-100';
+                    open.textContent = 'Buka teks sumber ' + (index + 1);
+                    open.addEventListener('click', () => openFiqhChunk(chunk));
+                    card.append(heading, preview, open);
+                    fragment.appendChild(card);
+                });
+                results.appendChild(fragment);
+                status.textContent = matches.length + ' hasil ditemukan pada ' + fiqhBookState.metadata.title_id + '. Ketuk “Buka teks sumber” untuk memeriksa kutipan lengkap.';
+            } catch (error) {
+                console.error('Pencarian fikih:', error);
+                results.innerHTML = '<div class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-800"></div>';
+                results.firstElementChild.textContent = 'Pencarian gagal: ' + error.message;
+                status.textContent = 'Indeks belum berhasil dimuat atau diverifikasi.';
+            } finally {
+                button.disabled = false;
+                button.classList.remove('opacity-60');
+            }
+        }
+
+        async function openFiqhChunk(chunk) {
+            const panel = document.getElementById('fiqhReaderPanel');
+            const text = document.getElementById('fiqhReaderText');
+            const meta = document.getElementById('fiqhReaderMeta');
+            const status = document.getElementById('fiqhStatus');
+            panel.classList.remove('hidden');
+            text.textContent = 'Memuat dan memverifikasi teks sumber...';
+            meta.textContent = 'Bagian ' + chunk.part + (chunk.page_markers && chunk.page_markers.length ? ' • Halaman ' + chunk.page_markers.join(', ') : '');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            try {
+                const originalText = await fiqhReader.readFiqhChunk(fiqhBookState, chunk);
+                text.textContent = originalText;
+                status.textContent = 'Kutipan sumber berhasil diverifikasi dengan SHA-256.';
+            } catch (error) {
+                console.error('Pembaca fikih:', error);
+                text.textContent = 'Teks sumber tidak dapat diverifikasi: ' + error.message;
+                status.textContent = 'Verifikasi sumber gagal. Kutipan tidak ditampilkan.';
+            }
+        }
+
+        function closeFiqhReader() {
+            const panel = document.getElementById('fiqhReaderPanel');
+            if (panel) panel.classList.add('hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('fiqhSearchInput');
+            if (input) input.addEventListener('keydown', event => {
+                if (event.key === 'Enter') searchFiqhLibrary();
+            });
+        });
 
         // Navigasi Sub-Tab Detail Kata (Nahwu / Sharaf / Makna / Kitab)
         function switchDetailTab(tabName) {
@@ -935,7 +1126,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                 }
             };
 
-            const apiUrl = "https://almurib-shared-cache.al-murib-digital.workers.dev/analyze";
+            const apiUrl = "https://almurib-gemini-api.al-murib-digital.workers.dev/analyze";
 
             try {
                 const response = await fetch(apiUrl, {

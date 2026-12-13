@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "project": "Al-Mu'rib Digital",
+  "index_type": "derived-offline-search-and-reader-index",
+  "generated_from": "verified immutable OpenITI source parts",
+  "normalization": "Arabic normalization is for matching only; displayed quotations must come from original source bytes.",
+  "books": [
+    {
+      "book_id": "fiqh-hanafi-al-mabsut",
+      "slug": "al-mabsut",
+      "title_ar": "المبسوط",
+      "title_id": "Al-Mabsut",
+      "author": "Muhammad ibn Ahmad al-Sarakhsi",
+      "madhhab": null,
+      "source_name": "OpenITI",
+      "source_uri": "0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1",
+      "source_url": "https://github.com/OpenITI/0500AH/blob/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1",
+      "license": "CC BY-NC-SA 4.0",
+      "source_checksum_sha256": "acfb358f9ffa5e95cb1f81de97eddca266cd9a2fe024ffea3150b6fdd72243c9",
+      "source_bytes": 23440051,
+      "official_character_count": 10184443,
+      "official_word_count": 2474865,
+      "part_count": 6,
+      "chunk_count": 3867,
+      "chunks_url": "al-mabsut/chunks.json.gz",
+      "search_index_url": "al-mabsut/search-index.json.gz",
+      "reader_source_parts": [
+        {
+          "part": 1,
+          "path": "library/fiqh/al-mabsut/source.part-001.mARkdown",
+          "bytes": 4194257,
+          "sha256": "1482ae3a90097a5bdeeb999310dac8a2829cc369f9bc3971f4526b8c9f59102b"
+        },
+        {
+          "part": 2,
+          "path": "library/fiqh/al-mabsut/source.part-002.mARkdown",
+          "bytes": 4194215,
+          "sha256": "c14297eddc79737c3dcc8017a354c87021de0016611952b75cec8adb609ec734"
+        },
+        {
+          "part": 3,
+          "path": "library/fiqh/al-mabsut/source.part-003.mARkdown",
+          "bytes": 4194269,
+          "sha256": "d224408c5e2201dc6a4d959943c6bc404052a1716a4e6ca91e05fd89fcc0aea8"
+        },
+        {
+          "part": 4,
+          "path": "library/fiqh/al-mabsut/source.part-004.mARkdown",
+          "bytes": 4194269,
+          "sha256": "844c91364bd8d4e34e89e65e80dda7f6dcf34b148be1bbe8c610575629051dc9"
+        },
+        {
+          "part": 5,
+          "path": "library/fiqh/al-mabsut/source.part-005.mARkdown",
+          "bytes": 4194175,
+          "sha256": "14b49ae72dd38ed4f9f0b8c5037bc59f5943b3ffbd09fc979854a70b922da2e9"
+        },
+        {
+          "part": 6,
+          "path": "library/fiqh/al-mabsut/source.part-006.mARkdown",
+          "bytes": 2468866,
+          "sha256": "0230fae1d32ddb05266bb718b7caf6c55b827ccbaa94b5031b18b92cdac82768"
+        }
+      ],
+      "compressed_bytes": {
+        "chunks": 797110,
+        "search": 2309149
+      },
+      "search_ready": true,
+      "reader_ready": true
+    },
+    {
+      "book_id": "fiqh-shafii-al-umm",
+      "slug": "al-umm",
+      "title_ar": "الأم",
+      "title_id": "Al-Umm",
+      "author": "Muhammad ibn Idris al-Shafi'i",
+      "madhhab": "syafii",
+      "source_name": "OpenITI",
+      "source_uri": "0204Shafici.Umm.JK000147-ara1",
+      "source_url": "https://raw.githubusercontent.com/OpenITI/0225AH/master/data/0204Shafici/0204Shafici.Umm/0204Shafici.Umm.JK000147-ara1",
+      "license": "CC BY-NC-SA 4.0",
+      "source_checksum_sha256": "9e5e2a1c82a59d0c05f3b3bd697e94bce968571e7cf720a3de3c3667786948ff",
+      "source_bytes": 10828604,
+      "official_character_count": 4644860,
+      "official_word_count": 1188658,
+      "part_count": 3,
+      "chunk_count": 1788,
+      "chunks_url": "al-umm/chunks.json.gz",
+      "search_index_url": "al-umm/search-index.json.gz",
+      "reader_source_parts": [
+        {
+          "part": 1,
+          "path": "library/fiqh/al-umm/source.part-001.mARkdown",
+          "bytes": 4194175,
+          "sha256": "f3861f16a2be679394db86ecf58b30cf9bd0347c3f4c7e0bab38158d6d6f0f87"
+        },
+        {
+          "part": 2,
+          "path": "library/fiqh/al-umm/source.part-002.mARkdown",
+          "bytes": 4194287,
+          "sha256": "d9b22b6c87199fd1cce7d8f837a67ee4c8fdc724d78ba16d18888ccaaf18347a"
+        },
+        {
+          "part": 3,
+          "path": "library/fiqh/al-umm/source.part-003.mARkdown",
+          "bytes": 2440142,
+          "sha256": "5919e2af7abfe8655b8c54ae2eafd8f120e93249b58ba54c7906017a1fd22a93"
+        }
+      ],
+      "compressed_bytes": {
+        "chunks": 381348,
+        "search": 1047499
+      },
+      "search_ready": true,
+      "reader_ready": true
+    },
+    {
+      "book_id": "fiqh-hanbali-al-mughni",
+      "slug": "al-mughni",
+      "title_ar": "المغني",
+      "title_id": "Al-Mughni",
+      "author": "'Abd Allah ibn Ahmad Ibn Qudamah",
+      "madhhab": "hanbali",
+      "source_name": "OpenITI",
+      "source_uri": "0620IbnQudamaMaqdisi.Mughni.JK000154-ara1",
+      "source_url": "https://raw.githubusercontent.com/OpenITI/0625AH/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.Mughni/0620IbnQudamaMaqdisi.Mughni.JK000154-ara1",
+      "license": "CC BY-NC-SA 4.0",
+      "source_checksum_sha256": "42251163dff659172cd175d571386ea2a87da05e4ee19dd622cf03c71a6ab35c",
+      "source_bytes": 16399849,
+      "official_character_count": 7108675,
+      "official_word_count": 1747737,
+      "part_count": 4,
+      "chunk_count": 2708,
+      "chunks_url": "al-mughni/chunks.json.gz",
+      "search_index_url": "al-mughni/search-index.json.gz",
+      "reader_source_parts": [
+        {
+          "part": 1,
+          "path": "library/fiqh/al-mughni/source.part-001.mARkdown",
+          "bytes": 4194299,
+          "sha256": "1bb539dfe21de0430689af5715ff202f12665eb28bf458d1129845a59411a2a3"
+        },
+        {
+          "part": 2,
+          "path": "library/fiqh/al-mughni/source.part-002.mARkdown",
+          "bytes": 4194211,
+          "sha256": "36240ffa973da235e9eb72a19c9d8872ab1f12643cbf95c03cd992bf1f26c48d"
+        },
+        {
+          "part": 3,
+          "path": "library/fiqh/al-mughni/source.part-003.mARkdown",
+          "bytes": 4194197,
+          "sha256": "dbd4da7c468ae9d6ef43eb03eee55e4760fa6931ed38ccf28d5d5b4857da5c47"
+        },
+        {
+          "part": 4,
+          "path": "library/fiqh/al-mughni/source.part-004.mARkdown",
+          "bytes": 3817142,
+          "sha256": "45bea9dd2dfd35d2e00d02dd3a257861e7113f01cd332c772033361c2b215d9e"
+        }
+      ],
+      "compressed_bytes": {
+        "chunks": 602973,
+        "search": 1774592
+      },
+      "search_ready": true,
+      "reader_ready": true
+    }
+  ],
+  "notice": "Search results are navigational references, not fatwa or scholarly grading. Verify quotations against the cited edition."
+}

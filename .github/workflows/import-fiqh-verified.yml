@@ -1,0 +1,265 @@
+name: Import verified OpenITI fiqh source
+
+on:
+  push:
+    branches:
+      - fiqh-import-preparation
+    paths:
+      - '.github/import-requests/*.json'
+  workflow_dispatch:
+    inputs:
+      book:
+        description: Exact curated book ID to import
+        required: true
+        type: choice
+        options:
+          - fiqh-shafii-al-umm
+          - fiqh-hanbali-al-mughni
+      confirm_import:
+        description: Type IMPORT to authorize writing the verified source to this preparation branch
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_import == 'IMPORT') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'REQUEST VERIFIED FIQH IMPORT:')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preparation branch only
+        uses: actions/checkout@v4
+        with:
+          ref: fiqh-import-preparation
+          fetch-depth: 1
+
+      - name: Resolve exact source from curated registry
+        id: source
+        shell: bash
+        env:
+          BOOK_INPUT: ${{ inputs.book }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          if os.environ['EVENT_NAME']=='push':
+              msg=subprocess.check_output(['git','log','-1','--format=%s'],text=True).strip()
+              if not msg.startswith('REQUEST VERIFIED FIQH IMPORT:'):
+                  raise SystemExit('Not an authorized import-request commit')
+              book_id=msg.split('REQUEST VERIFIED FIQH IMPORT:',1)[1].strip()
+              if book_id not in ('fiqh-shafii-al-umm','fiqh-hanbali-al-mughni'):
+                  raise SystemExit('Request commit message has an invalid book ID')
+              request_path=Path('.github/import-requests')/(book_id+'.json')
+              if not request_path.is_file(): raise SystemExit('Matching import request JSON is missing')
+              request=json.loads(request_path.read_text(encoding='utf-8'))
+              if request.get('confirm_import')!='IMPORT' or request.get('book')!=book_id:
+                  raise SystemExit('Import request confirmation or book ID mismatch')
+          else:
+              book_id=os.environ['BOOK_INPUT']
+          if book_id not in ('fiqh-shafii-al-umm','fiqh-hanbali-al-mughni'):
+              raise SystemExit('Book ID is not an allowed import target')
+          os.environ['BOOK_ID']=book_id
+          data=json.loads(Path('library/sources.json').read_text(encoding='utf-8'))
+          matches=[x for x in data['sources'] if x.get('id')==os.environ['BOOK_ID']]
+          if len(matches)!=1: raise SystemExit('Book ID must resolve to exactly one registry entry')
+          x=matches[0]
+          required=['source_uri','source_url','source_version_metadata','license','text_length_words','text_length_characters']
+          missing=[k for k in required if not x.get(k)]
+          if missing: raise SystemExit('Missing source fields: '+', '.join(missing))
+          if x.get('verification_status')!='verified_open': raise SystemExit('Source is not verified_open')
+          if x.get('redistribution_allowed') is not True or x.get('commercial_use_allowed') is not False:
+              raise SystemExit('Rights policy did not pass')
+          if x.get('editorial_material_reviewed') is not True: raise SystemExit('Editorial material not reviewed')
+          raw=x['source_url'].replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/')
+          meta=x['source_version_metadata'].replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/')
+          Path('/tmp/source.env').write_text(
+              'BOOK_ID='+x['id']+'\nURI='+x['source_uri']+'\nRAW_URL='+raw+'\nYML_URL='+meta+'\n'
+              'EXPECTED_WORDS='+str(x['text_length_words'])+'\nEXPECTED_CHARS='+str(x['text_length_characters'])+'\n'
+              'LICENSE='+x['license']+'\nTITLE_ID='+x['title_id']+'\nTITLE_AR='+x['title_ar']+'\n'
+              'AUTHOR='+x['author']+'\nMADHHAB='+x['madhhab']+'\nEDITION='+str(x.get('edition_publisher') or '')+'\n',
+              encoding='utf-8')
+          print('Registry accepted:', x['id'], x['source_uri'])
+          PY
+          cat /tmp/source.env >> "$GITHUB_OUTPUT"
+
+      - name: Download exact text and paired YML
+        shell: bash
+        env:
+          RAW_URL: ${{ steps.source.outputs.RAW_URL }}
+          YML_URL: ${{ steps.source.outputs.YML_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/openiti
+          curl --fail --location --retry 3 --retry-delay 2 "$RAW_URL" --output /tmp/openiti/source.mARkdown
+          curl --fail --location --retry 3 --retry-delay 2 "$YML_URL" --output /tmp/openiti/source-version.yml
+
+      - name: Validate URI, rights flags, exact OpenITI word and character counts
+        id: validate
+        shell: bash
+        env:
+          URI: ${{ steps.source.outputs.URI }}
+          EXPECTED_WORDS: ${{ steps.source.outputs.EXPECTED_WORDS }}
+          EXPECTED_CHARS: ${{ steps.source.outputs.EXPECTED_CHARS }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, os, re
+          src=Path('/tmp/openiti/source.mARkdown').read_bytes()
+          yml=Path('/tmp/openiti/source-version.yml').read_text(encoding='utf-8')
+          text=src.decode('utf-8')
+          def yfield(name):
+              m=re.search(r'^00#VERS#'+re.escape(name)+r'\s*:\s*(\d+)\s*$',yml,re.M)
+              if not m: raise SystemExit('Missing or invalid YML field '+name)
+              return int(m.group(1))
+          uri=re.search(r'^00#VERS#URI######:\s*(\S+)',yml,re.M)
+          if not uri or uri.group(1)!=os.environ['URI']: raise SystemExit('Exact YML URI mismatch')
+          if 'PRIMARY_VERSION' not in yml or 'CLEANED_VERSION' not in yml: raise SystemExit('Required primary/cleaned flags absent')
+          if 'removed by HRH' not in yml and 'removed by' not in yml: raise SystemExit('Clean-operation provenance not found')
+          expected_chars=int(os.environ['EXPECTED_CHARS'])
+          expected_words=int(os.environ['EXPECTED_WORDS'])
+          if yfield('CLENGTH##')!=expected_chars: raise SystemExit('Registry CLENGTH differs from paired YML')
+          if yfield('LENGTH###')!=expected_words: raise SystemExit('Registry LENGTH differs from paired YML')
+          marker='#META#Header#End#'
+          if marker not in text: raise SystemExit('OpenITI header separator missing')
+          body=text.split(marker,1)[1]
+          tok_splitter=re.compile(r'((?:\|[A-Z]+\|)|[\s~#|]+)')
+          do_not_count=re.compile(r'[|$][A-Z]+[|$]|@|\bY[A-Z]?\d+\b|(?:Folio|Page)(?:Beg|Beginning|End)?V|\bms[A-Z]?\d+|!?\[[^\]]*\]\([^)]*\)|^\W*\d+\W+$')
+          count_chars=count_words=0
+          for tok in re.split(tok_splitter,body):
+              if re.search(r'\w',tok) and not do_not_count.search(tok):
+                  if not tok.endswith('-'): count_words+=1
+                  count_chars+=len(re.findall(r'\w',tok))
+          if count_chars!=expected_chars or count_words!=expected_words:
+              raise SystemExit(f'SAFE STOP: official counts differ. chars={count_chars}/{expected_chars}, words={count_words}/{expected_words}')
+          diag={
+            'source_bytes':len(src),
+            'raw_unicode_codepoints_including_header':len(text),
+            'official_openiti_char_count':count_chars,
+            'official_openiti_token_count':count_words,
+            'metadata_clength':expected_chars,
+            'metadata_length_words':expected_words,
+            'sha256':hashlib.sha256(src).hexdigest(),
+            'uri':os.environ['URI'],
+            'license':'CC BY-NC-SA 4.0',
+            'validation':'passed'
+          }
+          Path('/tmp/openiti/diagnostics.json').write_text(json.dumps(diag,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(diag,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Split exact original bytes and verify reconstruction
+        if: success()
+        shell: bash
+        env:
+          BOOK_ID: ${{ steps.source.outputs.BOOK_ID }}
+          TITLE_ID: ${{ steps.source.outputs.TITLE_ID }}
+          TITLE_AR: ${{ steps.source.outputs.TITLE_AR }}
+          AUTHOR: ${{ steps.source.outputs.AUTHOR }}
+          MADHHAB: ${{ steps.source.outputs.MADHHAB }}
+          URI: ${{ steps.source.outputs.URI }}
+          RAW_URL: ${{ steps.source.outputs.RAW_URL }}
+          LICENSE: ${{ steps.source.outputs.LICENSE }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json,os
+          src=Path('/tmp/openiti/source.mARkdown').read_bytes()
+          diag=json.loads(Path('/tmp/openiti/diagnostics.json').read_text(encoding='utf-8'))
+          slug=os.environ['BOOK_ID'].replace('fiqh-shafii-','').replace('fiqh-hanbali-','')
+          out=Path('library/fiqh')/slug
+          out.mkdir(parents=True,exist_ok=True)
+          lines=src.splitlines(keepends=True)
+          max_size=4*1024*1024
+          chunks=[]; buf=bytearray()
+          for line in lines:
+              if buf and len(buf)+len(line)>max_size:
+                  chunks.append(bytes(buf)); buf.clear()
+              buf.extend(line)
+          if buf: chunks.append(bytes(buf))
+          if not chunks: raise SystemExit('Empty source')
+          records=[]; rebuilt=bytearray()
+          for i,chunk in enumerate(chunks,1):
+              name=f'source.part-{i:03d}.mARkdown'
+              (out/name).write_bytes(chunk); rebuilt.extend(chunk)
+              records.append({'path':str(out/name),'part':i,'bytes':len(chunk),'sha256':hashlib.sha256(chunk).hexdigest()})
+          sha=hashlib.sha256(src).hexdigest()
+          if bytes(rebuilt)!=src or hashlib.sha256(rebuilt).hexdigest()!=sha:
+              raise SystemExit('Reconstruction mismatch')
+          (out/'source-version.yml').write_bytes(Path('/tmp/openiti/source-version.yml').read_bytes())
+          manifest={
+            'schema_version':1,'book_id':os.environ['BOOK_ID'],
+            'title_ar':os.environ['TITLE_AR'],'title_id':os.environ['TITLE_ID'],
+            'author':os.environ['AUTHOR'],'madhhab':os.environ['MADHHAB'],
+            'source_name':'OpenITI','source_uri':os.environ['URI'],'source_url':os.environ['RAW_URL'],
+            'source_version_metadata':'source-version.yml','license':os.environ['LICENSE'],
+            'text_format':'OpenITI mARkdown UTF-8; exact original bytes split at line boundaries',
+            'source_bytes':len(src),'raw_unicode_codepoints_including_header':diag['raw_unicode_codepoints_including_header'],
+            'openiti_clength':diag['metadata_clength'],'openiti_length_words':diag['metadata_length_words'],
+            'official_openiti_char_count':diag['official_openiti_char_count'],
+            'official_openiti_token_count':diag['official_openiti_token_count'],
+            'text_checksum_sha256':sha,'parts':records,'reconstruction_verified':True
+          }
+          (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          disk=b''.join((out/f'source.part-{i:03d}.mARkdown').read_bytes() for i in range(1,len(chunks)+1))
+          if disk!=src or hashlib.sha256(disk).hexdigest()!=sha: raise SystemExit('Final disk reconstruction mismatch')
+          print(json.dumps({'book_id':os.environ['BOOK_ID'],'parts':len(records),'source_bytes':len(src),'sha256':sha,'reconstruction_verified':True},indent=2))
+          PY
+
+      - name: Update only the selected registry entry after integrity checks
+        if: success()
+        env:
+          BOOK_ID: ${{ steps.source.outputs.BOOK_ID }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,os
+          p=Path('library/sources.json'); data=json.loads(p.read_text(encoding='utf-8'))
+          entries=[x for x in data['sources'] if x.get('id')==os.environ['BOOK_ID']]
+          if len(entries)!=1: raise SystemExit('Selected registry entry not unique')
+          e=entries[0]; slug=os.environ['BOOK_ID'].replace('fiqh-shafii-','').replace('fiqh-hanbali-','')
+          m=json.loads((Path('library/fiqh')/slug/'manifest.json').read_text(encoding='utf-8'))
+          e.update({
+            'text_imported':True,
+            'imported_path':f'library/fiqh/{slug}/source.part-001.mARkdown through source.part-NNN.mARkdown',
+            'imported_parts':len(m['parts']),
+            'text_checksum_sha256':m['text_checksum_sha256'],
+            'text_bytes':m['source_bytes'],
+            'text_format':m['text_format'],
+            'last_verified_at':'2026-12-13',
+            'next_action':'Preserve raw OpenITI source and manifest; build derived indexes only from the verified parts.'
+          })
+          p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          PY
+
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fiqh-${{ steps.source.outputs.BOOK_ID }}-integrity
+          path: |
+            /tmp/openiti/diagnostics.json
+            library/fiqh/*/manifest.json
+          if-no-files-found: ignore
+
+      - name: Commit only after all checks passed
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add library/fiqh library/sources.json
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo 'No new files or registry changes; this source is already imported and verified.'
+            exit 0
+          fi
+          git commit -m "Import verified OpenITI ${{ steps.source.outputs.BOOK_ID }} source"
+          git fetch origin fiqh-import-preparation
+          git rebase origin/fiqh-import-preparation
+          git push origin HEAD:fiqh-import-preparation

@@ -1,0 +1,26 @@
+name: Test fiqh library UI
+on:
+  push:
+    branches:
+      - fiqh-import-preparation
+    paths:
+      - 'index.html'
+      - 'scripts/test_fiqh_ui.mjs'
+      - '.github/workflows/test-fiqh-ui.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preparation branch
+        uses: actions/checkout@v4
+        with:
+          ref: fiqh-import-preparation
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse inline scripts and verify UI hooks
+        run: node scripts/test_fiqh_ui.mjs
