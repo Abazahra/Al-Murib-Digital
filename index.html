@@ -1181,9 +1181,27 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                         document.querySelector('#loadingState p').textContent = 'Teks diproses berurutan. Jangan tutup halaman sampai seluruh bagian selesai.';
                     }
                     const segmentPayload = { ...payload, contents: [{ parts: [{ text: 'Analisis bagian ' + (segmentIndex + 1) + ' dari ' + analysisChunks.length + '. Analisis teks ini secara lengkap, pertahankan urutan kata, jangan menghilangkan kata, dan jangan mengarang sambungan yang tidak tersedia.\\n\\nTeks Arab:\\n' + segment + (segmentIndex === analysisChunks.length - 1 ? fiqhPromptContext : '') }] }] };
-                    const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmc3pkcWJzeWNsZ3N1dHZpdW95Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDMwMDgsImV4cCI6MjExMjcxOTAwOH0.3bvuWcjlODhWmfLFjKfO5f6Vki1Qda31ivfbE0AfXts', 'apikey': 'sb_publishable_dQi8s6O2sLj78yiNL_e2jQ_uRgy0XMh' }, body: JSON.stringify(segmentPayload) });
-                    const result = await response.json();
-                    if (!response.ok) throw new Error('Bagian ' + (segmentIndex + 1) + ': ' + (result?.error?.message || 'Kode HTTP ' + response.status));
+                    const requestHeaders = { 'Content-Type': 'application/json', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmc3pkcWJzeWNsdHZpdW95Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDMwMDgsImV4cCI6MjExMjcxOTAwOH0.3bvuWcjlODhWmfLFjKfO5f6Vki1Qda31ivfbE0AfXts', 'apikey': 'sb_publishable_dQi8s6O2sLj78yiNL_e2jQ_uRgy0XMh' };
+                    let response;
+                    let result;
+                    const maxAttempts = 4;
+                    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                        try {
+                            response = await fetch(apiUrl, { method: 'POST', headers: requestHeaders, body: JSON.stringify(segmentPayload) });
+                            result = await response.json().catch(() => ({}));
+                            const retryableStatus = [429, 500, 502, 503, 504].includes(response.status);
+                            if (response.ok || !retryableStatus || attempt === maxAttempts) break;
+                        } catch (networkError) {
+                            if (attempt === maxAttempts) throw new Error('Bagian ' + (segmentIndex + 1) + ': koneksi ke server AI terputus setelah ' + maxAttempts + ' percobaan. ' + (networkError.message || ''));
+                        }
+                        const waitMs = Math.min(10000, 2000 * Math.pow(2, attempt - 1));
+                        if (isLongText) {
+                            document.querySelector('#loadingState h3').textContent = 'Server AI sedang sibuk — mencoba lagi (' + attempt + '/' + (maxAttempts - 1) + ')';
+                            document.querySelector('#loadingState p').textContent = 'Bagian ' + (segmentIndex + 1) + ' belum berhasil. Aplikasi menunggu sebelum mencoba ulang.';
+                        }
+                        await new Promise(resolve => setTimeout(resolve, waitMs));
+                    }
+                    if (!response?.ok) throw new Error('Bagian ' + (segmentIndex + 1) + ': ' + (result?.error?.message || 'Kode HTTP ' + response?.status));
                     const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
                     if (!rawJsonText) throw new Error('Respon AI kosong pada bagian ' + (segmentIndex + 1) + '.');
                     segmentResults.push(JSON.parse(rawJsonText));
