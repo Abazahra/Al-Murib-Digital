@@ -138,10 +138,11 @@
                         id="arabicInput" 
                         dir="rtl" 
                         lang="ar"
-                        rows="2"
-                        placeholder="اكتب الجملة العربية هنا... (Contoh: ضرب زيد عمرا)"
+                        rows="4"
+                        placeholder="Tempel teks Arab gundul, termasuk beberapa paragraf atau satu halaman kitab..."
                         class="w-full arabic-text text-2xl p-3.5 rounded-xl bg-parchment-50 border-2 border-parchment-200 focus:border-emerald-600 focus:bg-white focus:outline-none transition text-slate-900 placeholder:text-slate-400 placeholder:text-base"
                     ></textarea>
+                    <p class="text-[11px] text-slate-500 mt-1">Mode teks panjang: hingga 8.000 karakter, diproses bertahap per bagian tanpa memotong kata.</p>
                 </div>
 
                 <!-- OCR Kamera: foto teks Arab gundul -->
@@ -1004,6 +1005,21 @@
             }
         }
 
+        // Memecah teks panjang pada batas spasi agar kata Arab tidak terpotong.
+        function splitArabicText(text, maxChunkChars = 850) {
+            const words = text.trim().split(/\s+/);
+            const chunks = [];
+            let current = '';
+            for (const word of words) {
+                if (!word) continue;
+                const next = current ? current + ' ' + word : word;
+                if (next.length > maxChunkChars && current) { chunks.push(current); current = word; }
+                else current = next;
+            }
+            if (current) chunks.push(current);
+            return chunks;
+        }
+
         // Fungsi Utama Analisis Nahwu & Sharaf menggunakan Gemini API
         async function analyzeText() {
             if (analysisInProgress) return;
@@ -1012,6 +1028,13 @@
                 showMessage('Silakan masukkan kata atau kalimat bahasa Arab terlebih dahulu.');
                 return;
             }
+            const MAX_LONG_TEXT_CHARS = 8000;
+            if (rawText.length > MAX_LONG_TEXT_CHARS) {
+                showMessage('Teks melebihi batas aman sementara 8.000 karakter. Silakan bagi menjadi beberapa bagian; batas akan ditingkatkan setelah pengujian kuota.', 'info');
+                return;
+            }
+            const analysisChunks = splitArabicText(rawText);
+            const isLongText = analysisChunks.length > 1;
 
             // Gunakan hasil analisis yang sudah tersimpan di riwayat perangkat.
             // Teks harus sama persis agar analisis untuk susunan kata berbeda tidak tertukar.
@@ -1150,31 +1173,30 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
             const apiUrl = "https://afszdqbsyclgsutviuoy.supabase.co/functions/v1/analyze";
 
             try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmc3pkcWJzeWNsZ3N1dHZpdW95Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDMwMDgsImV4cCI6MjExMjcxOTAwOH0.3bvuWcjlODhWmfLFjKfO5f6Vki1Qda31ivfbE0AfXts',
-                        'apikey': 'sb_publishable_dQi8s6O2sLj78yiNL_e2jQ_uRgy0XMh'
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    const errDetail = result?.error?.message || `Kode HTTP ${response.status}`;
-                    throw new Error(errDetail);
+                const segmentResults = [];
+                for (let segmentIndex = 0; segmentIndex < analysisChunks.length; segmentIndex++) {
+                    const segment = analysisChunks[segmentIndex];
+                    if (isLongText) {
+                        document.querySelector('#loadingState h3').textContent = 'Menganalisis Bagian ' + (segmentIndex + 1) + ' dari ' + analysisChunks.length + '...';
+                        document.querySelector('#loadingState p').textContent = 'Teks diproses berurutan. Jangan tutup halaman sampai seluruh bagian selesai.';
+                    }
+                    const segmentPayload = { ...payload, contents: [{ parts: [{ text: 'Analisis bagian ' + (segmentIndex + 1) + ' dari ' + analysisChunks.length + '. Analisis teks ini secara lengkap, pertahankan urutan kata, jangan menghilangkan kata, dan jangan mengarang sambungan yang tidak tersedia.\\n\\nTeks Arab:\\n' + segment + (segmentIndex === analysisChunks.length - 1 ? fiqhPromptContext : '') }] }] };
+                    const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmc3pkcWJzeWNsZ3N1dHZpdW95Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDMwMDgsImV4cCI6MjExMjcxOTAwOH0.3bvuWcjlODhWmfLFjKfO5f6Vki1Qda31ivfbE0AfXts', 'apikey': 'sb_publishable_dQi8s6O2sLj78yiNL_e2jQ_uRgy0XMh' }, body: JSON.stringify(segmentPayload) });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error('Bagian ' + (segmentIndex + 1) + ': ' + (result?.error?.message || 'Kode HTTP ' + response.status));
+                    const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawJsonText) throw new Error('Respon AI kosong pada bagian ' + (segmentIndex + 1) + '.');
+                    segmentResults.push(JSON.parse(rawJsonText));
                 }
-
-                const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!rawJsonText) {
-                    throw new Error("Respon kosong dari server AI.");
-                }
-
-                analysisData = JSON.parse(rawJsonText);
+                analysisData = segmentResults.length === 1 ? segmentResults[0] : {
+                    fullVocalizedText: segmentResults.map(item => item.fullVocalizedText || '').join(' '),
+                    translation: segmentResults.map(item => item.translation || '').filter(Boolean).join(' '),
+                    sentenceType: 'Analisis teks panjang — ' + segmentResults.length + ' bagian diproses berurutan',
+                    overallNarrative: segmentResults.map((item, index) => 'Bagian ' + (index + 1) + ': ' + (item.overallNarrative || 'Narasi belum tersedia.')).join('\\n\\n'),
+                    words: segmentResults.flatMap(item => Array.isArray(item.words) ? item.words : [])
+                };
                 analysisData.retrievedSources = fiqhRetrieval.references || [];
-                analysisData.retrievalNote = fiqhRetrieval.note || "";
+                analysisData.retrievalNote = fiqhRetrieval.note || '';
                 selectedWordIndex = 0;
                 saveToHistory(rawText, analysisData);
                 renderResults();

@@ -10,6 +10,7 @@ on:
       - 'scripts/test_rag_integration.mjs'
       - 'scripts/test_fiqh_retrieval_data.mjs'
       - 'scripts/test_fiqh_relevance.mjs'
+      - 'scripts/test_fiqh_ui.mjs'
       - '.github/workflows/test-rag-integration.yml'
   pull_request:
     branches:
@@ -29,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: feature/turath-rag-integration
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
