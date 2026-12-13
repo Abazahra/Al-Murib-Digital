@@ -1,0 +1,96 @@
+name: Import Al-Mabsut source safely
+
+on:
+  push:
+    branches:
+      - fiqh-import-preparation
+    paths:
+      - .github/workflows/import-al-mabsut.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import-al-mabsut:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preparation branch
+        uses: actions/checkout@v4
+        with:
+          ref: fiqh-import-preparation
+          fetch-depth: 1
+
+      - name: Download, split and verify exact OpenITI source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/openiti library/fiqh/al-mabsut
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://raw.githubusercontent.com/OpenITI/0500AH/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1' \
+            --output /tmp/openiti/al-mabsut.mARkdown
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://raw.githubusercontent.com/OpenITI/0500AH/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1.yml' \
+            --output /tmp/openiti/source-version.yml
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          src = Path('/tmp/openiti/al-mabsut.mARkdown').read_bytes()
+          yml = Path('/tmp/openiti/source-version.yml').read_bytes()
+          decoded = src.decode('utf-8')
+          expected_chars = 10184443
+          if len(decoded) != expected_chars:
+              raise SystemExit(f'CLENGTH mismatch: got {len(decoded)}, expected {expected_chars}')
+          if b'0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1' not in yml:
+              raise SystemExit('YML URI mismatch')
+          if b'PRIMARY\\_VERSION' not in yml or b'CLEANED\\_VERSION' not in yml:
+              raise SystemExit('YML version flags missing')
+          out = Path('library/fiqh/al-mabsut')
+          out.mkdir(parents=True, exist_ok=True)
+          # Split only at newline boundaries; concatenating parts recreates exact source bytes.
+          chunks, current = [], bytearray()
+          for line in src.splitlines(keepends=True):
+              if current and len(current) + len(line) > 750_000:
+                  chunks.append(bytes(current)); current.clear()
+              current.extend(line)
+          if current: chunks.append(bytes(current))
+          for i, chunk in enumerate(chunks, 1):
+              (out / f'part-{i:03d}.mARkdown').write_bytes(chunk)
+          (out / 'source-version.yml').write_bytes(yml)
+          reconstructed = b''.join((out / f'part-{i:03d}.mARkdown').read_bytes() for i in range(1, len(chunks)+1))
+          if reconstructed != src:
+              raise SystemExit('Reconstruction mismatch: imported parts differ from source bytes')
+          manifest = {
+              'book_id': 'fiqh-hanafi-al-mabsut',
+              'title_ar': 'المبسوط',
+              'title_id': 'Al-Mabsut',
+              'author': 'Muhammad ibn Ahmad al-Sarakhsi',
+              'source_uri': '0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1',
+              'source_url': 'https://github.com/OpenITI/0500AH/blob/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1',
+              'source_version_metadata': 'source-version.yml',
+              'license': 'CC BY-NC-SA 4.0',
+              'attribution': 'Open Islamicate Texts Initiative (OpenITI), version 0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1',
+              'text_format': 'UTF-8 OpenITI mARkdown; raw source bytes preserved',
+              'source_bytes': len(src),
+              'source_characters': len(decoded),
+              'source_words_metadata': 2474865,
+              'text_checksum_sha256': hashlib.sha256(src).hexdigest(),
+              'part_count': len(chunks),
+              'part_size_target_bytes': 750000,
+              'parts': [{'path': f'part-{i:03d}.mARkdown', 'bytes': len(c), 'sha256': hashlib.sha256(c).hexdigest()} for i,c in enumerate(chunks,1)],
+              'reconstruction_verified': True,
+              'text_imported': True,
+              'commercial_use_allowed': False,
+              'adaptation_sharealike_required': True
+          }
+          (out / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps({'source_bytes':len(src),'characters':len(decoded),'parts':len(chunks),'sha256':manifest['text_checksum_sha256'],'reconstruction_verified':True}))
+          PY
+
+      - name: Commit verified source parts to preparation branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add library/fiqh/al-mabsut
+          git commit -m 'Import and verify complete Al-Mabsut OpenITI source'
+          git push origin HEAD:fiqh-import-preparation
