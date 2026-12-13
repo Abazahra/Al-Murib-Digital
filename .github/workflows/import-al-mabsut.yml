@@ -60,6 +60,7 @@ jobs:
               raise SystemExit('OpenITI header separator missing')
           body = text.split(marker, 1)[1]
           tokens = re.split(tok_splitter, body)
+          print('TOKEN_SPLIT_TEST:', re.split(tok_splitter, 'كتاب باب PageV01P001 @TOP01'))
           official_chars = 0
           official_words = 0
           for tok in tokens:
