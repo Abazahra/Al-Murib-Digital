@@ -49,12 +49,14 @@ jobs:
               msg=subprocess.check_output(['git','log','-1','--format=%s'],text=True).strip()
               if not msg.startswith('REQUEST VERIFIED FIQH IMPORT:'):
                   raise SystemExit('Not an authorized import-request commit')
-              changed=subprocess.check_output(['git','diff-tree','--no-commit-id','--name-only','-r','HEAD'],text=True).splitlines()
-              requests=[p for p in changed if p.startswith('.github/import-requests/') and p.endswith('.json')]
-              if len(requests)!=1: raise SystemExit('Push must add exactly one import request JSON')
-              request=json.loads(Path(requests[0]).read_text(encoding='utf-8'))
-              if request.get('confirm_import')!='IMPORT': raise SystemExit('Import request confirmation missing')
-              book_id=request.get('book')
+              book_id=msg.split('REQUEST VERIFIED FIQH IMPORT:',1)[1].strip()
+              if book_id not in ('fiqh-shafii-al-umm','fiqh-hanbali-al-mughni'):
+                  raise SystemExit('Request commit message has an invalid book ID')
+              request_path=Path('.github/import-requests')/(book_id+'.json')
+              if not request_path.is_file(): raise SystemExit('Matching import request JSON is missing')
+              request=json.loads(request_path.read_text(encoding='utf-8'))
+              if request.get('confirm_import')!='IMPORT' or request.get('book')!=book_id:
+                  raise SystemExit('Import request confirmation or book ID mismatch')
           else:
               book_id=os.environ['BOOK_INPUT']
           if book_id not in ('fiqh-shafii-al-umm','fiqh-hanbali-al-mughni'):
