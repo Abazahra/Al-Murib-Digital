@@ -1,0 +1,28 @@
+# Indeks pencarian dan pembacaan kitab fikih
+
+Folder ini berisi data turunan dari teks OpenITI yang telah diverifikasi. Berkas sumber asli di library/fiqh/ tidak diubah.
+
+## Paket yang dihasilkan
+
+- catalog.json: katalog kecil untuk memilih kitab dan menemukan paket indeks.
+- <slug>/chunks.json.gz: potongan bacaan dengan nomor bagian, rentang byte UTF-8, checksum kutipan, heading, penanda halaman asli, dan cuplikan.
+- <slug>/search-index.json.gz: inverted index token Arab ke nomor potongan.
+- Berkas mARkdown sumber tetap menjadi sumber bacaan kanonik. Pembaca mengambil bagian sumber yang tercantum pada katalog dan menggunakan rentang byte.
+
+## Aturan pencarian
+
+Pencarian mendukung bentuk Arab asli dan bentuk pencocokan ternormalisasi: NFC, penghapusan harakat/tatwil untuk pencocokan, penyatuan variasi alif, serta penyatuan alif maqsurah ke ya. Kutipan yang ditampilkan harus selalu diambil dari teks asli, bukan dari teks normalisasi.
+
+## Aturan pembacaan dan sitasi
+
+Setiap hasil memiliki source_file, part, start_byte, end_byte, text_sha256, heading, dan page_markers. Penanda halaman hanya ditampilkan bila ada pada teks sumber. Jangan membuat nomor halaman dari urutan potongan.
+
+Paket ini belum mengubah antarmuka aplikasi. Integrasi UI dilakukan terpisah setelah uji browser dan kinerja pada ponsel. Hasil pencarian adalah alat navigasi ke sumber, bukan fatwa, tarjih, atau penilaian kekuatan dalil.
+
+## Hak penggunaan
+
+Teks digital OpenITI yang menjadi dasar paket ini berlisensi CC BY-NC-SA 4.0. Cantumkan atribusi OpenITI, larangan penggunaan komersial, dan kewajiban ShareAlike pada setiap distribusi adaptasi. Periksa metadata dan manifest masing-masing kitab.
+
+## Rebuild
+
+Jalankan workflow Build verified fiqh search and reader indexes pada cabang fiqh-import-preparation, atau jalankan python3 scripts/build_fiqh_index.py dari root repositori.
