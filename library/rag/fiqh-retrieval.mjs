@@ -53,7 +53,14 @@ function queryTerms(text) {
       }
     }
   }
-  return [...terms.entries()].slice(0, 12).map(([term, weight]) => ({ term, weight }));
+  return [...terms.entries()].slice(0, 12).map(([term, weight]) => ({
+    term,
+    weight,
+    primary: INDONESIAN_FIQH_ALIASES.some(alias =>
+      alias.terms.some(label => normalized.includes(normalizeArabic(label))) &&
+      normalizeArabic(alias.primary) === term
+    )
+  }));
 }
 
 export async function retrieveFiqhReferences(query, maxResults = 3) {
@@ -69,12 +76,14 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
     try {
     const book = await getBook(metadata.book_id, state);
     const scored = new Map();
+    const requiredTerms = weightedTerms.filter(item => item.primary).map(item => item.term);
     for (const { term, weight } of weightedTerms) {
       const hits = book.terms[term] || [];
       for (const id of hits) scored.set(id, (scored.get(id) || 0) + weight);
     }
     const candidates = [...scored.entries()]
-      .filter(([, score]) => score > 0)
+      .filter(([id, score]) => score > 0 &&
+        requiredTerms.every(term => (book.terms[term] || []).includes(id)))
       .sort((a, b) => b[1] - a[1] || a[0] - b[0])
       .slice(0, 2);
     return { book, candidates };
@@ -93,6 +102,13 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
   for (const item of ranked) {
     try {
       const quote = await readFiqhChunk(item.book, item.chunk);
+      const normalizedQuote = normalizeArabic(quote);
+      const quoteTerms = new Set(tokenizeArabic(normalizedQuote));
+      const requiredPresent = item.requiredTerms.every(term => quoteTerms.has(term));
+      if (!requiredPresent) {
+        console.warn("Kutipan dibuang karena istilah pokok tidak ada di teks kutipan:", item.book.metadata.book_id, item.requiredTerms);
+        continue;
+      }
       references.push({
         book: item.book.metadata.title_id,
         titleArabic: item.book.metadata.title_ar,
@@ -109,7 +125,8 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
         endByte: item.chunk.end_byte,
         checksum: item.chunk.text_sha256,
         relevanceScore: item.score,
-        matchedTerms: weightedTerms.filter(({ term }) => (item.book.terms[term] || []).includes(item.chunkId)).map(({ term }) => term)
+        matchedTerms: weightedTerms.filter(({ term }) => (item.book.terms[term] || []).includes(item.chunkId)).map(({ term }) => term),
+        requiredTerms: weightedTerms.filter(({ primary }) => primary).map(({ term }) => term)
       });
     } catch (error) {
       console.warn("Rujukan fikih dilewati karena verifikasi sumber gagal:", error);
@@ -121,7 +138,7 @@ export async function retrieveFiqhReferences(query, maxResults = 3) {
     references,
     note: references.length
       ? "Kutipan diambil dari bagian teks sumber yang checksum-nya diverifikasi. Hasil pencarian bersifat penunjuk sumber, bukan fatwa atau tarjih."
-      : "Tidak ditemukan kutipan fikih yang cocok dalam indeks tiga kitab yang tersedia. Jangan membuat kutipan pengganti."
+      : "Tidak ditemukan kutipan yang memuat istilah pokok persoalan secara langsung dalam indeks tiga kitab yang tersedia. Jangan membuat kutipan pengganti."
   };
 }
 
