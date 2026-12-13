@@ -26,4 +26,9 @@ for (const name of [
 
 assert.match(html, /import\(['"]\.\/library\/index\/fiqh\/reader\.mjs['"]\)/);
 assert.match(html, /const views = \['analyze', 'history', 'kitab', 'fiqh', 'settings'\]/);
+assert.match(html, /function splitArabicText\\s*\\(/, 'Missing long-text splitter.');
+assert.match(html, /MAX_LONG_TEXT_CHARS = 8000/, 'Expected a guarded initial long-text limit.');
+assert.match(html, /Menganalisis Bagian /, 'Expected visible per-segment progress.');
+assert.match(html, /segmentResults\\.flatMap/, 'Expected ordered aggregation of word-level results.');
+
 console.log('PASS: ' + inlineScripts.length + ' inline scripts parse; fiqh library UI hooks and reader module path are present.');
