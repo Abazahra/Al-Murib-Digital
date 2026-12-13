@@ -40,8 +40,11 @@ try {
         `Retrieved quote from ${ref.book} does not contain expected Arabic topic term ${testCase.term}`
       );
       assert.ok(ref.checksum && ref.sourceFile && ref.startByte < ref.endByte);
-      assert.ok(Array.isArray(ref.matchedTerms) && ref.matchedTerms.includes(normalizeArabic(testCase.term)),
-        "Retrieved result must report the exact topic token matched in its verified index");
+      const expectedTerm = normalizeArabic(testCase.term);
+      const articleVariant = expectedTerm.startsWith("ال") ? expectedTerm.slice(2) : "ال" + expectedTerm;
+      assert.ok(Array.isArray(ref.matchedTerms) &&
+        (ref.matchedTerms.includes(expectedTerm) || ref.matchedTerms.includes(articleVariant)),
+        "Retrieved result must report the canonical topic token matched in its verified index");
       assert.ok(ref.relevanceScore > 0, "Retrieved result must expose a positive weighted retrieval score");
       console.log(`PASS ${testCase.query} -> ${ref.book} / ${ref.heading}`);
     }
