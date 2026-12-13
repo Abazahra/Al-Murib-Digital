@@ -1126,12 +1126,16 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                 }
             };
 
-            const apiUrl = "https://almurib-gemini-api.al-murib-digital.workers.dev/analyze";
+            const apiUrl = "https://afszdqbsyclgsutviuoy.supabase.co/functions/v1/analyze";
 
             try {
                 const response = await fetch(apiUrl, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmc3pkcWJzeWNsZ3N1dHZpdW95Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDMwMDgsImV4cCI6MjExMjcxOTAwOH0.3bvuWcjlODhWmfLFjKfO5f6Vki1Qda31ivfbE0AfXts',
+                        'apikey': 'sb_publishable_dQi8s6O2sLj78yiNL_e2jQ_uRgy0XMh'
+                    },
                     body: JSON.stringify(payload)
                 });
 
