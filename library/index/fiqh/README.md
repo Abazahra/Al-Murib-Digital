@@ -17,7 +17,9 @@ Pencarian mendukung bentuk Arab asli dan bentuk pencocokan ternormalisasi: NFC, 
 
 Setiap hasil memiliki source_file, part, start_byte, end_byte, text_sha256, heading, dan page_markers. Penanda halaman hanya ditampilkan bila ada pada teks sumber. Jangan membuat nomor halaman dari urutan potongan.
 
-Paket ini belum mengubah antarmuka aplikasi. Modul browser tersedia di reader.mjs: loadFiqhCatalog(), loadFiqhBook(bookId), searchChunks(chunks, terms, query, limit), dan readFiqhChunk(book, chunk). Modul mendekompresi paket gzip, menormalisasi kata Arab untuk pencocokan, mengambil bagian sumber saat pembaca membuka potongan, lalu memverifikasi SHA-256 bagian dan kutipan. Integrasi UI dilakukan terpisah setelah uji browser dan kinerja pada ponsel. Hasil pencarian adalah alat navigasi ke sumber, bukan fatwa, tarjih, atau penilaian kekuatan dalil.
+Antarmuka Perpustakaan Fikih telah diintegrasikan pada `index.html` di cabang `fiqh-import-preparation` melalui tab Fikih. Pengguna dapat memilih kitab, mencari kata/frasa Arab, membuka cuplikan, lalu membaca kutipan dari sumber asli. Integrasi ini belum digabung ke `main` dan belum di-deploy; uji browser nyata pada desktop dan ponsel masih menjadi gerbang sebelum rilis.
+
+Modul browser tersedia di `reader.mjs`: `loadFiqhCatalog()`, `loadFiqhBook(bookId)`, `searchChunks(chunks, terms, query, limit)`, dan `readFiqhChunk(book, chunk)`. Modul mendekompresi paket gzip, menormalisasi kata Arab untuk pencocokan, mengambil bagian sumber saat pembaca membuka potongan, lalu memverifikasi SHA-256 bagian dan kutipan. Pemeriksaan statis sintaks skrip inline dan kelengkapan UI tersedia melalui `node scripts/test_fiqh_ui.mjs`; workflow `Test fiqh library UI` menjalankan pemeriksaan tersebut pada cabang persiapan. Hasil pencarian adalah alat navigasi ke sumber, bukan fatwa, tarjih, atau penilaian kekuatan dalil.
 
 ## Hak penggunaan
 
