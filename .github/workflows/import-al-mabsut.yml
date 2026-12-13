@@ -21,6 +21,7 @@ jobs:
           fetch-depth: 1
 
       - name: Download and verify OpenITI source using official counting rules
+        id: validate
         shell: bash
         run: |
           set -euo pipefail
@@ -48,7 +49,6 @@ jobs:
               raise SystemExit('YML URI mismatch')
           if 'PRIMARY_VERSION' not in yml or 'CLEANED_VERSION' not in yml:
               raise SystemExit('Expected primary cleaned version flags are missing')
-          # Reproduce official OpenITI count_toks rules from openiti/helper/funcs.py and rgx.py.
           tok_splitter = re.compile(r'((?:\|[A-Z]+\|)|[\s~#|]+)')
           do_not_count = re.compile(
               r'[|$][A-Z]+[|$]|@|\bY[A-Z]?\d+\b|'
@@ -60,7 +60,6 @@ jobs:
               raise SystemExit('OpenITI header separator missing')
           body = text.split(marker, 1)[1]
           tokens = re.split(tok_splitter, body)
-          print('TOKEN_SPLIT_TEST:', re.split(tok_splitter, 'كتاب باب PageV01P001 @TOP01'))
           official_chars = 0
           official_words = 0
           for tok in tokens:
@@ -82,34 +81,134 @@ jobs:
           }
           Path('/tmp/openiti/diagnostics.json').write_text(json.dumps(diagnostics, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           print(json.dumps(diagnostics, ensure_ascii=False, indent=2))
-          # Keep this guard: no source is committed unless BOTH official OpenITI counters match.
           if official_chars != expected_chars or official_words != expected_words:
               raise SystemExit('SAFE STOP: official OpenITI counts do not match YML; source was not imported.')
           print('VALIDATION PASSED: official OpenITI CLENGTH and LENGTH both match.')
           PY
-      - name: Upload diagnostic report
+
+      - name: Store exact source parts and provenance; verify reconstruction
+        if: success()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          import re
+          root = Path('/tmp/openiti')
+          src = (root / 'al-mabsut.mARkdown').read_bytes()
+          out = Path('library/fiqh/al-mabsut')
+          out.mkdir(parents=True, exist_ok=True)
+          for old in out.glob('source.part-*.mARkdown'):
+              old.unlink()
+          # Split only at line boundaries, preserving every original byte and line ending.
+          lines = src.splitlines(keepends=True)
+          max_part = 4 * 1024 * 1024
+          chunks, buf = [], bytearray()
+          for line in lines:
+              if buf and len(buf) + len(line) > max_part:
+                  chunks.append(bytes(buf))
+                  buf.clear()
+              buf.extend(line)
+          if buf:
+              chunks.append(bytes(buf))
+          if not chunks:
+              raise SystemExit('Source unexpectedly empty')
+          part_records = []
+          rebuilt = bytearray()
+          for idx, chunk in enumerate(chunks, 1):
+              name = f'source.part-{idx:03d}.mARkdown'
+              (out / name).write_bytes(chunk)
+              rebuilt.extend(chunk)
+              part_records.append({
+                  'path': f'library/fiqh/al-mabsut/{name}',
+                  'part': idx,
+                  'bytes': len(chunk),
+                  'sha256': hashlib.sha256(chunk).hexdigest()
+              })
+          if bytes(rebuilt) != src:
+              raise SystemExit('Post-split reconstruction differs from downloaded source')
+          source_sha = hashlib.sha256(src).hexdigest()
+          if hashlib.sha256(bytes(rebuilt)).hexdigest() != source_sha:
+              raise SystemExit('Post-split SHA-256 mismatch')
+          (out / 'source-version.yml').write_bytes((root / 'source-version.yml').read_bytes())
+          diagnostics = json.loads((root / 'diagnostics.json').read_text(encoding='utf-8'))
+          manifest = {
+              'schema_version': 1,
+              'book_id': 'fiqh-hanafi-al-mabsut',
+              'title_ar': 'المبسوط',
+              'title_id': 'Al-Mabsut',
+              'author': 'Muhammad ibn Ahmad al-Sarakhsi',
+              'source_name': 'OpenITI',
+              'source_uri': '0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1',
+              'source_url': 'https://github.com/OpenITI/0500AH/blob/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1',
+              'source_version_metadata': 'source-version.yml',
+              'license': 'CC BY-NC-SA 4.0',
+              'text_format': 'OpenITI mARkdown UTF-8; exact original bytes split at line boundaries',
+              'source_bytes': len(src),
+              'raw_unicode_codepoints_including_header': diagnostics['raw_unicode_codepoints_including_header'],
+              'openiti_clength': diagnostics['metadata_clength'],
+              'openiti_length_words': diagnostics['metadata_length_words'],
+              'official_openiti_char_count': diagnostics['official_openiti_char_count'],
+              'official_openiti_token_count': diagnostics['official_openiti_token_count'],
+              'text_checksum_sha256': source_sha,
+              'parts': part_records,
+              'reconstruction_verified': True
+          }
+          (out / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          # Re-read the actual files from their final repository paths, not the staging buffer.
+          disk_parts = [out / f'source.part-{i:03d}.mARkdown' for i in range(1, len(chunks) + 1)]
+          disk_rebuilt = b''.join(p.read_bytes() for p in disk_parts)
+          if disk_rebuilt != src or hashlib.sha256(disk_rebuilt).hexdigest() != source_sha:
+              raise SystemExit('Final on-disk reconstruction or SHA-256 verification failed')
+          print(json.dumps({
+              'parts': len(part_records),
+              'source_bytes': len(src),
+              'sha256': source_sha,
+              'reconstruction_verified': True
+          }, indent=2))
+          PY
+
+      - name: Update source registry only after storage verification
+        if: success()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p = Path('library/sources.json')
+          data = json.loads(p.read_text(encoding='utf-8'))
+          entry = next((x for x in data['sources'] if x.get('id') == 'fiqh-hanafi-al-mabsut'), None)
+          if entry is None:
+              raise SystemExit('Al-Mabsut registry entry not found')
+          manifest = json.loads(Path('library/fiqh/al-mabsut/manifest.json').read_text(encoding='utf-8'))
+          entry['text_imported'] = True
+          entry['imported_path'] = 'library/fiqh/al-mabsut/source.part-001.mARkdown through source.part-NNN.mARkdown'
+          entry['imported_parts'] = len(manifest['parts'])
+          entry['text_checksum_sha256'] = manifest['text_checksum_sha256']
+          entry['text_bytes'] = manifest['source_bytes']
+          entry['text_format'] = manifest['text_format']
+          entry['last_verified_at'] = '2026-12-13'
+          entry['next_action'] = 'Preserve the raw source and manifest; build derived indexes only from these verified parts.'
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          PY
+
+      - name: Upload validation and integrity report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: al-mabsut-clength-diagnostics
-          path: /tmp/openiti/diagnostics.json
+          name: al-mabsut-import-integrity
+          path: |
+            /tmp/openiti/diagnostics.json
+            library/fiqh/al-mabsut/manifest.json
           if-no-files-found: ignore
 
-      - name: Prepare immutable source and provenance in staging directory
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/openiti/staging
-          cp /tmp/openiti/al-mabsut.mARkdown /tmp/openiti/staging/
-          cp /tmp/openiti/source-version.yml /tmp/openiti/staging/
-          cp /tmp/openiti/diagnostics.json /tmp/openiti/staging/
-          echo 'Source validated and staged; commit step deliberately held until full storage layout is reviewed.'
-
-      - name: Commit verified source parts to preparation branch
-        if: false
+      - name: Commit verified source and provenance to preparation branch
+        if: success()
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add library/fiqh/al-mabsut
-          git commit -m 'Import and verify complete Al-Mabsut OpenITI source'
+          git add library/fiqh/al-mabsut library/sources.json
+          git diff --cached --check
+          git commit -m 'Import verified complete Al-Mabsut OpenITI source'
           git push origin HEAD:fiqh-import-preparation
