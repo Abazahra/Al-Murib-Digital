@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "book_id": "fiqh-hanbali-al-mughni",
+  "title_ar": "المغني",
+  "title_id": "Al-Mughni",
+  "author": "'Abd Allah ibn Ahmad Ibn Qudamah",
+  "madhhab": "hanbali",
+  "source_name": "OpenITI",
+  "source_uri": "0620IbnQudamaMaqdisi.Mughni.JK000154-ara1",
+  "source_url": "https://raw.githubusercontent.com/OpenITI/0625AH/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.Mughni/0620IbnQudamaMaqdisi.Mughni.JK000154-ara1",
+  "source_version_metadata": "source-version.yml",
+  "license": "CC BY-NC-SA 4.0",
+  "text_format": "OpenITI mARkdown UTF-8; exact original bytes split at line boundaries",
+  "source_bytes": 16399849,
+  "raw_unicode_codepoints_including_header": 9295570,
+  "openiti_clength": 7108675,
+  "openiti_length_words": 1747737,
+  "official_openiti_char_count": 7108675,
+  "official_openiti_token_count": 1747737,
+  "text_checksum_sha256": "42251163dff659172cd175d571386ea2a87da05e4ee19dd622cf03c71a6ab35c",
+  "parts": [
+    {
+      "path": "library/fiqh/al-mughni/source.part-001.mARkdown",
+      "part": 1,
+      "bytes": 4194299,
+      "sha256": "1bb539dfe21de0430689af5715ff202f12665eb28bf458d1129845a59411a2a3"
+    },
+    {
+      "path": "library/fiqh/al-mughni/source.part-002.mARkdown",
+      "part": 2,
+      "bytes": 4194211,
+      "sha256": "36240ffa973da235e9eb72a19c9d8872ab1f12643cbf95c03cd992bf1f26c48d"
+    },
+    {
+      "path": "library/fiqh/al-mughni/source.part-003.mARkdown",
+      "part": 3,
+      "bytes": 4194197,
+      "sha256": "dbd4da7c468ae9d6ef43eb03eee55e4760fa6931ed38ccf28d5d5b4857da5c47"
+    },
+    {
+      "path": "library/fiqh/al-mughni/source.part-004.mARkdown",
+      "part": 4,
+      "bytes": 3817142,
+      "sha256": "45bea9dd2dfd35d2e00d02dd3a257861e7113f01cd332c772033361c2b215d9e"
+    }
+  ],
+  "reconstruction_verified": true
+}
