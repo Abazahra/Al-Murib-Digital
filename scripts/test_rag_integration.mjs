@@ -6,6 +6,12 @@ import { retrieveFiqhReferences, formatFiqhReferencesForPrompt } from "../librar
 const html = readFileSync("index.html", "utf8");
 assert.match(html, /retrieveFiqhReferences\(rawText, 3\)/);
 assert.match(html, /retrievedSourcesPanel/);
+assert.match(html, /retrievalNote/);
+assert.match(html, /KUTIPAN ASLI \(ARAB GUNDUL\)/);
+assert.match(html, /Penanda halaman sumber/);
+assert.match(html, /Detail verifikasi sumber/);
+assert.match(html, /nilai relevansi setiap kutipan terhadap pertanyaan secara substantif/);
+assert.match(html, /jangan menyatukan pendapat atau menyimpulkan adanya perbedaan mazhab tanpa bukti/);
 assert.match(html, /analysisData\.retrievedSources = fiqhRetrieval\.references/);
 assert.match(html, /\$\{fiqhPromptContext\}/);
 
