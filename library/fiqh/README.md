@@ -1,42 +1,56 @@
 # Koleksi Fikih Empat Mazhab — Al-Mu'rib Digital
 
-Status: tahap kurasi sumber dan metadata. Belum ada teks fikih yang diimpor.
+Status: kurasi sumber telah maju; tiga versi OpenITI telah diverifikasi pada tingkat file dan metadata. Teks lengkap belum diimpor ke repositori Al-Mu'rib.
 
-Keempat mazhab diperlakukan setara. Daftar awal ini adalah titik mulai kurasi, bukan fatwa, bukan penilaian otoritas, dan bukan klaim bahwa satu kitab mewakili seluruh mazhab.
+Keempat mazhab diperlakukan setara. Daftar awal ini adalah titik mulai kurasi, bukan fatwa atau klaim bahwa satu kitab mewakili seluruh mazhab.
 
-## Kitab induk untuk penelusuran
+## Kitab induk dan status sumber
 
-| Mazhab | Kitab | Pengarang | Wafat | Status |
-|---|---|---|---:|---|
-| Hanafi | المبسوط — Al-Mabsut | Muhammad ibn Ahmad al-Sarakhsi | 483 H | Metadata saja; edisi, URI, dan lisensi belum diverifikasi |
-| Maliki | المدونة — Al-Mudawwanah | Sahnun ibn Sa'id al-Tanukhi | 240 H | Metadata saja; edisi, URI, dan lisensi belum diverifikasi |
-| Syafi'i | الأم — Al-Umm | Muhammad ibn Idris al-Shafi'i | 204 H | Metadata saja; edisi, URI, dan lisensi belum diverifikasi |
-| Hanbali | المغني — Al-Mughni | 'Abd Allah ibn Ahmad Ibn Qudamah | 620 H | Metadata saja; edisi, URI, dan lisensi belum diverifikasi |
+| Mazhab | Kitab | Versi OpenITI | Status verifikasi |
+|---|---|---|---|
+| Hanafi | المبسوط — Al-Mabsut | `0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1` | Versi dan YML cocok; CLEANED_VERSION; siap tahap impor |
+| Maliki | المدونة الكبرى — Al-Mudawwanah al-Kubra | URI versi belum dipastikan | Metadata/atribusi sumber ditemukan; path dan YML belum cocok |
+| Syafi'i | الأم — Al-Umm | `0204Shafici.Umm.JK000147-ara1` | Versi dan YML cocok; CLEANED_VERSION; siap tahap impor |
+| Hanbali | المغني — Al-Mughni | `0620IbnQudamaMaqdisi.Mughni.JK000154-ara1` | Versi dan YML cocok; CLEANED_VERSION; siap tahap impor |
 
-Kandidat lanjutan dalam katalog utama: al-Hidayah dan Bada'i al-Sana'i (Hanafi); Mukhtasar Khalil dan Bidayat al-Mujtahid (Maliki); al-Majmu' dan Tuhfat al-Muhtaj (Syafi'i); al-Muqni' dan al-Insaf (Hanbali).
+### Verifikasi teknis yang telah dilakukan
 
-## Kebijakan sumber dan hak
+Untuk Al-Mabsut, Al-Umm, dan Al-Mughni:
+- File teks dan file YML pasangan berhasil diambil dari repositori OpenITI yang tepat.
+- URI di dalam YML cocok dengan nama versi.
+- Metadata YML menandai `PRIMARY_VERSION` dan `CLEANED_VERSION`.
+- Catatan OpenITI menyebut pengantar, catatan kaki, dan indeks editorial dihapus melalui OpenITI Clean operation (2023).
+- Identitas edisi dan lisensi digital diperiksa silang dengan rekaman Rosetta.
+- Ukuran sumber menurut YML:
+  - Al-Mabsut: 2.474.865 kata; 10.184.443 karakter (CLENGTH).
+  - Al-Umm: 1.188.658 kata; 4.644.860 karakter (CLENGTH).
+  - Al-Mughni: 1.747.737 kata; 7.108.675 karakter (CLENGTH).
 
-1. OpenITI adalah jalur utama untuk menemukan versi teks yang memiliki URI spesifik dan metadata edisi. Catat URI versi, bukan hanya judul kitab.
-2. Rilis OpenITI dinyatakan CC BY-NC-SA 4.0. Setiap teks tetap harus diperiksa berdasarkan versi dan materi yang benar-benar diimpor; atribusi dan share-alike wajib dipenuhi, penggunaan komersial tidak diizinkan oleh lisensi tersebut.
-3. Fiqh Corpus Arabic Digital Humanities berguna untuk menemukan judul dan metadata lintas mazhab. README-nya menyatakan mayoritas teks bersumber dari Shamela, tetapi tidak menetapkan lisensi redistribusi seragam per judul. Karena itu korpus tersebut hanya dipakai untuk penemuan/metadata sampai hak setiap item dibuktikan.
-4. Status lisensi yang kosong atau tidak diketahui berarti dilarang impor teks, bukan dianggap bebas.
-5. Edisi cetak klasik dan hasil digitalisasinya harus dibedakan. Tahqiq, ta'liq, pengantar, indeks, catatan kaki, serta tata letak edisi modern dapat memiliki hak tersendiri.
-6. Simpan teks sumber asli tanpa modifikasi. Normalisasi pencarian dan ekstraksi struktur dilakukan pada lapisan indeks terpisah.
+Pemeriksaan ini belum menggantikan proofreading ilmiah atau pencocokan kutipan ke eksemplar cetak. File teks belum disalin ke repositori aplikasi; status `text_imported` tetap false.
 
-## Model penyajian ilmiah
+## Sumber dan hak
 
-- Tampilkan nama mazhab, kitab, pengarang, edisi, serta lokasi teks.
-- Bedakan kutipan asli, ringkasan AI, terjemahan, dan penjelasan.
-- Jangan menyimpulkan hukum hanya dari hasil pencarian kata; tampilkan konteks bab dan paragraf.
-- Bandingkan empat mazhab ketika pertanyaan memang meminta perbandingan atau ketika perbedaan pendapat relevan. Jangan memaksakan empat jawaban pada persoalan yang tidak memerlukannya.
-- Jangan mengarang nomor halaman. Jika sumber digital tidak menyediakan pemetaan halaman yang dapat diverifikasi, tampilkan bab/heading dan identitas bagian teks.
+- Ketiga versi OpenITI digital di atas dinyatakan CC BY-NC-SA 4.0. Atribusi OpenITI wajib, penggunaan komersial tidak diizinkan, dan adaptasi harus menggunakan lisensi serupa.
+- Al-Mabsut: diketik dari edisi Beirut, Dar al-Ma'rifa; materi parateks dihapus menurut YML.
+- Al-Umm: Dar al-Ma'rifa, Beirut, cetakan kedua 1973; materi parateks dihapus menurut YML.
+- Al-Mughni: Dar al-Fikr, Beirut, cetakan pertama 1405 H / 1985 M; materi parateks dihapus menurut YML.
+- Al-Mudawwanah: ditemukan rekaman pembaca yang mengatribusikan teks kepada OpenITI, dari Shamela no. 587, edisi Dar al-Kutub al-Ilmiyyah 1415 H / 1994 M, dan menyebut CC BY-NC-SA 4.0. Namun exact version URI dan file YAML belum berhasil dipastikan. Teks tidak boleh diimpor sampai itu selesai.
+
+## Sumber pemeriksaan
+
+- [Al-Mabsut — OpenITI version](https://github.com/OpenITI/0500AH/blob/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1)
+- [Al-Mabsut — version metadata](https://github.com/OpenITI/0500AH/blob/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1.yml)
+- [Al-Umm — OpenITI version](https://github.com/OpenITI/0225AH/blob/master/data/0204Shafici/0204Shafici.Umm/0204Shafici.Umm.JK000147-ara1)
+- [Al-Umm — version metadata](https://github.com/OpenITI/0225AH/blob/master/data/0204Shafici/0204Shafici.Umm/0204Shafici.Umm.JK000147-ara1.yml)
+- [Al-Mughni — OpenITI version](https://github.com/OpenITI/0625AH/blob/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.Mughni/0620IbnQudamaMaqdisi.Mughni.JK000154-ara1)
+- [Al-Mughni — version metadata](https://github.com/OpenITI/0625AH/blob/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.Mughni/0620IbnQudamaMaqdisi.Mughni.JK000154-ara1.yml)
+- [Al-Mudawwanah — source discovery](https://babelmadina.com/livre/s_fmudawwana/1797)
+- [OpenITI metadata search](https://kitab-project.org/metadata/)
 
 ## Tahap berikutnya
 
-1. Temukan rekaman OpenITI dan versi persis untuk masing-masing kitab.
-2. Periksa YAML versi, edisi, asal digital, lisensi, dan materi editorial.
-3. Impor hanya teks dengan status `verified_open` atau `public_domain_reviewed`.
-4. Validasi integritas berkas, checksum SHA-256, dan urutan bagian.
-5. Bangun indeks pencarian sesuai `../INDEX-SPEC.md`.
-6. Setelah korpus dan indeks lulus uji, barulah rancang integrasi ke aplikasi. `index.html` belum diubah.
+1. Impor satu per satu tiga versi yang sudah diverifikasi; pertahankan file mentah dan YML, pecah menjadi bagian yang aman untuk GitHub, lalu hitung SHA-256 dari teks gabungan.
+2. Validasi bahwa penggabungan bagian menghasilkan teks identik dengan sumber OpenITI.
+3. Temukan versi OpenITI persis untuk Al-Mudawwanah dan ulangi pemeriksaan.
+4. Bangun indeks per kitab/bab dengan lokasi sumber yang dapat ditelusuri.
+5. Baru setelah uji integritas dan hak lolos, integrasikan ke aplikasi. `index.html` tetap tidak diubah.
