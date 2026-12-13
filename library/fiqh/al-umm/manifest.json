@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "book_id": "fiqh-shafii-al-umm",
+  "title_ar": "الأم",
+  "title_id": "Al-Umm",
+  "author": "Muhammad ibn Idris al-Shafi'i",
+  "madhhab": "syafii",
+  "source_name": "OpenITI",
+  "source_uri": "0204Shafici.Umm.JK000147-ara1",
+  "source_url": "https://raw.githubusercontent.com/OpenITI/0225AH/master/data/0204Shafici/0204Shafici.Umm/0204Shafici.Umm.JK000147-ara1",
+  "source_version_metadata": "source-version.yml",
+  "license": "CC BY-NC-SA 4.0",
+  "text_format": "OpenITI mARkdown UTF-8; exact original bytes split at line boundaries",
+  "source_bytes": 10828604,
+  "raw_unicode_codepoints_including_header": 6184051,
+  "openiti_clength": 4644860,
+  "openiti_length_words": 1188658,
+  "official_openiti_char_count": 4644860,
+  "official_openiti_token_count": 1188658,
+  "text_checksum_sha256": "9e5e2a1c82a59d0c05f3b3bd697e94bce968571e7cf720a3de3c3667786948ff",
+  "parts": [
+    {
+      "path": "library/fiqh/al-umm/source.part-001.mARkdown",
+      "part": 1,
+      "bytes": 4194175,
+      "sha256": "f3861f16a2be679394db86ecf58b30cf9bd0347c3f4c7e0bab38158d6d6f0f87"
+    },
+    {
+      "path": "library/fiqh/al-umm/source.part-002.mARkdown",
+      "part": 2,
+      "bytes": 4194287,
+      "sha256": "d9b22b6c87199fd1cce7d8f837a67ee4c8fdc724d78ba16d18888ccaaf18347a"
+    },
+    {
+      "path": "library/fiqh/al-umm/source.part-003.mARkdown",
+      "part": 3,
+      "bytes": 2440142,
+      "sha256": "5919e2af7abfe8655b8c54ae2eafd8f120e93249b58ba54c7906017a1fd22a93"
+    }
+  ],
+  "reconstruction_verified": true
+}

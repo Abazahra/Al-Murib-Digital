@@ -240,13 +240,19 @@
       "commercial_use_allowed": false,
       "adaptation_sharealike_required": true,
       "editorial_material_reviewed": true,
-      "text_imported": false,
-      "next_action": "Import the exact validated text and matching YML into Al-Mu'rib in size-limited parts; calculate SHA-256 on the concatenated original bytes and record import commit.",
+      "text_imported": true,
+      "next_action": "Preserve raw OpenITI source and manifest; build derived indexes only from the verified parts.",
       "edition_place": "Beirut",
       "rights_notes": "Exact OpenITI URI and matching YML were fetched from OpenITI/0225AH. YML marks PRIMARY_VERSION and CLEANED_VERSION; introductions, footnotes and indices removed by OpenITI Clean operation 2023. Rosetta identifies Dar al-Ma'rifa Beirut 2nd printing 1973 and OpenITI digital text CC BY-NC-SA 4.0.",
       "source_version_metadata": "https://github.com/OpenITI/0225AH/blob/master/data/0204Shafici/0204Shafici.Umm/0204Shafici.Umm.JK000147-ara1.yml",
       "text_length_words": 1188658,
-      "text_length_characters": 4644860
+      "text_length_characters": 4644860,
+      "imported_path": "library/fiqh/al-umm/source.part-001.mARkdown through source.part-NNN.mARkdown",
+      "imported_parts": 3,
+      "text_checksum_sha256": "9e5e2a1c82a59d0c05f3b3bd697e94bce968571e7cf720a3de3c3667786948ff",
+      "text_bytes": 10828604,
+      "text_format": "OpenITI mARkdown UTF-8; exact original bytes split at line boundaries",
+      "last_verified_at": "2026-12-13"
     },
     {
       "id": "fiqh-hanbali-al-mughni",
