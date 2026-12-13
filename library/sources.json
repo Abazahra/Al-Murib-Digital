@@ -49,27 +49,29 @@
       "author": "Muhammad ibn Muhammad ibn Dawud al-Sanhaji (Ibn Ajurrum)",
       "discipline": "nahwu",
       "madhhab": null,
-      "source_name": "Wikisource Arabic",
+      "source_name": "Arabic Wikisource scanned file page",
       "source_url": "https://ar.wikisource.org/wiki/ملف:الآجرومية_في_علم_العربية.pdf",
       "source_doi": null,
       "corpus_release": null,
       "license": null,
       "verification_status": "metadata_only",
-      "rights_notes": "Wikisource file page explicitly labels this scan public domain. The file is an old print corrected by Ahmad al-Amin al-Shanqiti; inspect the scan before OCR/transcription and ensure no separately protected additions are included. Public-domain status is recorded as the source platform's claim, not a substitute for local legal review.",
-      "redistribution_allowed": "public_domain_claim_by_Wikisource_pending_scan_review",
-      "commercial_use_allowed": "subject_to_local_public_domain_review",
+      "rights_notes": "Wikisource file page displays a public-domain notice, but its embedded PDF metadata says copyright status undefined and the page is categorized as lacking machine-readable licensing metadata. Treat the public-domain notice as a platform assertion requiring review, not a complete rights clearance. This edition also names a modern-era corrector; inspect whether any protected editorial additions are present. Do not import yet.",
+      "redistribution_allowed": "pending_rights_review",
+      "commercial_use_allowed": "pending_rights_review",
       "adaptation_sharealike_required": "unknown",
       "editorial_material_reviewed": false,
       "text_imported": false,
-      "next_action": "Inspect the 24-page scan, compare its contents with the bare matn, transcribe/OCR and proofread Arabic, then store a checksum and exact page mapping.",
+      "next_action": "Obtain the 24-page scan through a verified download route, inspect every page, compare the corrected text against a clean public-domain matn, and record a rights decision before transcription is committed.",
       "edition_publisher": "Matba'at al-Sa'adah, Egypt",
       "edition_year": "1324 H",
-      "editor": "Ahmad al-Amin al-Shanqiti (correction noted in file description)",
-      "scan_details": "24 pages; 434 KB; scan metadata identifies Matan al-Ajurrumiyyah and print year 1324 H.",
+      "editor": "Ahmad al-Amin al-Shanqiti (corrector, as stated on file page)",
+      "scan_details": "24 pages; 1,275 × 1,650 pixels; 434 KB. File page identifies it as Matan al-Ajurrumiyyah by Ibn Ajurrum.",
       "evidence": [
         "https://ar.wikisource.org/wiki/ملف:الآجرومية_في_علم_العربية.pdf",
-        "https://upload.wikimedia.org/wikisource/ar/0/0e/الآجرومية_في_علم_العربية.pdf"
-      ]
+        "https://upload.wikimedia.org/wikisource/ar/0/0e/الآجرومية_في_علم_العربية.pdf",
+        "https://ar.wikisource.org/wiki/صفحة:الآجرومية_في_علم_العربية.pdf/1"
+      ],
+      "direct_file_url": "https://upload.wikimedia.org/wikisource/ar/0/0e/الآجرومية_في_علم_العربية.pdf"
     },
     {
       "id": "openiti-corpus-latest-2025-1-9",
