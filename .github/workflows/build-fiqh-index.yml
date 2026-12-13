@@ -55,7 +55,9 @@ jobs:
                   assert chunk['chunk_no']==i
                   assert chunk['start_byte'] < chunk['end_byte']
                   assert chunk['source_file'].endswith('.mARkdown')
-                  source=source_cache.setdefault(chunk['source_file'], Path(chunk['source_file']).read_bytes())
+                  if chunk['source_file'] not in source_cache:
+                      source_cache[chunk['source_file']]=Path(chunk['source_file']).read_bytes()
+                  source=source_cache[chunk['source_file']]
                   excerpt=source[chunk['start_byte']:chunk['end_byte']]
                   assert hashlib.sha256(excerpt).hexdigest()==chunk['text_sha256']
                   excerpt.decode('utf-8',errors='strict')
