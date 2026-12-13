@@ -20,7 +20,7 @@ jobs:
           ref: fiqh-import-preparation
           fetch-depth: 1
 
-      - name: Download and diagnose exact OpenITI source
+      - name: Download and verify OpenITI source using official counting rules
         shell: bash
         run: |
           set -euo pipefail
@@ -33,7 +33,7 @@ jobs:
             --output /tmp/openiti/source-version.yml
           python3 - <<'PY'
           from pathlib import Path
-          import hashlib, json, re, unicodedata
+          import hashlib, json, re
           src = Path('/tmp/openiti/al-mabsut.mARkdown').read_bytes()
           yml = Path('/tmp/openiti/source-version.yml').read_text(encoding='utf-8')
           text = src.decode('utf-8')
@@ -68,9 +68,10 @@ jobs:
           }
           Path('/tmp/openiti/diagnostics.json').write_text(json.dumps(diagnostics, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           print(json.dumps(diagnostics, ensure_ascii=False, indent=2))
-          # No import or metadata override until the counting convention is independently resolved.
-          if len(text) != expected_chars:
-              raise SystemExit('SAFE STOP: OpenITI CLENGTH does not equal raw Python Unicode code-point count; source was not imported.')
+          # Import remains blocked unless BOTH OpenITI metadata counts match.
+          if official_chars != expected_chars or official_words != expected_words:
+              raise SystemExit('SAFE STOP: Official OpenITI counts do not match YML; source was not imported.')
+          print('VALIDATION PASSED: official OpenITI CLENGTH and LENGTH both match.')
           PY
       - name: Upload diagnostic report
         if: always()
@@ -80,7 +81,17 @@ jobs:
           path: /tmp/openiti/diagnostics.json
           if-no-files-found: ignore
 
+      - name: Prepare immutable source and provenance in staging directory
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/openiti/staging
+          cp /tmp/openiti/al-mabsut.mARkdown /tmp/openiti/staging/
+          cp /tmp/openiti/source-version.yml /tmp/openiti/staging/
+          cp /tmp/openiti/diagnostics.json /tmp/openiti/staging/
+          echo 'Source validated and staged; commit step deliberately held until full storage layout is reviewed.'
+
       - name: Commit verified source parts to preparation branch
+        if: false
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
