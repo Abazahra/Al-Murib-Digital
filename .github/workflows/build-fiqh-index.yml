@@ -10,6 +10,8 @@ on:
       - 'library/fiqh/**/manifest.json'
       - 'library/fiqh/**/*.mARkdown'
       - 'scripts/build_fiqh_index.py'
+      - 'scripts/test_fiqh_reader.mjs'
+      - 'library/index/fiqh/reader.mjs'
       - '.github/workflows/build-fiqh-index.yml'
 
 permissions:
@@ -35,7 +37,7 @@ jobs:
       - name: Validate generated index packages
         run: |
           python3 - <<'PY'
-          import gzip, json
+          import gzip, hashlib, json
           from pathlib import Path
           root=Path('library/index/fiqh')
           catalog=json.loads((root/'catalog.json').read_text(encoding='utf-8'))
@@ -48,12 +50,22 @@ jobs:
               assert chunks['chunk_count']==book['chunk_count']==len(chunks['chunks'])
               assert search['terms'] and all(isinstance(v,list) for v in search['terms'].values())
               assert chunks['source_checksum_sha256']==book['source_checksum_sha256']==search['source_checksum_sha256']
+              source_cache={}
               for i,chunk in enumerate(chunks['chunks']):
                   assert chunk['chunk_no']==i
                   assert chunk['start_byte'] < chunk['end_byte']
                   assert chunk['source_file'].endswith('.mARkdown')
+                  source=source_cache.setdefault(chunk['source_file'], Path(chunk['source_file']).read_bytes())
+                  excerpt=source[chunk['start_byte']:chunk['end_byte']]
+                  assert hashlib.sha256(excerpt).hexdigest()==chunk['text_sha256']
+                  excerpt.decode('utf-8',errors='strict')
+              valid_ids=set(range(len(chunks['chunks'])))
+              assert all(set(ids).issubset(valid_ids) for ids in search['terms'].values())
               print(f"VALID {book['book_id']}: {len(chunks['chunks'])} chunks, {len(search['terms'])} terms")
           PY
+
+      - name: Test browser reader and Arabic search normalization
+        run: node scripts/test_fiqh_reader.mjs
 
       - name: Commit generated index packages on preparation branch only
         run: |
