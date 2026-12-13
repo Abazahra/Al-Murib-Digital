@@ -175,9 +175,12 @@
       "adaptation_sharealike_required": true,
       "editorial_material_reviewed": true,
       "text_imported": false,
-      "next_action": "Fetch the exact OpenITI text and matching YML; verify repository path, release and file integrity, then import only after that validation.",
+      "next_action": "Import the exact validated text and matching YML into Al-Mu'rib in size-limited parts; calculate SHA-256 on the concatenated original bytes and record import commit.",
       "edition_place": "Beirut",
-      "rights_notes": "Rosetta record identifies this exact OpenITI URI, typed from Beirut Dar al-Ma'rifa edition; editors' introductions, notes and indices not imported. Digital text CC BY-NC-SA 4.0. Verify exact repository path and YAML before importing."
+      "rights_notes": "Exact OpenITI URI and matching YML were fetched from OpenITI/0500AH. YML marks PRIMARY_VERSION and CLEANED_VERSION; all paratextual elements (introductions, footnotes, indices) removed by OpenITI Clean operation 2023. Rosetta identifies Dar al-Ma'rifa Beirut edition and OpenITI digital text CC BY-NC-SA 4.0. Verify final imported payload and preserve attribution.",
+      "source_version_metadata": "https://github.com/OpenITI/0500AH/blob/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1.yml",
+      "text_length_words": 2474865,
+      "text_length_characters": 10184443
     },
     {
       "id": "fiqh-maliki-al-mudawwana",
@@ -188,23 +191,24 @@
       "discipline": "fiqh",
       "madhhab": "maliki",
       "work_type": "fiqh",
-      "source_name": "OpenITI metadata catalogue (candidate discovery)",
+      "source_name": "OpenITI (candidate, discovered through a reader citing OpenITI)",
       "source_url": "https://kitab-project.org/metadata/",
-      "source_uri": null,
+      "source_uri": "0240SahnunIbnSacid.MudawwanaKubra",
       "source_version_id": null,
-      "edition_publisher": null,
+      "edition_publisher": "Dar al-Kutub al-Ilmiyyah",
       "editor": null,
-      "edition_year": null,
-      "license": null,
-      "license_url": null,
-      "rights_status": "not_yet_verified",
+      "edition_year": "1415 H / 1994 CE (1st printing)",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rights_status": "candidate_version_not_yet_located_in_repository",
       "verification_status": "metadata_only",
       "redistribution_allowed": null,
       "commercial_use_allowed": null,
       "adaptation_sharealike_required": null,
       "editorial_material_reviewed": false,
       "text_imported": false,
-      "next_action": "Find exact OpenITI work/version record; verify edition, digital source and license before downloading."
+      "next_action": "Locate exact version URI in KITAB/OpenITI metadata and fetch its raw text and matching YML before changing status.",
+      "rights_notes": "Search results identify a text attributed to OpenITI, derived from al-Maktaba al-Shamela item 587 and based on Dar al-Kutub al-Ilmiyyah 1415 H/1994. Exact OpenITI version URI, raw repository path and matching YML have not yet been fetched/verified; do not import."
     },
     {
       "id": "fiqh-shafii-al-umm",
@@ -231,9 +235,12 @@
       "adaptation_sharealike_required": true,
       "editorial_material_reviewed": true,
       "text_imported": false,
-      "next_action": "Fetch the exact OpenITI text and matching YML; verify repository path, release and file integrity, then import only after that validation.",
+      "next_action": "Import the exact validated text and matching YML into Al-Mu'rib in size-limited parts; calculate SHA-256 on the concatenated original bytes and record import commit.",
       "edition_place": "Beirut",
-      "rights_notes": "Rosetta identifies exact OpenITI URI, based on Dar al-Ma'rifa Beirut 2nd printing 1973; editor introductions, notes and indices not imported. Digital text CC BY-NC-SA 4.0."
+      "rights_notes": "Exact OpenITI URI and matching YML were fetched from OpenITI/0225AH. YML marks PRIMARY_VERSION and CLEANED_VERSION; introductions, footnotes and indices removed by OpenITI Clean operation 2023. Rosetta identifies Dar al-Ma'rifa Beirut 2nd printing 1973 and OpenITI digital text CC BY-NC-SA 4.0.",
+      "source_version_metadata": "https://github.com/OpenITI/0225AH/blob/master/data/0204Shafici/0204Shafici.Umm/0204Shafici.Umm.JK000147-ara1.yml",
+      "text_length_words": 1188658,
+      "text_length_characters": 4644860
     },
     {
       "id": "fiqh-hanbali-al-mughni",
@@ -260,9 +267,12 @@
       "adaptation_sharealike_required": true,
       "editorial_material_reviewed": true,
       "text_imported": false,
-      "next_action": "Fetch the exact OpenITI text and matching YML; verify repository path, release and file integrity, then import only after that validation.",
+      "next_action": "Import the exact validated text and matching YML into Al-Mu'rib in size-limited parts; calculate SHA-256 on the concatenated original bytes and record import commit.",
       "edition_place": "Beirut",
-      "rights_notes": "Rosetta identifies exact OpenITI URI and Dar al-Fikr Beirut 1405 AH/1985 edition; editors' introductions, notes and indices not imported. Digital text CC BY-NC-SA 4.0."
+      "rights_notes": "Exact OpenITI URI and matching YML were fetched from OpenITI/0625AH. YML marks PRIMARY_VERSION and CLEANED_VERSION; introductions, footnotes and indices removed by OpenITI Clean operation 2023. Rosetta identifies Dar al-Fikr Beirut 1405 AH/1985 edition and OpenITI digital text CC BY-NC-SA 4.0.",
+      "source_version_metadata": "https://github.com/OpenITI/0625AH/blob/master/data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.Mughni/0620IbnQudamaMaqdisi.Mughni.JK000154-ara1.yml",
+      "text_length_words": 1747737,
+      "text_length_characters": 7108675
     },
     {
       "id": "arabic-digital-humanities-fiqh-corpus",
