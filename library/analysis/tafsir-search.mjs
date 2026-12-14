@@ -61,3 +61,89 @@ export function readTafsirPassage(index, match, sourceFolder, { maxCharacters = 
     verification: "transcribed-source-location; scholarly-quotation-check-pending"
   };
 }
+
+
+function normalizeArabicPhrase(value) {
+  return String(value ?? "")
+    .normalize("NFC")
+    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu, "")
+    .replace(/[أإآٱ]/gu, "ا")
+    .replace(/ة/gu, "ه")
+    .replace(/\\s+/gu, " ")
+    .trim();
+}
+
+function normalizeWithSourceOffsets(source) {
+  let normalized = "";
+  const sourceOffsets = [];
+  let offset = 0;
+  for (const character of source) {
+    let piece = normalizeArabicPhrase(character);
+    if (piece === " " && normalized.endsWith(" ")) {
+      offset += character.length;
+      continue;
+    }
+    for (let i = 0; i < piece.length; i++) {
+      normalized += piece[i];
+      sourceOffsets.push(offset);
+    }
+    offset += character.length;
+  }
+  return { normalized: normalized.trim(), sourceOffsets };
+}
+
+/**
+ * Searches exact Arabic phrases across the 18 source parts after conservative
+ * harakat/tatweel/alif/ta-marbuta normalization. Returned offsets always point
+ * into the original UTF-16 source text, not the normalized comparison string.
+ */
+export function searchTafsirPhrase(sourceFolder, query, {
+  maxResults = 20,
+  contextCharacters = 180
+} = {}) {
+  const normalizedQuery = normalizeArabicPhrase(query);
+  if (normalizedQuery.length < 2) throw new TypeError("Frasa pencarian minimal dua karakter.");
+  if (!Number.isInteger(maxResults) || maxResults < 1 || maxResults > 100) {
+    throw new TypeError("maxResults harus berupa bilangan 1 sampai 100.");
+  }
+  if (!Number.isInteger(contextCharacters) || contextCharacters < 20 || contextCharacters > 2000) {
+    throw new TypeError("contextCharacters harus 20 sampai 2000.");
+  }
+
+  const results = [];
+  for (let partNumber = 1; partNumber <= 18 && results.length < maxResults; partNumber++) {
+    const part = `part-${String(partNumber).padStart(2, "0")}.mARkdown`;
+    const file = path.join(sourceFolder, part);
+    if (!fs.existsSync(file)) continue;
+    const source = fs.readFileSync(file, "utf8");
+    const { normalized, sourceOffsets } = normalizeWithSourceOffsets(source);
+    let cursor = 0;
+    while (results.length < maxResults) {
+      const foundAt = normalized.indexOf(normalizedQuery, cursor);
+      if (foundAt < 0) break;
+      const sourceOffset = sourceOffsets[foundAt];
+      const line = source.slice(0, sourceOffset).split("\\n").length;
+      const pageMatches = [...source.slice(0, sourceOffset).matchAll(/PageV\\d+P\\d+/gu)];
+      const pageMarker = pageMatches.length ? pageMatches.at(-1)[0] : null;
+      const start = Math.max(0, sourceOffset - contextCharacters);
+      const end = Math.min(source.length, sourceOffset + contextCharacters);
+      results.push({
+        sourceId: "0774IbnKathir.TafsirQuran.JK000161-ara2",
+        sourcePart: part,
+        sourceLocator: { line, offsetCodeUnits: sourceOffset, pageMarker },
+        matchType: "normalized-phrase-match",
+        excerpt: source.slice(start, end),
+        matchedText: source.slice(sourceOffset, sourceOffsets[Math.min(foundAt + normalizedQuery.length - 1, sourceOffsets.length - 1)] + 1)
+      });
+      cursor = foundAt + Math.max(1, normalizedQuery.length);
+    }
+  }
+  return {
+    query,
+    normalizedQuery,
+    resultCount: results.length,
+    truncated: results.length === maxResults,
+    results,
+    verification: "text-search-hit; context-and-scholarly-quotation-check-required"
+  };
+}
