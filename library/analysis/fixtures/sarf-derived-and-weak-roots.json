@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Second curated sarf test set: regular Form I inflection, derived participles, and root-class identification. Not an automatic analyzer and not a quotation from a fiqh source.",
+  "sourcePolicy": "Only forms explicitly supported by the cited grammar are asserted. Root class is distinguished from surface spelling; no unverified masdar paradigm is inferred.",
+  "source": {
+    "title": "A Reference Grammar of Modern Standard Arabic",
+    "author": "Karin C. Ryding",
+    "publisher": "Cambridge University Press",
+    "year": 2005,
+    "url": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf"
+  },
+  "cases": [
+    {
+      "id": "kataba-imperfect",
+      "lemma": "كَتَبَ",
+      "root": [
+        "ك",
+        "ت",
+        "ب"
+      ],
+      "rootClass": "sound-regular",
+      "form": "I",
+      "category": "فعل مضارع",
+      "surface": "يَكْتُبُ",
+      "pattern": "يَفْعُلُ",
+      "grammaticalNote": "Third-person masculine singular imperfect, indicative citation form.",
+      "sourceLocator": "Chapter 21, present-tense paradigm, printed page 440; PDF text lines 18251–18256",
+      "sourceQuotation": "يَكْتُبُ"
+    },
+    {
+      "id": "kataba-imperative",
+      "lemma": "كَتَبَ",
+      "root": [
+        "ك",
+        "ت",
+        "ب"
+      ],
+      "rootClass": "sound-regular",
+      "form": "I",
+      "category": "فعل أمر",
+      "surface": "اُكْتُبْ",
+      "pattern": "اُفْعُلْ",
+      "grammaticalNote": "Second-person masculine singular imperative; the grammar explains its formation from the jussive stem after dropping the ta- subject prefix.",
+      "sourceLocator": "Chapter 21, section on imperative formation, printed page 624; PDF text lines 32941–32953",
+      "sourceQuotation": "To create the imperative, the ta- prefix is dropped"
+    },
+    {
+      "id": "katib-active-participle",
+      "lemma": "كَتَبَ",
+      "root": [
+        "ك",
+        "ت",
+        "ب"
+      ],
+      "rootClass": "sound-regular",
+      "form": "I",
+      "category": "اسم فاعل",
+      "surface": "كَاتِبٌ",
+      "pattern": "فَاعِل",
+      "meaning": "writer",
+      "grammaticalNote": "Form I active participle on the faaʿil pattern.",
+      "sourceLocator": "Chapter 20, section 10.1.1, printed page 471; PDF text lines 19328–19340",
+      "sourceQuotation": "writer — kaatib — كاتب"
+    },
+    {
+      "id": "maktuub-passive-participle",
+      "lemma": "كَتَبَ",
+      "root": [
+        "ك",
+        "ت",
+        "ب"
+      ],
+      "rootClass": "sound-regular",
+      "form": "I",
+      "category": "اسم مفعول",
+      "surface": "مَكْتُوبٌ",
+      "pattern": "مَفْعُول",
+      "meaning": "written",
+      "grammaticalNote": "The source gives maktuub as an example of a passive participle and identifies the Form I passive participle pattern as mafʿuul.",
+      "sourceLocator": "Chapter 6, section 2 and 2.1, printed page 114; PDF text lines 4299–4305",
+      "sourceQuotation": "maktuub مكتوب ‘written’"
+    },
+    {
+      "id": "qaala-hollow-root",
+      "lemma": "قَالَ",
+      "root": [
+        "ق",
+        "و",
+        "ل"
+      ],
+      "rootClass": "hollow-waw",
+      "form": "I",
+      "category": "فعل أجوف واوي",
+      "surface": "قَالَ / يَقُولُ",
+      "imperfect": "يَقُولُ",
+      "pattern": "فَالَ / يَفُولُ (surface description; not a productive sound-root template)",
+      "grammaticalNote": "The medial root radical is waw although it is not visible as a consonant in the past citation form; the source contrasts قال and يقول and gives قُلْتُ.",
+      "sourceLocator": "Chapter 20, sections 1.4.2 and 6.1, printed pages 432 and 462; PDF text lines 18011–18019 and 18964–18970",
+      "sourceQuotation": "say — q-w-l — ق - و - ل; قال (قُلْتُ) / يقول (يَقُولُ)"
+    },
+    {
+      "id": "qaraa-hamzated-root",
+      "lemma": "قَرَأَ",
+      "root": [
+        "ق",
+        "ر",
+        "ء"
+      ],
+      "rootClass": "hamzated-final",
+      "form": "I",
+      "category": "فعل مهموز اللام",
+      "surface": "قَرَأَ",
+      "grammaticalNote": "The root contains hamza as its third radical; this case tests root classification only, not a complete conjugation paradigm.",
+      "sourceLocator": "Chapter 20, section 1.3, printed page 431; PDF text lines 17991–18000",
+      "sourceQuotation": "read — q-r-ʾ — ق - ر - أ"
+    }
+  ],
+  "limitations": [
+    "This fixture does not establish all possible Form I masdar patterns; the source explicitly notes that Form I verbal nouns have many patterns and that a verb may have more than one.",
+    "A production analyzer must not infer a weak root solely from a surface alif; it must use lexicon evidence and paradigm/context.",
+    "The listed surface patterns are not a substitute for full person-number-gender-mood conjugation tables."
+  ],
+  "references": [
+    {
+      "type": "grammar_reference",
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "locator": "Chapters 6, 20, and 21; printed pages 114, 431–432, 440, 462, 471, and 624",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "verificationNote": "Examples and classifications were checked against the accessible text of the cited grammar. The fixture records only the cited examples and does not generalize beyond them."
+    }
+  ]
+}
