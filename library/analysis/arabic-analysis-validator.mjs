@@ -30,12 +30,12 @@ function addWarning(warnings, path, message) {
 function normalizeArabicToken(value) {
   return value
     .normalize("NFC")
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu, "");
+    .replace(/[\u064B-\u065F\u0670\u0640]/gu, "");
 }
 
 function tokenizeArabic(value) {
   if (!nonEmpty(value)) return [];
-  return value.trim().split(/\\s+/u).map(normalizeArabicToken);
+  return value.trim().split(/\s+/u).map(normalizeArabicToken);
 }
 
 /**
