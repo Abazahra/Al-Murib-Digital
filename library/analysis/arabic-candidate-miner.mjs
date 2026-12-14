@@ -1,6 +1,6 @@
 import { normalizeArabicToken, lookupArabicToken } from "./arabic-lexicon.mjs";
 
-const ARABIC_SURFACE = /[\\u0621-\\u064A\\u066E-\\u06D3]+/gu;
+const ARABIC_SURFACE = /[\u0621-\u064A\u066E-\u06D3]+/gu;
 
 /**
  * Counts corpus surface forms that are not yet in the curated lexicon.
