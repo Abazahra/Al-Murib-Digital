@@ -19,6 +19,8 @@ on:
       - 'scripts/test_arabic_analysis_sarf_assimilated_yaa_yasira.mjs'
       - 'library/analysis/arabic-root-classifier.mjs'
       - 'scripts/test_arabic_root_classifier.mjs'
+      - 'library/analysis/arabic-i3lal-observer.mjs'
+      - 'scripts/test_arabic_i3lal_observer.mjs'
       - '.github/workflows/test-arabic-analysis-validator.yml'
   workflow_dispatch:
 permissions:
@@ -63,6 +65,8 @@ jobs:
         run: node scripts/test_arabic_analysis_sarf_assimilated_yaa_yasira.mjs
       - name: Validate conservative triliteral root classification
         run: node scripts/test_arabic_root_classifier.mjs
+      - name: Validate conservative observed i'lal pairs
+        run: node scripts/test_arabic_i3lal_observer.mjs
       - name: Validate object-before-subject example
         run: node scripts/test_arabic_analysis_object_before_subject.mjs
       - name: Validate unvocalized ambiguity example
