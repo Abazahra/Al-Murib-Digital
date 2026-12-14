@@ -1,0 +1,26 @@
+name: Test standalone Arabic analysis validator
+on:
+  push:
+    branches:
+      - fiqh-import-preparation
+    paths:
+      - 'library/analysis/**'
+      - 'scripts/test_arabic_analysis_validator.mjs'
+      - '.github/workflows/test-arabic-analysis-validator.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preparation branch only
+        uses: actions/checkout@v4
+        with:
+          ref: fiqh-import-preparation
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run isolated validator tests
+        run: node scripts/test_arabic_analysis_validator.mjs
