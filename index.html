@@ -263,26 +263,6 @@
 
 
 
-                <!-- Rujukan kitab yang benar-benar ditemukan dalam teks sumber -->
-                <section id="retrievedSourcesPanel" class="hidden bg-white rounded-2xl shadow-xs border border-emerald-200 overflow-hidden">
-                    <div class="bg-emerald-50 px-4 py-3 border-b border-emerald-100">
-                        <h3 class="font-bold text-sm text-emerald-950">Rujukan Kitab yang Ditemukan</h3>
-                        <p class="text-[11px] text-emerald-700">Teks sumber asli dipisahkan dari penjelasan AI.</p>
-                    </div>
-                    <p id="retrievalNote" class="px-3 pt-3 text-xs text-slate-600"></p>
-                    <div id="retrievedSourcesList" class="p-3 space-y-3"></div>
-                </section>
-
-                <!-- Rujukan Tafsir Ibn Kathir, terpisah dari rujukan fikih -->
-                <section id="retrievedTafsirPanel" class="hidden bg-white rounded-2xl shadow-xs border border-amber-200 overflow-hidden">
-                    <div class="bg-amber-50 px-4 py-3 border-b border-amber-100">
-                        <h3 class="font-bold text-sm text-amber-950">Rujukan Tafsir Ibn Kathir</h3>
-                        <p class="text-[11px] text-amber-800">Kutipan asli dari sumber OpenITI yang checksum-nya diverifikasi.</p>
-                    </div>
-                    <p id="tafsirRetrievalNote" class="px-3 pt-3 text-xs text-slate-600"></p>
-                    <div id="retrievedTafsirList" class="p-3 space-y-3"></div>
-                </section>
-
                 <!-- 3. Kartu Detail Kata Terpilih (Dengan Swipe & Mobile Sub-Tabs) -->
                 <section id="wordDetailPanel" class="bg-white rounded-2xl shadow-xs border border-parchment-200 overflow-hidden">
                     <!-- Header Kartu Kata + Navigasi Geser -->
@@ -455,6 +435,27 @@
                         <p class="text-[11px] text-emerald-700">Uraian terpadu dari seluruh hasil analisis</p></div>
                     </div>
                     <div id="overallNarrativeText" class="p-4 text-sm text-slate-700 leading-relaxed whitespace-pre-line"></div>
+                </section>
+
+                <!-- Semua rujukan ditempatkan di bagian paling bawah setelah hasil analisis -->
+                <!-- Rujukan kitab yang benar-benar ditemukan dalam teks sumber -->
+                <section id="retrievedSourcesPanel" class="hidden bg-white rounded-2xl shadow-xs border border-emerald-200 overflow-hidden">
+                    <div class="bg-emerald-50 px-4 py-3 border-b border-emerald-100">
+                        <h3 class="font-bold text-sm text-emerald-950">Rujukan Kitab yang Ditemukan</h3>
+                        <p class="text-[11px] text-emerald-700">Teks sumber asli dipisahkan dari penjelasan AI.</p>
+                    </div>
+                    <p id="retrievalNote" class="px-3 pt-3 text-xs text-slate-600"></p>
+                    <div id="retrievedSourcesList" class="p-3 space-y-3"></div>
+                </section>
+
+                <!-- Rujukan Tafsir Ibn Kathir, terpisah dari rujukan fikih -->
+                <section id="retrievedTafsirPanel" class="hidden bg-white rounded-2xl shadow-xs border border-amber-200 overflow-hidden">
+                    <div class="bg-amber-50 px-4 py-3 border-b border-amber-100">
+                        <h3 class="font-bold text-sm text-amber-950">Rujukan Tafsir Ibn Kathir</h3>
+                        <p class="text-[11px] text-amber-800">Kutipan asli dari sumber OpenITI yang checksum-nya diverifikasi.</p>
+                    </div>
+                    <p id="tafsirRetrievalNote" class="px-3 pt-3 text-xs text-slate-600"></p>
+                    <div id="retrievedTafsirList" class="p-3 space-y-3"></div>
                 </section>
 
             </div>
