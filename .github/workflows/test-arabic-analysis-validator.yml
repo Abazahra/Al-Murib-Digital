@@ -30,6 +30,8 @@ on:
       - 'scripts/audit_tafsir_source.mjs'
       - 'scripts/test_tafsir_source.mjs'
       - 'library/analysis/tafsir-verse-index.mjs'
+      - 'library/analysis/tafsir-search.mjs'
+      - 'scripts/test_tafsir_search.mjs'
       - 'scripts/test_tafsir_verse_index.mjs'
       - 'scripts/benchmark_arabic_corpus.mjs'
       - 'scripts/test_arabic_weak_mood_observer.mjs'
@@ -89,6 +91,8 @@ jobs:
         run: node scripts/test_tafsir_source.mjs && node scripts/audit_tafsir_source.mjs
       - name: Test explicit Tafsir verse-heading parser
         run: node scripts/test_tafsir_verse_index.mjs
+      - name: Test Tafsir ayah lookup and source passage retrieval
+        run: node scripts/test_tafsir_search.mjs
       - name: Build conservative Tafsir verse index
         run: node library/analysis/tafsir-verse-index.mjs
       - name: Upload generated Tafsir verse index
