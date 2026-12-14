@@ -7,7 +7,7 @@ const html = readFileSync("index.html", "utf8");
 assert.match(html, /retrieveFiqhReferences\(rawText, 3\)/);
 assert.match(html, /retrievedSourcesPanel/);
 assert.match(html, /retrievalNote/);
-assert.match(html, /KUTIPAN ASLI \(ARAB GUNDUL\)/);
+assert.match(html, /Lihat teks Arab asli/);
 assert.match(html, /Penanda halaman sumber/);
 assert.match(html, /Detail verifikasi sumber/);
 assert.doesNotMatch(html, /Buka sumber digital|Buka sumber OpenITI/, "Direct links to raw GitHub/OpenITI files must stay hidden in the reader UI.");
