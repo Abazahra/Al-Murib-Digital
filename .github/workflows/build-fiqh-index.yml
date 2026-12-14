@@ -41,7 +41,7 @@ jobs:
           from pathlib import Path
           root=Path('library/index/fiqh')
           catalog=json.loads((root/'catalog.json').read_text(encoding='utf-8'))
-          assert len(catalog['books']) == 3
+          assert len(catalog['books']) == 4
           for book in catalog['books']:
               base=root/book['slug']
               chunks=json.loads(gzip.decompress((base/'chunks.json.gz').read_bytes()))
