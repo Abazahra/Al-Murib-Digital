@@ -27,6 +27,13 @@ for (const name of [
 assert.match(html, /import\(['"]\.\/library\/index\/fiqh\/reader\.mjs['"]\)/);
 assert.match(html, /const views = \['analyze', 'history', 'kitab', 'fiqh', 'quran', 'settings'\]/);
 assert.ok(html.includes('function splitArabicText'), 'Missing long-text splitter.');
+assert.ok(html.includes('function splitArabicText(text, maxChunkWords = 2)'), 'Arabic analysis must use batches of at most two words.');
+const splitter = html.match(/function splitArabicText\(text, maxChunkWords = 2\) \{[\s\S]*?\n        \}/);
+assert.ok(splitter, 'Missing two-word batch splitter implementation.');
+const splitterContext = {};
+vm.runInNewContext(splitter[0] + '\nthis.splitArabicText = splitArabicText;', splitterContext);
+assert.deepEqual(Array.from(splitterContext.splitArabicText('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ')), ['بِسْمِ اللَّهِ', 'الرَّحْمَٰنِ الرَّحِيمِ'], 'Arabic text must be split into ordered batches of no more than two whitespace-delimited words.');
+
 assert.ok(html.includes('MAX_LONG_TEXT_CHARS = 8000'), 'Expected a guarded initial long-text limit.');
 assert.ok(html.includes('Menganalisis Bagian '), 'Expected visible per-segment progress.');
 assert.ok(html.includes('segmentResults.flatMap'), 'Expected ordered aggregation of word-level results.');
