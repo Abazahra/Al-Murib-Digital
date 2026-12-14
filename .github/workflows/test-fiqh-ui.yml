@@ -7,6 +7,13 @@ on:
       - 'index.html'
       - 'scripts/test_fiqh_ui.mjs'
       - '.github/workflows/test-fiqh-ui.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'scripts/test_fiqh_ui.mjs'
+      - '.github/workflows/test-fiqh-ui.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +24,7 @@ jobs:
       - name: Checkout preparation branch
         uses: actions/checkout@v4
         with:
-          ref: fiqh-import-preparation
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
