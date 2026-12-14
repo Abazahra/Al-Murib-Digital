@@ -7,6 +7,7 @@ on:
       - 'library/analysis/**'
       - 'scripts/test_arabic_analysis_validator.mjs'
       - 'scripts/test_arabic_analysis_object_before_subject.mjs'
+      - 'scripts/test_arabic_analysis_unvocalized_ambiguity.mjs'
       - '.github/workflows/test-arabic-analysis-validator.yml'
   workflow_dispatch:
 permissions:
@@ -29,3 +30,5 @@ jobs:
         run: node scripts/test_arabic_analysis_fixture.mjs
       - name: Validate object-before-subject example
         run: node scripts/test_arabic_analysis_object_before_subject.mjs
+      - name: Validate unvocalized ambiguity example
+        run: node scripts/test_arabic_analysis_unvocalized_ambiguity.mjs
