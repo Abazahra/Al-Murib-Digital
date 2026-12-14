@@ -1,4 +1,6 @@
-import { normalizeArabicToken, tokenizeArabic, lookupArabicToken } from "./arabic-lexicon.mjs";
+import { normalizeArabicToken, lookupArabicToken } from "./arabic-lexicon.mjs";
+
+const ARABIC_SURFACE = /[\\u0621-\\u064A\\u066E-\\u06D3]+/gu;
 
 /**
  * Counts corpus surface forms that are not yet in the curated lexicon.
@@ -9,12 +11,13 @@ export function collectUnknownArabicForms(texts, lexiconIndex, { limit = 100 } =
   if (!Number.isInteger(limit) || limit < 1 || limit > 1000) throw new TypeError("limit harus 1 sampai 1000.");
   const counts = new Map();
   for (const text of texts) {
-    for (const token of tokenizeArabic(text)) {
-      const normalized = normalizeArabicToken(token.surface);
+    if (typeof text !== "string") throw new TypeError("Setiap sumber teks harus berupa string.");
+    for (const surface of text.match(ARABIC_SURFACE) ?? []) {
+      const normalized = normalizeArabicToken(surface);
       if (!normalized || lookupArabicToken(normalized, lexiconIndex).status !== "unknown") continue;
       const current = counts.get(normalized) ?? { form: normalized, occurrences: 0, vocalizedExamples: new Set() };
       current.occurrences++;
-      if (current.vocalizedExamples.size < 3) current.vocalizedExamples.add(token.surface);
+      if (current.vocalizedExamples.size < 3) current.vocalizedExamples.add(surface);
       counts.set(normalized, current);
     }
   }
