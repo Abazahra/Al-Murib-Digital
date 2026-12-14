@@ -22,6 +22,6 @@ assert.equal(byId["3md"].jussive,"لَمْ يَكْتُبَا");
 assert.notEqual(byId["3md"].indicative,byId["3md"].subjunctive);
 assert.equal(byId["3fp"].indicative,byId["3fp"].subjunctive.replace("أَنْ ",""));
 assert.equal(byId["3fp"].indicative,byId["3fp"].jussive.replace("لَمْ ",""));
-assert.ok(f.limitations.some(x=>x.includes("نون النسوة")));
+assert.ok(f.limitations.some(x=>x.includes("nun al-niswa")));
 assert.ok(f.source.sourceUrl.startsWith("https://"));
 console.log("Curated mudari mood and i'rab tests passed.");
