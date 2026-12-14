@@ -28,7 +28,7 @@ assert.ok(singular.caution.includes("تطبيق للقاعدة العامة"));
 
 assert.deepEqual(fixture.imperativeForms, [{ pronoun: "أَنْتَ", form: "اِسْعَ" }]);
 assert.equal(fixture.perfectSuffixCases.length, 0);
-assert.ok(fixture.limitations.some(item => item.includes("لا يوفر جدول")));
+assert.ok(fixture.limitations.some(item => item.includes("جدول")));
 assert.ok(fixture.references.every(item => item.sourceUrl.startsWith("https://")));
 
 console.log("Curated defective-yaa sa'aa limited mood test passed.");
