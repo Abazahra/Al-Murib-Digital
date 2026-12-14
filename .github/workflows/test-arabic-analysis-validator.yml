@@ -22,6 +22,8 @@ on:
       - 'library/analysis/arabic-i3lal-observer.mjs'
       - 'scripts/test_arabic_i3lal_observer.mjs'
       - 'library/analysis/arabic-weak-mood-observer.mjs'
+      - 'library/analysis/arabic-lexicon.mjs'
+      - 'scripts/test_arabic_lexicon.mjs'
       - 'scripts/test_arabic_weak_mood_observer.mjs'
       - '.github/workflows/test-arabic-analysis-validator.yml'
   workflow_dispatch:
@@ -71,6 +73,8 @@ jobs:
         run: node scripts/test_arabic_i3lal_observer.mjs
       - name: Validate curated weak-verb mood distinctions
         run: node scripts/test_arabic_weak_mood_observer.mjs
+      - name: Validate Arabic token normalization and conservative lexical lookup
+        run: node scripts/test_arabic_lexicon.mjs
       - name: Validate object-before-subject example
         run: node scripts/test_arabic_analysis_object_before_subject.mjs
       - name: Validate unvocalized ambiguity example
