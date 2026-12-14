@@ -13,8 +13,8 @@ OUT = LIB / "index" / "tafsir" / "ibn-kathir"
 BOOK_ID = "tafsir-ibn-kathir-archive-org-candidate"
 SLUG = "ibn-kathir"
 CHUNK_TARGET_BYTES = 6000
-PAGE_RE = re.compile(r"PageV\\d+P\\d+")
-TOKEN_RE = re.compile(r"[\\w\\u0600-\\u06FF]+", re.UNICODE)
+PAGE_RE = re.compile(r"PageV\d+P\d+")
+TOKEN_RE = re.compile(r"[\wء-يٱ]+", re.UNICODE)
 CONTROL_RE = re.compile(r"@(?:QB|QE)@")
 DIACRITICS = {chr(cp) for cp in range(0x0600, 0x0700) if unicodedata.category(chr(cp)) in {"Mn", "Me"}}
 ALEF_MAP = str.maketrans({"أ":"ا", "إ":"ا", "آ":"ا", "ٱ":"ا", "ى":"ي"})
@@ -25,11 +25,11 @@ def sha256(data: bytes) -> str:
 def normalize_arabic(value: str) -> str:
     value = unicodedata.normalize("NFC", value).translate(ALEF_MAP)
     value = "".join(ch for ch in value if ch not in DIACRITICS and ch != "ـ").lower()
-    value = "".join(ch if (ch.isalnum() or "\\u0600" <= ch <= "\\u06ff") else " " for ch in value)
+    value = "".join(ch if (ch.isalnum() or "ء" <= ch <= "ي" or ch == "ٱ") else " " for ch in value)
     return " ".join(value.split())
 
 def dump_gzip(path: Path, payload: object) -> int:
-    raw = (json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\\n").encode("utf-8")
+    raw = (json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
     packed = gzip.compress(raw, compresslevel=9, mtime=0)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(packed)
@@ -67,7 +67,7 @@ def main() -> None:
         header_end = raw.find(marker)
         if header_end >= 0:
             body_start = header_end + len(marker)
-            newline = raw.find(b"\\n", body_start)
+            newline = raw.find(b"\n", body_start)
             if newline >= 0:
                 body_start = newline + 1
             header_seen = True
@@ -84,7 +84,7 @@ def main() -> None:
                 return
             text = bytes(current).decode("utf-8", errors="strict")
             visible = CONTROL_RE.sub("", text).replace("~~", " ")
-            visible = re.sub(r"(?m)^#+\\s*", "", visible)
+            visible = re.sub(r"(?m)^#+\s*", "", visible)
             visible = " ".join(visible.split())
             chunk_no = len(chunks)
             chunks.append({
@@ -103,7 +103,7 @@ def main() -> None:
         for line in raw[body_start:].splitlines(keepends=True):
             line_text = line.decode("utf-8", errors="strict").strip()
             if line_text.startswith("# |") or line_text.startswith("# +") or line_text.startswith("# -"):
-                heading = " ".join(re.sub(r"^#\\s*", "", line_text).split())[:300]
+                heading = " ".join(re.sub(r"^#\s*", "", line_text).split())[:300]
             if not current:
                 current_start = cursor
             current.extend(line)
@@ -142,7 +142,7 @@ def main() -> None:
         }],
         "notice": "Search results are navigational references, not tafsir authority. Preserve exact source quotations and verify them against the cited edition.",
     }
-    (OUT.parent / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (OUT.parent / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     manifest = {
         "book_id": BOOK_ID, "source_uri": entry["source_uri"], "license": entry["license"],
         "source_checksum_sha256": source_sha, "source_bytes": sum(p["bytes"] for p in catalog_parts),
@@ -150,7 +150,7 @@ def main() -> None:
         "chunk_count": len(chunks), "term_count": len(postings),
         "note": "Checksums computed from the exact committed source files; source files remain unchanged.",
     }
-    (OUT / "build-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (OUT / "build-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"BUILT {BOOK_ID}: {len(chunks)} chunks, {len(postings)} terms, {len(catalog_parts)} parts")
 if __name__ == "__main__":
     main()
