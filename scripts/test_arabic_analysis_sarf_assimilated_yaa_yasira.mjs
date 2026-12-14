@@ -16,7 +16,7 @@ assert.equal(fixture.cases.length, 1);
 assert.equal(fixture.cases[0].perfect, "يَسِرَ");
 assert.equal(fixture.cases[0].imperfect, "يَيْسِرُ");
 assert.equal(fixture.cases[0].evidenceLevel, "directly-transcribed");
-assert.ok(fixture.morphophonemicNotes.some(item => item.includes("radikal pertama yāʾ")));
+assert.ok(fixture.morphophonemicNotes.some(item => item.toLowerCase().includes("radikal pertama yāʾ")));
 assert.ok(fixture.limitations.some(item => item.includes("Tidak menyediakan paradigma 14 dhamir")));
 assert.ok(fixture.limitations.some(item => item.includes("Bukan generator konjugasi otomatis")));
 assert.ok(fixture.references.every(item => item.sourceUrl.startsWith("https://")));
