@@ -1164,7 +1164,7 @@
             // Teks harus sama persis agar analisis untuk susunan kata berbeda tidak tertukar.
             try {
                 const savedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-                const cached = savedHistory.find(item => item.rawText === rawText && item.data && Array.isArray(item.data.words) && item.data.words.length && (!Array.isArray(item.data.retrievedSources) || item.data.retrievedSources.length === 0 || (Array.isArray(item.data.retrievedSourceExplanations) && item.data.retrievedSourceExplanations.length >= item.data.retrievedSources.length)));
+                const cached = savedHistory.find(item => item.rawText === rawText && item.data && Array.isArray(item.data.words) && item.data.words.length >= countArabicWords(rawText) && (!Array.isArray(item.data.retrievedSources) || item.data.retrievedSources.length === 0 || (Array.isArray(item.data.retrievedSourceExplanations) && item.data.retrievedSourceExplanations.length >= item.data.retrievedSources.length)));
                 if (cached) {
                     analysisData = cached.data;
                     selectedWordIndex = 0;
