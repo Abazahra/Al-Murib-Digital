@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "title": "صرف الفعل الأجوف الواوي قال يقول تحت تأثير amil",
+  "scope": "Paradigma terkurasi untuk Form I ق-و-ل. Menguji mudhari' orang ketiga maskulin tunggal, jamak maskulin, jamak feminin, serta bentuk perfect dengan sufiks konsonantal. Bukan generator universal seluruh dhamir atau seluruh verba ajwaf.",
+  "source": {
+    "title": "An Introduction to Koranic and Classical Arabic: An Elementary Grammar of the Language",
+    "author": "Wheeler M. Thackston",
+    "publisher": "IBEX Publishers",
+    "year": 1994,
+    "locator": "Appendix B, printed pages 264–266; tables Perfect, Imperfect Indicative, Subjunctive, Jussive, and Imperative",
+    "sourceUrl": "https://libary.alhikmah.my.id/books/book45.pdf",
+    "evidence": [
+      "The appendix places قال in the hollow-verb column and gives قلت for perfect forms with consonant-initial suffixes.",
+      "The imperfect indicative and subjunctive retain the long vowel in يقول and يقولَ; the singular jussive is يقلْ.",
+      "Masculine plural jussive forms retain the long vowel while the five-verb nun is deleted: يقولونَ becomes يقولوا.",
+      "The feminine plural forms use يقلنَ and are not treated as five-verb nun deletion."
+    ]
+  },
+  "root": [
+    "ق",
+    "و",
+    "ل"
+  ],
+  "rootClass": "hollow-waw",
+  "form": "I",
+  "cases": [
+    {
+      "id": "3ms",
+      "pronoun": "هُوَ",
+      "perfect": "قَالَ",
+      "imperfectIndicative": "يَقُولُ",
+      "imperfectSubjunctive": "أَنْ يَقُولَ",
+      "imperfectJussive": "لَمْ يَقُلْ",
+      "imperative": "قُلْ",
+      "notes": "Bentuk tunggal jussive memendekkan vokal panjang pada batang ajwaf. Imperatif tunggal maskulin mengikuti batang jussive tanpa prefiks mudhari'."
+    },
+    {
+      "id": "3mp",
+      "pronoun": "هُمْ",
+      "perfect": "قَالُوا",
+      "imperfectIndicative": "يَقُولُونَ",
+      "imperfectSubjunctive": "أَنْ يَقُولُوا",
+      "imperfectJussive": "لَمْ يَقُولُوا",
+      "imperative": "قُولُوا",
+      "notes": "Pada jamak maskulin, waw panjang tetap; nūn al-af'āl al-khamsah dihapus pada nashab dan jazm."
+    },
+    {
+      "id": "3fp",
+      "pronoun": "هُنَّ",
+      "perfect": "قُلْنَ",
+      "imperfectIndicative": "يَقُلْنَ",
+      "imperfectSubjunctive": "أَنْ يَقُلْنَ",
+      "imperfectJussive": "لَمْ يَقُلْنَ",
+      "imperative": "قُلْنَ",
+      "notes": "Bentuk jamak feminin memakai nūn al-niswa; batang pendek dan nūn tersebut tidak dihapus dengan kaidah af'al khamsah."
+    }
+  ],
+  "perfectSuffixCases": [
+    {
+      "pronoun": "أَنَا",
+      "form": "قُلْتُ",
+      "note": "Sufiks konsonantal memunculkan batang pendek qul-."
+    },
+    {
+      "pronoun": "أَنْتَ",
+      "form": "قُلْتَ",
+      "note": "Sufiks konsonantal memunculkan batang pendek qul-."
+    },
+    {
+      "pronoun": "نَحْنُ",
+      "form": "قُلْنَا",
+      "note": "Sufiks konsonantal memunculkan batang pendek qul-."
+    }
+  ],
+  "limitations": [
+    "The test covers selected cells only; it does not claim a complete 14-pronoun paradigm for قال.",
+    "The long-vowel retention in masculine plural and the feminine-plural nūn are separate patterns; do not apply a blanket shortening rule to every plural.",
+    "Unvocalized يقل may be ambiguous in isolation; syntactic context and voice must be considered before assigning a reading.",
+    "This is a curated reference fixture, not an automatic conjugator or a production analyzer."
+  ],
+  "references": [
+    {
+      "type": "grammar_reference",
+      "title": "An Introduction to Koranic and Classical Arabic",
+      "author": "Wheeler M. Thackston",
+      "locator": "Appendix B, pp. 264–266",
+      "sourceUrl": "https://libary.alhikmah.my.id/books/book45.pdf",
+      "verificationNote": "The selected cells were checked against the appendix tables for hollow verbs. Diacritics are supplied in the fixture for readability; scope is restricted to the listed paradigmatic forms."
+    },
+    {
+      "type": "grammar_reference",
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "publisher": "Cambridge University Press",
+      "year": 2005,
+      "locator": "Chapter 20, sections 1.4.2 and 6.1; printed pages 432 and 462",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "verificationNote": "Used for root identification ق-و-ل and contrast among قال، قلت، يقول."
+    }
+  ]
+}
