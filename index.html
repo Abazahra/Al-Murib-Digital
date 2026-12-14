@@ -1139,6 +1139,11 @@
             return chunks;
         }
 
+        // Menghitung potongan kata berdasarkan spasi; dipakai untuk validasi hasil AI dan cache.
+        function countArabicWords(text) {
+            return String(text || '').trim().split(/\s+/u).filter(Boolean).length;
+        }
+
         // Fungsi Utama Analisis Nahwu & Sharaf menggunakan Gemini API
         async function analyzeText() {
             if (analysisInProgress) return;
@@ -1336,7 +1341,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                     const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
                     if (!rawJsonText) throw new Error('Respon AI kosong pada bagian ' + (segmentIndex + 1) + '.');
                     const parsedSegment = JSON.parse(rawJsonText);
-                    const expectedWordCount = segment.trim().split(/\\s+/).filter(Boolean).length;
+                    const expectedWordCount = countArabicWords(segment);
                     const returnedWordCount = Array.isArray(parsedSegment.words) ? parsedSegment.words.length : 0;
                     if (returnedWordCount < expectedWordCount) {
                         throw new Error('Bagian ' + (segmentIndex + 1) + ' belum lengkap: teks berisi ' + expectedWordCount + ' potongan kata, tetapi AI hanya mengembalikan ' + returnedWordCount + ' analisis kata. Bagian ini tidak akan dianggap berhasil.');
