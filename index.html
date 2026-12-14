@@ -1303,7 +1303,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                                 }
                             }
                         },
-                        required: ["fullVocalizedText", "translation", "sentenceType", "overallNarrative", "words"]
+                        required: ["fullVocalizedText", "translation", "sentenceType", "overallNarrative", "retrievedSourceExplanations", "retrievedTafsirExplanations", "words"]
                     }
                 }
             };
@@ -1362,7 +1362,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                 analysisData.retrievedSourceExplanations = segmentResults.flatMap(item => Array.isArray(item.retrievedSourceExplanations) ? item.retrievedSourceExplanations : []).filter(item => Number.isInteger(item.sourceIndex) && item.translation && item.plainExplanation);
                 analysisData.retrievalNote = fiqhRetrieval.note || '';
                 analysisData.tafsirReferences = tafsirRetrieval.references || [];
-                analysisData.tafsirExplanations = (segmentResults[0]?.retrievedTafsirExplanations || []).filter(item => Number.isInteger(item.sourceIndex) && item.translation && item.plainExplanation);
+                analysisData.tafsirExplanations = (segmentResults[segmentResults.length - 1]?.retrievedTafsirExplanations || []).filter(item => Number.isInteger(item.sourceIndex) && item.translation && item.plainExplanation);
                 analysisData.tafsirRetrievalSearched = Boolean(tafsirRetrieval.searched);
                 analysisData.tafsirRetrievalNote = tafsirRetrieval.note || '';
                 selectedWordIndex = 0;
