@@ -1164,7 +1164,7 @@
             // Teks harus sama persis agar analisis untuk susunan kata berbeda tidak tertukar.
             try {
                 const savedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-                const cached = savedHistory.find(item => item.rawText === rawText && item.data && Array.isArray(item.data.words) && item.data.words.length >= countArabicWords(rawText) && (!Array.isArray(item.data.retrievedSources) || item.data.retrievedSources.length === 0 || (Array.isArray(item.data.retrievedSourceExplanations) && item.data.retrievedSourceExplanations.length >= item.data.retrievedSources.length)));
+                const cached = savedHistory.find(item => item.rawText === rawText && item.data && Array.isArray(item.data.words) && item.data.words.length >= countArabicWords(rawText) && (!Array.isArray(item.data.retrievedSources) || item.data.retrievedSources.length === 0 || (Array.isArray(item.data.retrievedSourceExplanations) && item.data.retrievedSourceExplanations.length >= item.data.retrievedSources.length)) && (!Array.isArray(item.data.tafsirReferences) || item.data.tafsirReferences.length === 0 || (Array.isArray(item.data.tafsirExplanations) && item.data.tafsirExplanations.length >= item.data.tafsirReferences.length)));
                 if (cached) {
                     analysisData = cached.data;
                     selectedWordIndex = 0;
@@ -1223,7 +1223,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
      * Penjelasan aspek Ilmu Balaghah & Bayan terkait pemilihan lafaz tersebut dan rahasia maknanya (asrarul balaghah).
      * Maksud dan kandungan makna kata tersebut menurut para ulama ahli Tafsir (misal: Ibnu Katsir, Al-Qurthubi, Al-Jalalain) dan syarah Hadis (misal: Fathul Bari, Syarah An-Nawawi), beserta kutipan ayat Al-Qur'an atau potongan Hadis berharakat lengkap yang menggunakan kata/akar kata serupa jika relevan.
      * Peristiwa yang berkaitan (Asbabun Nuzul, Asbabul Wurud, atau kisah Sirah Nabawiyah/sejarah Islam) jika lafaz atau kalimat tersebut merujuk pada suatu peristiwa bersejarah. Jika merupakan lafaz umum tanpa peristiwa khusus, jelaskan konteks historis penggunaannya secara ringkas.
-5. Susun NARASI KESELURUHAN yang membahas kalimat sebagai satu kesatuan, bukan mengulang analisis kata satu per satu. Hubungkan terjemahan dan pesan kalimat, jenis serta susunan jumlah, hubungan unsur Nahwu dan I'rab, pola Sharaf kata-kata penting, sisi Balaghah, serta konteks Tafsir/Hadis bila relevan. Uraikan alur pemahaman secara runtut dan mudah dipahami. Jangan mengada-adakan dalil, sebab nuzul, hadis, atau rujukan; nyatakan jika tidak ada konteks khusus yang dapat dipastikan.\n\nJika blok RUJUKAN KITAB FIKIH HASIL PENCARIAN disediakan, nilai relevansi setiap kutipan terhadap pertanyaan secara substantif, bukan hanya karena ada kata yang sama. Gunakan hanya kutipan yang benar-benar membahas masalah yang ditanyakan; jika hubungannya lemah atau hanya menyebut istilah, katakan bahwa kutipan belum cukup untuk menjawab. Sajikan setiap kitab dan mazhab secara terpisah; jangan menyatukan pendapat atau menyimpulkan adanya perbedaan mazhab tanpa bukti dari kutipan yang tersedia. Kutipan sumber harus dipisahkan dari penjelasan Anda. Jangan menyebut kitab sebagai rujukan jika tidak ada kutipan yang ditemukan. Hasil pencarian bukan fatwa atau tarjih. Untuk Nahwu, Sharaf, Balaghah, Tafsir, dan Hadis, jangan membuat kutipan Arab, nomor bait, bab, halaman, atau atribusi kitab seolah-olah telah diperiksa jika sumber aslinya tidak disediakan dalam konteks. Nyatakan bahwa rujukan teks belum tersedia untuk diverifikasi.\n\nPENTING UNTUK PEMBACA AWAM: Untuk SETIAP kutipan dalam blok RUJUKAN KITAB FIKIH HASIL PENCARIAN, berikan (1) terjemahan bahasa Indonesia yang setia pada seluruh kutipan, (2) penjelasan sederhana tentang maksud kutipan dalam konteks masalah, dan (3) hubungan atau batas relevansinya terhadap pertanyaan. Jangan hanya menampilkan Arab. Jangan meringkas terjemahan sampai kehilangan maksud. Jika kutipan terlalu panjang, terjemahkan per paragraf secara berurutan. Jangan menambahkan isi yang tidak terdapat dalam kutipan. Bedakan tegas: teks Arab adalah sumber asli; terjemahan dan penjelasan adalah bantuan AI, bukan perkataan pengarang. Jika tidak mampu menerjemahkan dengan yakin, nyatakan bagian yang belum jelas dan jangan mengarang.\n\nTambahkan properti retrievedSourceExplanations berupa daftar objek untuk setiap rujukan yang diberikan, dengan sourceIndex (indeks mulai 0 sesuai urutan kutipan), translation (terjemahan Indonesia lengkap), plainExplanation (penjelasan awam), dan relevance (seberapa jauh kutipan menjawab pertanyaan).`;
+5. Susun NARASI KESELURUHAN yang membahas kalimat sebagai satu kesatuan, bukan mengulang analisis kata satu per satu. Hubungkan terjemahan dan pesan kalimat, jenis serta susunan jumlah, hubungan unsur Nahwu dan I'rab, pola Sharaf kata-kata penting, sisi Balaghah, serta konteks Tafsir/Hadis bila relevan. Uraikan alur pemahaman secara runtut dan mudah dipahami. Jangan mengada-adakan dalil, sebab nuzul, hadis, atau rujukan; nyatakan jika tidak ada konteks khusus yang dapat dipastikan.\n\nJika blok RUJUKAN KITAB FIKIH HASIL PENCARIAN disediakan, nilai relevansi setiap kutipan terhadap pertanyaan secara substantif, bukan hanya karena ada kata yang sama. Gunakan hanya kutipan yang benar-benar membahas masalah yang ditanyakan; jika hubungannya lemah atau hanya menyebut istilah, katakan bahwa kutipan belum cukup untuk menjawab. Sajikan setiap kitab dan mazhab secara terpisah; jangan menyatukan pendapat atau menyimpulkan adanya perbedaan mazhab tanpa bukti dari kutipan yang tersedia. Kutipan sumber harus dipisahkan dari penjelasan Anda. Jangan menyebut kitab sebagai rujukan jika tidak ada kutipan yang ditemukan. Hasil pencarian bukan fatwa atau tarjih. Untuk Nahwu, Sharaf, Balaghah, Tafsir, dan Hadis, jangan membuat kutipan Arab, nomor bait, bab, halaman, atau atribusi kitab seolah-olah telah diperiksa jika sumber aslinya tidak disediakan dalam konteks. Nyatakan bahwa rujukan teks belum tersedia untuk diverifikasi.\n\nPENTING UNTUK PEMBACA AWAM: Untuk SETIAP kutipan dalam blok RUJUKAN KITAB FIKIH HASIL PENCARIAN, berikan (1) terjemahan bahasa Indonesia yang setia pada seluruh kutipan, (2) penjelasan sederhana tentang maksud kutipan dalam konteks masalah, dan (3) hubungan atau batas relevansinya terhadap pertanyaan. Jangan hanya menampilkan Arab. Jangan meringkas terjemahan sampai kehilangan maksud. Jika kutipan terlalu panjang, terjemahkan per paragraf secara berurutan. Jangan menambahkan isi yang tidak terdapat dalam kutipan. Bedakan tegas: teks Arab adalah sumber asli; terjemahan dan penjelasan adalah bantuan AI, bukan perkataan pengarang. Jika tidak mampu menerjemahkan dengan yakin, nyatakan bagian yang belum jelas dan jangan mengarang.\n\nPENTING UNTUK PEMBACA AWAM — RUJUKAN TAFSIR IBN KATHIR: Untuk SETIAP kutipan pada blok RUJUKAN TAFSIR IBN KATHIR, berikan (1) terjemahan Bahasa Indonesia yang setia pada isi kutipan, (2) penjelasan dengan bahasa sehari-hari yang menerangkan apa yang sedang dijelaskan oleh Ibn Kathir, (3) hubungan kutipan dengan ayat atau teks yang sedang dianalisis, dan (4) batas kesimpulan jika kutipan hanya cocok pada beberapa istilah atau tidak langsung membahas ayat yang sama. Jangan hanya menampilkan teks Arab. Terjemahkan isi kutipan secara berurutan; jangan menghilangkan bagian penting. Jangan mengarang asbabun nuzul, hadis, nama tokoh, atau kesimpulan yang tidak ada dalam kutipan. Jika kutipan tidak cukup jelas atau terlalu rusak untuk diterjemahkan, nyatakan bagian yang belum jelas. Tegaskan bahwa teks Arab adalah sumber asli, sedangkan terjemahan dan penjelasan merupakan bantuan AI, bukan kata-kata asli Ibn Kathir.\n\nTambahkan properti retrievedSourceExplanations berupa daftar objek untuk setiap rujukan fikih yang diberikan, dengan sourceIndex (indeks mulai 0 sesuai urutan kutipan), translation (terjemahan Indonesia lengkap), plainExplanation (penjelasan awam), dan relevance (seberapa jauh kutipan menjawab pertanyaan). Tambahkan pula properti retrievedTafsirExplanations berupa daftar objek untuk setiap kutipan Tafsir Ibn Kathir dengan bentuk yang sama: sourceIndex, translation, plainExplanation, relevance.`;
             const payload = {
                 contents: [{
                     parts: [{
@@ -1243,7 +1243,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                             translation: { type: "STRING", description: "Terjemahan bahasa Indonesia yang akurat" },
                             sentenceType: { type: "STRING", description: "Jenis struktur kalimat, misal: Jumlah Fi'liyyah (جملة فعلية)" },
                             overallNarrative: { type: "STRING", description: "Narasi terpadu bahasa Indonesia tentang makna kalimat secara utuh dan hubungan Nahwu, Sharaf, Balaghah, serta konteks relevan; bukan ringkasan per kata." },
-                            retrievedSourceExplanations: { type: "ARRAY", description: "Terjemahan dan penjelasan awam untuk setiap kutipan kitab yang disertakan; indeks harus sesuai urutan rujukan mulai dari 0.", items: { type: "OBJECT", properties: { sourceIndex: { type: "INTEGER" }, translation: { type: "STRING" }, plainExplanation: { type: "STRING" }, relevance: { type: "STRING" } }, required: ["sourceIndex", "translation", "plainExplanation", "relevance"] } },
+                            retrievedSourceExplanations: { type: "ARRAY", description: "Terjemahan dan penjelasan awam untuk setiap kutipan kitab fikih; indeks sesuai urutan rujukan mulai dari 0.", items: { type: "OBJECT", properties: { sourceIndex: { type: "INTEGER" }, translation: { type: "STRING" }, plainExplanation: { type: "STRING" }, relevance: { type: "STRING" } }, required: ["sourceIndex", "translation", "plainExplanation", "relevance"] } },\n                            retrievedTafsirExplanations: { type: "ARRAY", description: "Terjemahan lengkap dan penjelasan sederhana untuk setiap kutipan Tafsir Ibn Kathir; indeks sesuai urutan kutipan mulai dari 0.", items: { type: "OBJECT", properties: { sourceIndex: { type: "INTEGER" }, translation: { type: "STRING" }, plainExplanation: { type: "STRING" }, relevance: { type: "STRING" } }, required: ["sourceIndex", "translation", "plainExplanation", "relevance"] } },
                             words: {
                                 type: "ARRAY",
                                 items: {
@@ -1360,6 +1360,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                 analysisData.retrievedSourceExplanations = segmentResults.flatMap(item => Array.isArray(item.retrievedSourceExplanations) ? item.retrievedSourceExplanations : []).filter(item => Number.isInteger(item.sourceIndex) && item.translation && item.plainExplanation);
                 analysisData.retrievalNote = fiqhRetrieval.note || '';
                 analysisData.tafsirReferences = tafsirRetrieval.references || [];
+                analysisData.tafsirExplanations = (segmentResults[0]?.retrievedTafsirExplanations || []).filter(item => Number.isInteger(item.sourceIndex) && item.translation && item.plainExplanation);
                 analysisData.tafsirRetrievalSearched = Boolean(tafsirRetrieval.searched);
                 analysisData.tafsirRetrievalNote = tafsirRetrieval.note || '';
                 selectedWordIndex = 0;
@@ -1534,42 +1535,99 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                 sourcesPanel.classList.add('hidden');
             }
 
-            // Rujukan Tafsir Ibn Kathir ditampilkan terpisah dari rujukan fikih.
+            // Rujukan Tafsir Ibn Kathir: dahulukan terjemahan dan penjelasan untuk pembaca awam.
+            // Teks Arab asli serta identitas verifikasi tetap tersedia dalam bagian yang dapat dibuka.
             const tafsirPanel = document.getElementById('retrievedTafsirPanel');
             const tafsirList = document.getElementById('retrievedTafsirList');
             const tafsirNote = document.getElementById('tafsirRetrievalNote');
             const tafsirRefs = analysisData.tafsirReferences || [];
+            const tafsirExplanations = analysisData.tafsirExplanations || [];
             tafsirList.innerHTML = '';
-            tafsirNote.textContent = analysisData.tafsirRetrievalNote || 'Rujukan Tafsir hanya ditampilkan jika ditemukan dalam sumber terverifikasi.';
+            tafsirNote.textContent = analysisData.tafsirRetrievalNote || 'Kutipan berasal dari teks Tafsir Ibn Kathir yang checksum-nya telah diperiksa.';
+
             if (tafsirRefs.length) {
                 tafsirRefs.forEach((ref, index) => {
+                    const explanation = tafsirExplanations.find(item => item.sourceIndex === index);
                     const card = document.createElement('article');
-                    card.className = 'rounded-xl border border-amber-200 p-3 space-y-2';
+                    card.className = 'rounded-xl border border-amber-200 bg-white p-3 space-y-3';
+
                     const heading = document.createElement('p');
-                    heading.className = 'text-xs font-bold text-amber-900';
-                    heading.textContent = 'Tafsir Ibn Kathir — ' + (ref.heading || 'Bagian sumber') + ' (' + (index + 1) + ')';
-                    const meta = document.createElement('p');
-                    meta.className = 'text-[10px] text-slate-600';
-                    meta.textContent = ref.author + ' • ' + ref.source + ' • Lisensi ' + ref.license;
+                    heading.className = 'text-sm font-bold text-amber-950';
+                    heading.textContent = 'Penjelasan Tafsir Ibn Kathir — ' + (ref.heading || 'Bagian sumber');
+
+                    const translationCard = document.createElement('div');
+                    translationCard.className = 'rounded-lg border border-emerald-100 bg-emerald-50 p-3 space-y-1.5';
+                    const translationHeading = document.createElement('p');
+                    translationHeading.className = 'text-xs font-bold text-emerald-900';
+                    translationHeading.textContent = '1. Terjemahan Bahasa Indonesia';
+                    const translation = document.createElement('p');
+                    translation.className = 'text-sm leading-relaxed text-slate-800 whitespace-pre-wrap';
+                    translation.textContent = explanation?.translation || 'Terjemahan belum tersedia untuk kutipan ini. Teks Arab asli tetap disediakan agar tidak diganti dengan terjemahan yang belum diperiksa.';
+                    translationCard.append(translationHeading, translation);
+
+                    const plainCard = document.createElement('div');
+                    plainCard.className = 'rounded-lg border border-sky-100 bg-sky-50 p-3 space-y-1.5';
+                    const plainHeading = document.createElement('p');
+                    plainHeading.className = 'text-xs font-bold text-sky-900';
+                    plainHeading.textContent = '2. Maksudnya dengan bahasa sederhana';
+                    const plain = document.createElement('p');
+                    plain.className = 'text-sm leading-relaxed text-slate-800 whitespace-pre-wrap';
+                    plain.textContent = explanation?.plainExplanation || 'Penjelasan sederhana belum tersedia untuk kutipan ini.';
+                    plainCard.append(plainHeading, plain);
+
+                    const relevance = document.createElement('p');
+                    relevance.className = 'text-xs leading-relaxed text-slate-600';
+                    relevance.textContent = explanation?.relevance
+                        ? '3. Hubungannya dengan teks yang dianalisis: ' + explanation.relevance
+                        : 'Hubungan kutipan dengan teks yang dianalisis belum dapat dipastikan hanya dari kecocokan kata.';
+
+                    const disclaimer = document.createElement('p');
+                    disclaimer.className = 'rounded-lg bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-900';
+                    disclaimer.textContent = 'Catatan: teks Arab adalah sumber asli. Terjemahan dan penjelasan ini merupakan bantuan AI, bukan perkataan asli Ibn Kathir. Periksa kembali sebelum dijadikan dasar kesimpulan agama.';
+
+                    const original = document.createElement('details');
+                    original.className = 'rounded-lg border border-slate-200 p-3';
+                    const originalSummary = document.createElement('summary');
+                    originalSummary.className = 'cursor-pointer text-xs font-semibold text-slate-700';
+                    originalSummary.textContent = 'Lihat teks Arab asli';
                     const quote = document.createElement('p');
-                    quote.dir = 'rtl'; quote.lang = 'ar';
-                    quote.className = 'arabic-text text-lg leading-loose text-right text-slate-900 whitespace-pre-wrap';
+                    quote.dir = 'rtl';
+                    quote.lang = 'ar';
+                    quote.className = 'arabic-text mt-3 text-lg leading-loose text-right text-slate-900 whitespace-pre-wrap';
                     quote.textContent = ref.quote;
+                    original.append(originalSummary, quote);
+
+                    const sourceDetails = document.createElement('details');
+                    sourceDetails.className = 'text-xs text-slate-500';
+                    const sourceSummary = document.createElement('summary');
+                    sourceSummary.className = 'cursor-pointer font-semibold';
+                    sourceSummary.textContent = 'Identitas dan pemeriksaan sumber';
+                    const meta = document.createElement('p');
+                    meta.className = 'mt-2 leading-relaxed';
+                    meta.textContent = ref.author + ' • ' + ref.source + ' • Lisensi ' + ref.license;
                     const link = document.createElement('a');
-                    link.className = 'text-xs font-semibold text-amber-800 underline';
-                    link.href = ref.sourceUrl; link.target = '_blank'; link.rel = 'noopener noreferrer';
-                    link.textContent = 'Buka sumber OpenITI';
+                    link.className = 'mt-2 inline-block font-semibold text-amber-800 underline';
+                    if (ref.sourceUrl && /^https:\/\//i.test(ref.sourceUrl)) {
+                        link.href = ref.sourceUrl;
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                        link.textContent = 'Buka sumber OpenITI';
+                    } else {
+                        link.textContent = 'Tautan sumber tidak tersedia';
+                    }
                     const trace = document.createElement('p');
-                    trace.className = 'text-[10px] text-slate-500 break-all';
+                    trace.className = 'mt-2 break-all';
                     trace.textContent = ref.sourceFile + ' • part ' + ref.part + ' • byte ' + ref.startByte + '-' + ref.endByte + ' • SHA-256 ' + ref.checksum;
-                    card.append(heading, meta, quote, link, trace);
+                    sourceDetails.append(meta, link, trace);
+
+                    card.append(heading, translationCard, plainCard, relevance, disclaimer, original, sourceDetails);
                     tafsirList.appendChild(card);
                 });
                 tafsirPanel.classList.remove('hidden');
             } else if (analysisData.tafsirRetrievalSearched) {
                 const empty = document.createElement('p');
-                empty.className = 'm-3 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900';
-                empty.textContent = analysisData.tafsirRetrievalNote || 'Tidak ditemukan kutipan yang memenuhi kecocokan sumber.';
+                empty.className = 'm-3 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs leading-relaxed text-amber-900';
+                empty.textContent = analysisData.tafsirRetrievalNote || 'Tidak ditemukan kutipan yang memenuhi kecocokan sumber. Aplikasi tidak akan membuat kutipan pengganti.';
                 tafsirList.appendChild(empty);
                 tafsirPanel.classList.remove('hidden');
             } else {
