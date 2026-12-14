@@ -1,4 +1,4 @@
-const REQUIRED_TEXT = ["surah", "ayahRange", "sourceId", "sourcePart", "sourceExcerpt", "sourceLocator", "mufassirStatement", "riwayatStatus", "linguisticNotes", "contextNotes", "systemInference"];
+const REQUIRED_TEXT = ["surah", "ayahRange", "sourceId", "sourcePart", "sourceExcerpt", "sourceLocator", "mufassirStatement", "riwayatStatus", "linguisticNotes", "contextNotes"];
 const ALLOWED_RIWAYAT = new Set(["quoted-ungraded", "attributed-to-authority", "independently-verified", "not-present", "unclear"]);
 const ALLOWED_STATUS = new Set(["verified", "pending-verification", "not-found-in-source"]);
 
