@@ -66,10 +66,10 @@ export function readTafsirPassage(index, match, sourceFolder, { maxCharacters = 
 function normalizeArabicPhrase(value) {
   return String(value ?? "")
     .normalize("NFC")
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu, "")
+    .replace(/[\u064B-\u065F\u0670\u0640]/gu, "")
     .replace(/[أإآٱ]/gu, "ا")
     .replace(/ة/gu, "ه")
-    .replace(/\\s+/gu, " ")
+    .replace(/\s+/gu, " ")
     .trim();
 }
 
@@ -122,8 +122,8 @@ export function searchTafsirPhrase(sourceFolder, query, {
       const foundAt = normalized.indexOf(normalizedQuery, cursor);
       if (foundAt < 0) break;
       const sourceOffset = sourceOffsets[foundAt];
-      const line = source.slice(0, sourceOffset).split("\\n").length;
-      const pageMatches = [...source.slice(0, sourceOffset).matchAll(/PageV\\d+P\\d+/gu)];
+      const line = source.slice(0, sourceOffset).split("\n").length;
+      const pageMatches = [...source.slice(0, sourceOffset).matchAll(/PageV\d+P\d+/gu)];
       const pageMarker = pageMatches.length ? pageMatches.at(-1)[0] : null;
       const start = Math.max(0, sourceOffset - contextCharacters);
       const end = Math.min(source.length, sourceOffset + contextCharacters);
