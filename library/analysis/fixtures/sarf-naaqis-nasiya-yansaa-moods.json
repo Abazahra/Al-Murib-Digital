@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "title": "صرف الفعل الناقص اليائي نَسِيَ يَنْسَى تحت تأثير أدوات النصب والجزم",
+  "scope": "Paradigma terkurasi Form I نَسِيَ / يَنْسَى (akar ن-س-ي), pola perfect -iya dan imperfect -saa. Mencakup empat slot mudhari' terpilih, sufiks perfect terpilih, serta bentuk amar yang secara eksplisit dicantumkan Ryding. Bukan generator universal seluruh dhamir.",
+  "sourcePolicy": "Seluruh bentuk yang dicantumkan mengikuti tabel paradigma Ryding. I'rab dijelaskan berdasarkan kategori mood; jangan menganggap bentuk tanpa perubahan ejaan sebagai tanpa perubahan hukum i'rab.",
+  "root": [
+    "ن",
+    "س",
+    "ي"
+  ],
+  "rootClass": "defective-yaa",
+  "form": "I",
+  "lexicalForms": {
+    "perfectCitation": "نَسِيَ",
+    "imperfectCitation": "يَنْسَى",
+    "verbalNoun": "نِسْيَانٌ",
+    "activeParticiple": "نَاسٍ",
+    "passiveParticiple": "مَنْسِيّ",
+    "meaning": "to forget"
+  },
+  "sources": [
+    {
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "publisher": "Cambridge University Press",
+      "year": 2005,
+      "locator": "Appendix A2.1, printed p. 486; Chapter 35 §1.4.2, printed p. 620",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "evidence": [
+        "Appendix A2.1 explicitly labels نَسِيَ / يَنْسَى as Form I defective (-iy/-aa), gives root-derived forms, and lists perfect, imperfect indicative, subjunctive, jussive, imperative, and feminine plural cells.",
+        "Chapter 35 §1.4.2 gives the jussive paradigm: singular يَنْسَ, dual يَنْسَيَا, masculine plural يَنْسَوْ, feminine plural يَنْسَيْنَ."
+      ]
+    },
+    {
+      "title": "Arabic Defective Verbs (النَّاقِص)",
+      "author": "Fahm",
+      "locator": "Type 3 نَسِيَ – يَنْسَى; jussive and imperative explanation",
+      "sourceUrl": "https://www.fahm.app/guides/arabic-defective-verbs/",
+      "evidence": [
+        "Corroborates past forms نَسِيتُ and نَسُوا, imperfect يَنْسَوْنَ, and singular jussive/imperative لَمْ يَنْسَ / اِنْسَ."
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "3ms",
+      "pronoun": "هُوَ",
+      "perfect": "نَسِيَ",
+      "indicative": "يَنْسَى",
+      "subjunctive": "لَنْ يَنْسَى",
+      "jussive": "لَمْ يَنْسَ",
+      "indicativeI3rab": "مرفوع بضمة مقدرة على الألف منع من ظهورها التعذر",
+      "subjunctiveI3rab": "منصوب بفتحة مقدرة على الألف منع من ظهورها التعذر",
+      "jussiveI3rab": "مجزوم بحذف حرف العلة، وتبقى الفتحة قبل الألف المحذوفة"
+    },
+    {
+      "id": "3md",
+      "pronoun": "هُمَا",
+      "perfect": "نَسِيَا",
+      "indicative": "يَنْسَيَانِ",
+      "subjunctive": "لَنْ يَنْسَيَا",
+      "jussive": "لَمْ يَنْسَيَا",
+      "indicativeI3rab": "مرفوع بثبوت النون لأنه من الأفعال الخمسة",
+      "subjunctiveI3rab": "منصوب بحذف النون لأنه من الأفعال الخمسة",
+      "jussiveI3rab": "مجزوم بحذف النون لأنه من الأفعال الخمسة"
+    },
+    {
+      "id": "3mp",
+      "pronoun": "هُمْ",
+      "perfect": "نَسَوْا",
+      "indicative": "يَنْسَوْنَ",
+      "subjunctive": "لَنْ يَنْسَوْا",
+      "jussive": "لَمْ يَنْسَوْا",
+      "indicativeI3rab": "مرفوع بثبوت النون لأنه من الأفعال الخمسة",
+      "subjunctiveI3rab": "منصوب بحذف النون لأنه من الأفعال الخمسة",
+      "jussiveI3rab": "مجزوم بحذف النون لأنه من الأفعال الخمسة"
+    },
+    {
+      "id": "3fp",
+      "pronoun": "هُنَّ",
+      "perfect": "نَسِينَ",
+      "indicative": "يَنْسِينَ",
+      "subjunctive": "لَنْ يَنْسِينَ",
+      "jussive": "لَمْ يَنْسِينَ",
+      "indicativeI3rab": "مبني على السكون لاتصاله بنون النسوة، في محل رفع",
+      "subjunctiveI3rab": "مبني على السكون لاتصاله بنون النسوة، في محل نصب",
+      "jussiveI3rab": "مبني على السكون لاتصاله بنون النسوة، في محل جزم",
+      "caution": "نون النسوة tetap ada pada semua mood dan bukan nūn af'al khamsah."
+    }
+  ],
+  "imperativeForms": [
+    {
+      "pronoun": "أَنْتَ",
+      "form": "اِنْسَ"
+    },
+    {
+      "pronoun": "أَنْتِ",
+      "form": "اِنْسِي"
+    },
+    {
+      "pronoun": "أَنْتُمَا",
+      "form": "اِنْسَيَا"
+    },
+    {
+      "pronoun": "أَنْتُمْ",
+      "form": "اِنْسَوْا"
+    },
+    {
+      "pronoun": "أَنْتُنَّ",
+      "form": "اِنْسَيْنَ"
+    }
+  ],
+  "perfectSuffixCases": [
+    {
+      "pronoun": "أَنَا",
+      "form": "نَسِيتُ"
+    },
+    {
+      "pronoun": "أَنْتَ",
+      "form": "نَسِيتَ"
+    },
+    {
+      "pronoun": "نَحْنُ",
+      "form": "نَسِينَا"
+    },
+    {
+      "pronoun": "هُمْ",
+      "form": "نَسَوْا"
+    }
+  ],
+  "morphophonemicNotes": [
+    "Pola ini berbeda dari رَمَى / يَرْمِي: perfect نَسِيَ berakhir dengan yā' berharakat, sedangkan imperfect citation يَنْسَى berakhir dengan alif maqṣūrah.",
+    "Pada mudhari' tunggal marfu' dan manshub, bentuk tertulis يَنْسَى tetap sama; dhammah dan fatḥah diperkirakan pada alif karena ta'adzdzur.",
+    "Pada jazm tunggal, alif maqṣūrah dihapus: يَنْسَى → يَنْسَ; fatḥah sebelum huruf yang dihapus tetap tampak.",
+    "Pada mutsanna, نَسِيَا / يَنْسَيَانِ mempertahankan yā' sebelum akhiran alif; pada manshub dan majzum nūn af'al khamsah dihapus.",
+    "Sebelum wāw al-jamā'ah, yā' akhir berganti dalam bentuk yang ditampilkan: نَسَوْا dan يَنْسَوْنَ; pada نصب dan جزم menjadi يَنْسَوْا.",
+    "Bentuk jamak muannats memakai نون النسوة: نَسِينَ / يَنْسِينَ; bentuk mudhari' tetap sama secara tulisan dalam tiga mood dan i'rabnya محلّي."
+  ],
+  "limitations": [
+    "Hanya empat slot pronomina mudhari' terpilih; bukan paradigma lengkap 14 dhamir.",
+    "Ejaan يَنْسَى sama pada mudhari' marfu' dan manshub; pembeda hukumnya berupa i'rab تقديري, bukan perubahan ejaan.",
+    "Bentuk jussive dalam sumber Ryding bab mood juga memperlihatkan bentuk tanpa harakat; harakat pelengkap di fixture tidak mengubah bentuk konsonantal sumber.",
+    "Fixture rujukan terkurasi, bukan konjugator otomatis atau penganalisis produksi."
+  ],
+  "references": [
+    {
+      "type": "grammar_reference",
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "locator": "Appendix A2.1, p. 486; Chapter 35 §1.4.2, p. 620",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "verificationNote": "Sumber utama untuk paradigma lengkap dan bentuk jazm نسي / ينسى."
+    },
+    {
+      "type": "grammar_reference",
+      "title": "Arabic Defective Verbs (النَّاقِص)",
+      "author": "Fahm",
+      "locator": "Type 3 نَسِيَ – يَنْسَى; jussive and imperative explanation",
+      "sourceUrl": "https://www.fahm.app/guides/arabic-defective-verbs/",
+      "verificationNote": "Sumber pendukung untuk bentuk lampau dengan sufiks dan contoh jazm/amar."
+    }
+  ]
+}
