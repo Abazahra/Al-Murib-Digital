@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "title": "صرف الفعل الناقص اليائي رمى يرمي تحت تأثير أدوات النصب والجزم",
+  "scope": "Paradigma terkurasi Form I رَمَى / يَرْمِي (akar ر-م-ي), pola -aa/-ii. Mencakup empat slot mudhari' terpilih dan bentuk perintah yang dicantumkan sumber. Bukan generator universal seluruh dhamir atau seluruh fi'il naqis.",
+  "sourcePolicy": "Bentuk leksikal, kelas akar, dan imperative dirujuk pada Ryding. Perubahan mood untuk bentuk tunggal dan af'al khamsah didukung sumber tata bahasa yang dirujuk. Jangan generalisasi di luar sel yang tercantum.",
+  "root": [
+    "ر",
+    "م",
+    "ي"
+  ],
+  "rootClass": "defective-yaa",
+  "form": "I",
+  "lexicalForms": {
+    "perfectCitation": "رَمَى",
+    "imperfectCitation": "يَرْمِي",
+    "meaning": "to throw"
+  },
+  "sources": [
+    {
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "publisher": "Cambridge University Press",
+      "year": 2005,
+      "locator": "Chapter 22 §7, p. 463; Chapter 35 §2.2.6.1, printed pp. 627–628",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "evidence": [
+        "Ryding identifies defective verbs as having final و or ي; the -aa/-ii class is exemplified by رمى / يرمي.",
+        "Ryding explicitly lists the imperative forms ارْمِ، ارْمِي، ارْمِيا، ارْمُوا، ارْمِينَ."
+      ]
+    },
+    {
+      "title": "A Grammar of the Arabic Language",
+      "author": "W. Wright",
+      "locator": "Chapter X, section on defective verbs, printed pp. 136–138; scan pages 77–79 of PDF",
+      "sourceUrl": "https://tile.loc.gov/storage-services/service/gdc/gdcwdl/wd/l_/17/61/5/wdl_17615/wdl_17615.pdf",
+      "evidence": [
+        "The defective-y paradigm includes رمى and shows deletion of the final radical with apocopating particles.",
+        "The source distinguishes feminine plural nūn from the nūn deleted in other plural/dual inflections."
+      ]
+    },
+    {
+      "title": "Defective Verbs: Final Radical و or ي",
+      "author": "Elon.io Arabic Modern Standard Grammar",
+      "locator": "Sections on final yāʾ mood endings and person endings",
+      "sourceUrl": "https://elon.io/grammar/arabic-modern-standard/verbs/defective-overview",
+      "evidence": [
+        "The table gives indicative يرمي, subjunctive لن يرميَ, jussive لم يرمِ; dual and masculine plural lose nūn under لن/لم while the final yāʾ remains before the agreement ending.",
+        "Feminine plural يرمينَ retains nūn al-niswa across moods."
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "3ms",
+      "pronoun": "هُوَ",
+      "perfect": "رَمَى",
+      "indicative": "يَرْمِي",
+      "subjunctive": "لَنْ يَرْمِيَ",
+      "jussive": "لَمْ يَرْمِ",
+      "imperative": "اِرْمِ",
+      "indicativeI3rab": "مرفوع بضمة مقدرة على الياء منع من ظهورها الثقل",
+      "subjunctiveI3rab": "منصوب بفتحة ظاهرة على الياء",
+      "jussiveI3rab": "مجزوم بحذف حرف العلة، والكسرة قبل المحذوف دليل على الياء"
+    },
+    {
+      "id": "3md",
+      "pronoun": "هُمَا",
+      "perfect": "رَمَيَا",
+      "indicative": "يَرْمِيَانِ",
+      "subjunctive": "لَنْ يَرْمِيَا",
+      "jussive": "لَمْ يَرْمِيَا",
+      "imperative": "اِرْمِيَا",
+      "indicativeI3rab": "مرفوع بثبوت النون لأنه من الأفعال الخمسة",
+      "subjunctiveI3rab": "منصوب بحذف النون لأنه من الأفعال الخمسة",
+      "jussiveI3rab": "مجزوم بحذف النون لأنه من الأفعال الخمسة"
+    },
+    {
+      "id": "3mp",
+      "pronoun": "هُمْ",
+      "perfect": "رَمَوْا",
+      "indicative": "يَرْمُونَ",
+      "subjunctive": "لَنْ يَرْمُوا",
+      "jussive": "لَمْ يَرْمُوا",
+      "imperative": "اِرْمُوا",
+      "indicativeI3rab": "مرفوع بثبوت النون لأنه من الأفعال الخمسة",
+      "subjunctiveI3rab": "منصوب بحذف النون لأنه من الأفعال الخمسة",
+      "jussiveI3rab": "مجزوم بحذف النون لأنه من الأفعال الخمسة"
+    },
+    {
+      "id": "3fp",
+      "pronoun": "هُنَّ",
+      "perfect": "رَمَيْنَ",
+      "indicative": "يَرْمِينَ",
+      "subjunctive": "لَنْ يَرْمِينَ",
+      "jussive": "لَمْ يَرْمِينَ",
+      "imperative": "اِرْمِينَ",
+      "indicativeI3rab": "مرفوع بثبوت النون لاتصاله بنون النسوة",
+      "subjunctiveI3rab": "مبني على السكون لاتصاله بنون النسوة، في محل نصب",
+      "jussiveI3rab": "مبني على السكون لاتصاله بنون النسوة، في محل جزم",
+      "caution": "نون النسوة bukan nūn af'al khamsah; bentuk ini tetap dengan نَ di semua mood."
+    }
+  ],
+  "perfectSuffixCases": [
+    {
+      "pronoun": "أَنَا",
+      "form": "رَمَيْتُ"
+    },
+    {
+      "pronoun": "أَنْتَ",
+      "form": "رَمَيْتَ"
+    },
+    {
+      "pronoun": "نَحْنُ",
+      "form": "رَمَيْنَا"
+    }
+  ],
+  "morphophonemicNotes": [
+    "Bentuk perfect citation berakhir dengan alif maqṣūrah: رَمَى; bentuk imperfect citation mempertahankan yāʾ panjang: يَرْمِي.",
+    "Pada mudhari' tunggal majzum, yāʾ akhir dihapus: يَرْمِي → لَمْ يَرْمِ; kasrah pada mīm menjadi petunjuk stem.",
+    "Pada mudhari' tunggal manshub, yāʾ tetap dan menerima fatḥah: لَنْ يَرْمِيَ.",
+    "Pada mutsanna dan jamak mudzakkar, yāʾ tetap sebelum akhiran; pada نصب dan جزم nūn af'al khamsah dihapus.",
+    "Nun al-niswa pada jamak muannats tetap; jangan disamakan dengan nūn af'al khamsah."
+  ],
+  "limitations": [
+    "Hanya empat slot pronomina terpilih; ini bukan paradigma lengkap 14 dhamir.",
+    "Fixture terkurasi berbasis rujukan, bukan konjugator otomatis atau penganalisis produksi.",
+    "Ejaan tanpa harakat يرمون dapat memerlukan konteks untuk membedakan jamak mudzakkar dan bentuk lain; fixture tidak mengklaim menyelesaikan seluruh ambiguitas teks tanpa harakat."
+  ],
+  "references": [
+    {
+      "type": "grammar_reference",
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "locator": "Chapter 22 §7, p. 463; Chapter 35 §2.2.6.1, pp. 627–628",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "verificationNote": "Mendukung kelas akar -aa/-ii dan bentuk-bentuk imperative yang dicantumkan."
+    },
+    {
+      "type": "grammar_reference",
+      "title": "A Grammar of the Arabic Language",
+      "author": "W. Wright",
+      "locator": "Chapter X, printed pp. 136–138",
+      "sourceUrl": "https://tile.loc.gov/storage-services/service/gdc/gdcwdl/wd/l_/17/61/5/wdl_17615/wdl_17615.pdf",
+      "verificationNote": "Mendukung paradigma akar lemah yā' dan penghapusan huruf akhir pada jazm."
+    },
+    {
+      "type": "grammar_reference",
+      "title": "Defective Verbs: Final Radical و or ي",
+      "author": "Elon.io",
+      "locator": "Final-yā' mood endings and person endings",
+      "sourceUrl": "https://elon.io/grammar/arabic-modern-standard/verbs/defective-overview",
+      "verificationNote": "Mendukung bentuk mood mudhari' tunggal, mutsanna/jamak, dan jamak muannats yang dipakai di fixture."
+    }
+  ]
+}
