@@ -1,0 +1,51 @@
+import fs from "node:fs";
+import path from "node:path";
+import { normalizeArabicToken, buildLexiconIndex, lookupArabicToken } from "../library/analysis/arabic-lexicon.mjs";
+
+const root = process.cwd();
+const catalog = JSON.parse(fs.readFileSync(path.join(root, "library/index/fiqh/catalog.json"), "utf8"));
+const lexicon = [
+  { id:"kataba", lemma:"كَتَبَ", root:["ك","ت","ب"], rootClass:"sound", surfaceForms:["يَكْتُبُ"], evidence:"curated-paradigm" },
+  { id:"wasala", lemma:"وَصَلَ", root:["و","ص","ل"], rootClass:"assimilated", surfaceForms:["يَصِلُ"], evidence:"curated-paradigm" },
+  { id:"qaala", lemma:"قَالَ", root:["ق","و","ل"], rootClass:"hollow", surfaceForms:["يَقُولُ"], evidence:"curated-paradigm" },
+  { id:"ramā", lemma:"رَمَى", root:["ر","م","ي"], rootClass:"defective", surfaceForms:["يَرْمِي"], evidence:"curated-paradigm" },
+  { id:"nasiya", lemma:"نَسِيَ", root:["ن","س","ي"], rootClass:"defective", surfaceForms:["يَنْسَى"], evidence:"curated-paradigm" },
+  { id:"saa", lemma:"سَعَى", root:["س","ع","ي"], rootClass:"defective", surfaceForms:["يَسْعَى"], evidence:"curated-paradigm" },
+  { id:"yasira", lemma:"يَسِرَ", root:["ي","س","ر"], rootClass:"assimilated", surfaceForms:["يَيْسِرُ"], evidence:"lexical-pair" }
+];
+const index = buildLexiconIndex(lexicon);
+const arabicWord = /[\u0621-\u064A\u066E-\u06D3]+/gu;
+const totals = { books:0, files:0, arabicTokens:0, uniqueSurfaceForms:0, matchedOccurrences:0, matchedUniqueForms:0, unknownOccurrences:0 };
+const unique = new Set();
+const matched = new Set();
+
+for (const book of catalog.books) {
+  totals.books++;
+  for (const part of book.reader_source_parts) {
+    const file = path.join(root, part.path);
+    if (!fs.existsSync(file)) throw new Error("Sumber korpus tidak ditemukan: " + part.path);
+    const source = fs.readFileSync(file, "utf8");
+    const words = source.match(arabicWord) ?? [];
+    totals.files++;
+    for (const surface of words) {
+      const key = normalizeArabicToken(surface);
+      if (!key) continue;
+      totals.arabicTokens++;
+      unique.add(key);
+      const result = lookupArabicToken(surface, index);
+      if (result.status === "matched") {
+        totals.matchedOccurrences++;
+        matched.add(key);
+      } else {
+        totals.unknownOccurrences++;
+      }
+    }
+  }
+}
+totals.uniqueSurfaceForms = unique.size;
+totals.matchedUniqueForms = matched.size;
+totals.matchRateByOccurrence = totals.arabicTokens ? Number((totals.matchedOccurrences / totals.arabicTokens * 100).toFixed(4)) : 0;
+totals.matchRateByUniqueForm = totals.uniqueSurfaceForms ? Number((totals.matchedUniqueForms / totals.uniqueSurfaceForms * 100).toFixed(4)) : 0;
+console.log("CORPUS COVERAGE BASELINE (seed lexicon only; not linguistic accuracy)");
+console.log(JSON.stringify(totals, null, 2));
+console.log("Interpretasi: hasil ini mengukur kecocokan bentuk permukaan dengan entri awal, bukan cakupan semua akar atau keberhasilan analisis nahwu-sharaf.");
