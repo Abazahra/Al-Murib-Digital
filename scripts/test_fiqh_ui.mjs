@@ -32,3 +32,15 @@ assert.ok(html.includes('Menganalisis Bagian '), 'Expected visible per-segment p
 assert.ok(html.includes('segmentResults.flatMap'), 'Expected ordered aggregation of word-level results.');
 
 console.log('PASS: ' + inlineScripts.length + ' inline scripts parse; fiqh library UI hooks and reader module path are present.');
+
+
+const countHelper = html.match(/function countArabicWords\(text\) \{[\s\S]*?\n        \}/);
+assert.ok(countHelper, 'Missing Arabic word-count validator.');
+const countContext = {};
+vm.runInNewContext(countHelper[0] + '\nthis.countArabicWords = countArabicWords;', countContext);
+const sampleVerse = 'وٱلذين يؤمنون بمآ أنزل إليك ومآ أنزل من قبلك وبٱلاخرة هم يوقنون';
+assert.equal(countContext.countArabicWords(sampleVerse), 12, 'The sample Quran verse must be counted as 12 words.');
+assert.equal(countContext.countArabicWords('وٱلذين يؤمنون'), 2, 'Two-word input must be counted correctly.');
+assert.equal(countContext.countArabicWords('   '), 0, 'Whitespace-only input must be counted as zero.');
+assert.ok(html.includes('item.data.words.length >= countArabicWords(rawText)'), 'Incomplete cached analyses must not be reused.');
+assert.ok(html.includes('const expectedWordCount = countArabicWords(segment);'), 'AI output must be checked against the actual whitespace-delimited word count.');
