@@ -55,5 +55,6 @@
       "sha256": "0230fae1d32ddb05266bb718b7caf6c55b827ccbaa94b5031b18b92cdac82768"
     }
   ],
-  "reconstruction_verified": true
+  "reconstruction_verified": true,
+  "madhhab": "hanafi"
 }
