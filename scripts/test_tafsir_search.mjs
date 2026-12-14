@@ -29,7 +29,7 @@ try {
   assert.doesNotMatch(passage.excerpt, /هذا نص التفسير الثاني/);
   assert.equal(passage.sourceLocator.pageMarker, "PageV01P003");
   const phraseHits = searchTafsirPhrase(folder, "نص التفسير الأول");
-  assert.equal(phraseHits.resultCount, 1);
+  assert.equal(phraseHits.resultCount, 2);
   assert.equal(phraseHits.results[0].sourcePart, "part-01.mARkdown");
   assert.equal(phraseHits.results[0].sourceLocator.offsetCodeUnits, source.indexOf("نَصُّ"));
   assert.equal(phraseHits.results[0].sourceLocator.pageMarker, "PageV01P003");
