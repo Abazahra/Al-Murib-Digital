@@ -32,6 +32,8 @@ jobs:
         run: node scripts/test_arabic_analysis_sarf.mjs
       - name: Validate derived forms and weak-root classes
         run: node scripts/test_arabic_analysis_sarf_derived.mjs
+      - name: Validate fourteen-slot pronoun paradigm
+        run: node scripts/test_arabic_analysis_sarf_pronouns.mjs
       - name: Validate object-before-subject example
         run: node scripts/test_arabic_analysis_object_before_subject.mjs
       - name: Validate unvocalized ambiguity example
