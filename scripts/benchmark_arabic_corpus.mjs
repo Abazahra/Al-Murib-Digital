@@ -15,7 +15,7 @@ const lexicon = [
   { id:"yasira", lemma:"يَسِرَ", root:["ي","س","ر"], rootClass:"assimilated", surfaceForms:["يَيْسِرُ"], evidence:"lexical-pair" }
 ];
 const index = buildLexiconIndex(lexicon);
-const arabicWord = /[\u0621-\u064A\u066E-\u06D3]+/gu;
+const arabicWord = /[\u0621-\u064A\u064B-\u065F\u0670\u0640\u066E-\u06D3]+/gu;
 const totals = { books:0, files:0, arabicTokens:0, uniqueSurfaceForms:0, matchedOccurrences:0, matchedUniqueForms:0, unknownOccurrences:0 };
 const unique = new Set();
 const sourceTexts = [];
