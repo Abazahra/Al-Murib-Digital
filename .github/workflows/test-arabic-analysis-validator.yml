@@ -24,6 +24,9 @@ on:
       - 'library/analysis/arabic-weak-mood-observer.mjs'
       - 'library/analysis/arabic-lexicon.mjs'
       - 'scripts/test_arabic_lexicon.mjs'
+      - 'library/analysis/tafsir-validator.mjs'
+      - 'scripts/test_tafsir_validator.mjs'
+      - 'docs/tafsir-analysis-contract.md'
       - 'scripts/benchmark_arabic_corpus.mjs'
       - 'scripts/test_arabic_weak_mood_observer.mjs'
       - '.github/workflows/test-arabic-analysis-validator.yml'
@@ -76,6 +79,8 @@ jobs:
         run: node scripts/test_arabic_weak_mood_observer.mjs
       - name: Validate Arabic token normalization and conservative lexical lookup
         run: node scripts/test_arabic_lexicon.mjs
+      - name: Validate source-grounded tafsir evidence schema
+        run: node scripts/test_tafsir_validator.mjs
       - name: Measure seed lexical coverage on verified fiqh corpus
         run: node scripts/benchmark_arabic_corpus.mjs
       - name: Validate object-before-subject example
