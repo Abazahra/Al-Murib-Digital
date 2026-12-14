@@ -15,6 +15,7 @@ on:
         options:
           - fiqh-shafii-al-umm
           - fiqh-hanbali-al-mughni
+          - fiqh-maliki-al-mudawwana
       confirm_import:
         description: Type IMPORT to authorize writing the verified source to this preparation branch
         required: true
@@ -50,7 +51,7 @@ jobs:
               if not msg.startswith('REQUEST VERIFIED FIQH IMPORT:'):
                   raise SystemExit('Not an authorized import-request commit')
               book_id=msg.split('REQUEST VERIFIED FIQH IMPORT:',1)[1].strip()
-              if book_id not in ('fiqh-shafii-al-umm','fiqh-hanbali-al-mughni'):
+              if book_id not in ('fiqh-shafii-al-umm','fiqh-hanbali-al-mughni','fiqh-maliki-al-mudawwana'):
                   raise SystemExit('Request commit message has an invalid book ID')
               request_path=Path('.github/import-requests')/(book_id+'.json')
               if not request_path.is_file(): raise SystemExit('Matching import request JSON is missing')
@@ -59,7 +60,7 @@ jobs:
                   raise SystemExit('Import request confirmation or book ID mismatch')
           else:
               book_id=os.environ['BOOK_INPUT']
-          if book_id not in ('fiqh-shafii-al-umm','fiqh-hanbali-al-mughni'):
+          if book_id not in ('fiqh-shafii-al-umm','fiqh-hanbali-al-mughni','fiqh-maliki-al-mudawwana'):
               raise SystemExit('Book ID is not an allowed import target')
           os.environ['BOOK_ID']=book_id
           data=json.loads(Path('library/sources.json').read_text(encoding='utf-8'))
@@ -170,7 +171,7 @@ jobs:
           import hashlib,json,os
           src=Path('/tmp/openiti/source.mARkdown').read_bytes()
           diag=json.loads(Path('/tmp/openiti/diagnostics.json').read_text(encoding='utf-8'))
-          slug=os.environ['BOOK_ID'].replace('fiqh-shafii-','').replace('fiqh-hanbali-','')
+          slug=__import__('re').sub(r'^fiqh-(?:hanafi|shafii|hanbali|maliki)-','',os.environ['BOOK_ID'])
           out=Path('library/fiqh')/slug
           out.mkdir(parents=True,exist_ok=True)
           lines=src.splitlines(keepends=True)
