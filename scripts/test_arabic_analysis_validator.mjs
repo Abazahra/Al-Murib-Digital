@@ -92,6 +92,30 @@ const invalidConfidence = structuredClone(validExample);
 invalidConfidence.text.confidence = "pasti benar";
 assert.equal(validateArabicAnalysis(invalidConfidence).valid, false);
 
+
+const wrongTokenOrder = structuredClone(validExample);
+wrongTokenOrder.words[1].original = "عمرا";
+wrongTokenOrder.words[1].vocalized = "عَمْرًا";
+assert.ok(validateArabicAnalysis(wrongTokenOrder).errors.some(item => item.path === "words"));
+
+const wrongTokenCount = structuredClone(validExample);
+wrongTokenCount.text.original = "ضرب زيد";
+assert.ok(validateArabicAnalysis(wrongTokenCount).errors.some(item => item.path === "words"));
+
+const vocalizationMismatch = structuredClone(validExample);
+vocalizationMismatch.text.vocalized = "ضَرَبَ زَيْدٌ";
+assert.ok(validateArabicAnalysis(vocalizationMismatch).errors.some(item => item.path === "text.vocalized"));
+
+const uncertainWithoutAlternatives = structuredClone(validExample);
+uncertainWithoutAlternatives.text.confidence = "undetermined";
+uncertainWithoutAlternatives.structure.alternatives = [];
+assert.ok(validateArabicAnalysis(uncertainWithoutAlternatives).errors.some(item => item.path === "structure.alternatives"));
+
+const uncertainWordWithoutAlternatives = structuredClone(validExample);
+uncertainWordWithoutAlternatives.words[1].syntax.confidence = "undetermined";
+uncertainWordWithoutAlternatives.words[1].syntax.alternatives = [];
+assert.ok(validateArabicAnalysis(uncertainWordWithoutAlternatives).errors.some(item => item.path === "words[1].syntax.alternatives"));
+
 const malformed = validateArabicAnalysis(null);
 assert.equal(malformed.valid, false);
 assert.equal(malformed.errors[0].path, "$");
