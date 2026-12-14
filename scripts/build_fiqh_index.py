@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "library"
 REGISTRY = LIB / "sources.json"
 OUT = LIB / "index" / "fiqh"
+# Four-madhhab corpus: Hanafi (Al-Mabsut), Shafi'i (Al-Umm), Hanbali (Al-Mughni), and Maliki (Al-Mudawwanah).
 TARGETS = {
     "fiqh-hanafi-al-mabsut": "al-mabsut",
     "fiqh-shafii-al-umm": "al-umm",
