@@ -13,6 +13,7 @@ TARGETS = {
     "fiqh-hanafi-al-mabsut": "al-mabsut",
     "fiqh-shafii-al-umm": "al-umm",
     "fiqh-hanbali-al-mughni": "al-mughni",
+    "fiqh-maliki-al-mudawwana": "al-mudawwana",
 }
 CHUNK_TARGET_BYTES = 6000
 PAGE_RE = re.compile(r"PageV\d+P\d+")
