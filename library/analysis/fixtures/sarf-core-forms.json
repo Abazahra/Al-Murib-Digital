@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Curated sarf regression cases; these are lexical/morphological examples, not quotations from a fiqh text.",
+  "sourcePolicy": "The cited source supports the stated patterns and derivational distinction. Contextual meanings are kept separate from pattern labels; no universal semantic rule is inferred.",
+  "cases": [
+    {
+      "id": "alima-form-I",
+      "surface": "عَلِمَ",
+      "imperfect": "يَعْلَمُ",
+      "lemma": "عَلِمَ",
+      "root": [
+        "ع",
+        "ل",
+        "م"
+      ],
+      "category": "فعل ماض ثلاثي مجرد",
+      "pattern": "فَعِلَ",
+      "form": "I (ثلاثي مجرد)",
+      "sourceExample": "عَلِمَ يَعْلَمُ",
+      "sourceLocator": "كتاب التصريف، الباب الأول، الفصل الثالث، ص ١٢ (PDF page text lines 146–154); Princeton/NYU digital copy",
+      "contextualMeaning": "mengetahui; makna leksikal perlu diperiksa pada konteks pemakaian",
+      "semanticInference": {
+        "claim": "Bentuk ini adalah pola dasar Form I; label pola saja tidak menetapkan nuansa makna kontekstual.",
+        "confidence": "high",
+        "limitation": "Makna spesifik harus ditentukan dari kamus dan konteks kalimat."
+      }
+    },
+    {
+      "id": "allama-form-II",
+      "surface": "عَلَّمَ",
+      "imperfect": "يُعَلِّمُ",
+      "lemma": "عَلَّمَ",
+      "root": [
+        "ع",
+        "ل",
+        "م"
+      ],
+      "category": "فعل ماض ثلاثي مزيد بالتضعيف",
+      "pattern": "فَعَّلَ",
+      "form": "II (باب التفعيل)",
+      "sourceExample": "عَلَّمَ بتشديد اللام؛ أصله عَلِمَ بتخفيفها",
+      "sourceLocator": "كتاب التصريف، الباب الأول، الفصل الرابع، ص ١٣ (PDF page text lines 162–169); Princeton/NYU digital copy",
+      "contextualMeaning": "mengajarkan/memberi pengetahuan; makna aktual tetap mengikuti konteks",
+      "semanticInference": {
+        "claim": "Pola تفعيل membedakan bentuk المزيد dari bentuk dasar; pola ini dapat berhubungan dengan تعدية atau التكثير dalam sebagian pemakaian, tetapi tidak boleh dipaksakan sebagai satu makna tetap pada setiap kata.",
+        "confidence": "medium",
+        "limitation": "Sumber menjelaskan adanya tambahan/penggandaan huruf dan pola; penentuan makna kata tertentu memerlukan kamus serta konteks."
+      }
+    }
+  ],
+  "references": [
+    {
+      "type": "primary_morphology_reference",
+      "title": "كتاب التصريف",
+      "author": "ناصيف اليازجي",
+      "locator": "الباب الأول: الفصل الثاني في ميزان الأفعال، والفصل الثالث في تقسيم الأفعال وأوزانها، والفصل الرابع في الفعل غير المجرد؛ ص ١١–١٣",
+      "quotations": [
+        "فقالوا إن ضرب مثلا على وزن فعل",
+        "نحو علم يعلم",
+        "كعلم بتشديد اللام. أصله علم بتخفيفها"
+      ],
+      "sourceUrl": "https://mc.dlib.nyu.edu/files/books/princeton_aco004272/princeton_aco004272_lo.pdf"
+    }
+  ]
+}
