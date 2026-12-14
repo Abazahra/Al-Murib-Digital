@@ -12,6 +12,7 @@ on:
       - 'scripts/test_arabic_analysis_sarf_moods.mjs'
       - 'scripts/test_arabic_analysis_sarf_hollow_qaala.mjs'
       - 'scripts/test_arabic_analysis_sarf_naaqis_daa.mjs'
+      - 'scripts/test_arabic_analysis_sarf_naaqis_ramaa.mjs'
       - '.github/workflows/test-arabic-analysis-validator.yml'
   workflow_dispatch:
 permissions:
@@ -44,6 +45,8 @@ jobs:
         run: node scripts/test_arabic_analysis_sarf_hollow_qaala.mjs
       - name: Validate naqis-waw daaa mood and suffix forms
         run: node scripts/test_arabic_analysis_sarf_naaqis_daa.mjs
+      - name: Validate naqis-yaa ramaa mood and suffix forms
+        run: node scripts/test_arabic_analysis_sarf_naaqis_ramaa.mjs
       - name: Validate object-before-subject example
         run: node scripts/test_arabic_analysis_object_before_subject.mjs
       - name: Validate unvocalized ambiguity example
