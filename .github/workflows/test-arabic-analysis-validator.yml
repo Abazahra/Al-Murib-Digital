@@ -27,6 +27,8 @@ on:
       - 'library/analysis/tafsir-validator.mjs'
       - 'scripts/test_tafsir_validator.mjs'
       - 'docs/tafsir-analysis-contract.md'
+      - 'scripts/audit_tafsir_source.mjs'
+      - 'scripts/test_tafsir_source.mjs'
       - 'scripts/benchmark_arabic_corpus.mjs'
       - 'scripts/test_arabic_weak_mood_observer.mjs'
       - '.github/workflows/test-arabic-analysis-validator.yml'
@@ -81,6 +83,8 @@ jobs:
         run: node scripts/test_arabic_lexicon.mjs
       - name: Validate source-grounded tafsir evidence schema
         run: node scripts/test_tafsir_validator.mjs
+      - name: Verify 18-part Tafsir Ibn Kathir source integrity
+        run: node scripts/test_tafsir_source.mjs && node scripts/audit_tafsir_source.mjs
       - name: Measure seed lexical coverage on verified fiqh corpus
         run: node scripts/benchmark_arabic_corpus.mjs
       - name: Validate object-before-subject example
