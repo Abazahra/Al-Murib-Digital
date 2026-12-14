@@ -29,7 +29,7 @@ export function parseTafsirAnchors(text, part) {
     }
     if (match) {
       const start = Number(match.groups.start);
-      const end = Number(match.groups.end);
+      const end = Number(match.groups.end ?? match.groups.start);
       const surah = match.groups.surah.trim().replace(/\s+/g, " ");
       if (start > 0 && end >= start && surah) {
         entries.push({
