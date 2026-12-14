@@ -14,7 +14,7 @@ assert.match(html, /Buka sumber digital/);
 assert.ok(html.includes("if (ref.sourceUrl && /^https:\\/\\//i.test(ref.sourceUrl))"), "Source links must be HTTPS-only.");
 assert.match(html, /ID sumber: /);
 assert.match(html, /retrievalSearched/);
-assert.match(html, /Tidak ditemukan kutipan yang memenuhi kecocokan sumber/);
+assert.ok(html.includes("Pencarian telah dilakukan, tetapi tidak ditemukan kutipan yang memenuhi kecocokan sumber."), "No-match state must be explicit and must not fabricate quotations.");
 assert.match(html, /nilai relevansi setiap kutipan terhadap pertanyaan secara substantif/);
 assert.match(html, /jangan menyatukan pendapat atau menyimpulkan adanya perbedaan mazhab tanpa bukti/);
 assert.match(html, /analysisData\.retrievedSources = fiqhRetrieval\.references/);
