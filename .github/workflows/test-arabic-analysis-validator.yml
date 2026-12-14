@@ -23,6 +23,8 @@ on:
       - 'scripts/test_arabic_i3lal_observer.mjs'
       - 'library/analysis/arabic-weak-mood-observer.mjs'
       - 'library/analysis/arabic-lexicon.mjs'
+      - 'library/analysis/arabic-candidate-miner.mjs'
+      - 'scripts/test_arabic_candidate_miner.mjs'
       - 'scripts/test_arabic_lexicon.mjs'
       - 'library/analysis/tafsir-validator.mjs'
       - 'scripts/test_tafsir_validator.mjs'
@@ -85,6 +87,8 @@ jobs:
         run: node scripts/test_arabic_weak_mood_observer.mjs
       - name: Validate Arabic token normalization and conservative lexical lookup
         run: node scripts/test_arabic_lexicon.mjs
+      - name: Validate unknown Arabic corpus candidate mining
+        run: node scripts/test_arabic_candidate_miner.mjs
       - name: Validate source-grounded tafsir evidence schema
         run: node scripts/test_tafsir_validator.mjs
       - name: Verify 18-part Tafsir Ibn Kathir source integrity
