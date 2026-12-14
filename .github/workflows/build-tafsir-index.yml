@@ -1,0 +1,80 @@
+name: Build verified Tafsir search index
+
+on:
+  push:
+    branches:
+      - feat/tafsir-ibn-kathir-index
+    paths:
+      - 'library/tafsir/ibn-kathir/**'
+      - 'library/sources.json'
+      - 'scripts/build_tafsir_index.py'
+      - '.github/workflows/build-tafsir-index.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-tafsir-index
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/tafsir-ibn-kathir-index
+          fetch-depth: 0
+
+      - name: Build index from approved immutable source
+        run: python3 scripts/build_tafsir_index.py
+
+      - name: Validate source traceability and search package
+        run: |
+          python3 - <<'PY'
+          import gzip, hashlib, json
+          from pathlib import Path
+          root = Path('library/index/tafsir')
+          catalog = json.loads((root / 'catalog.json').read_text(encoding='utf-8'))
+          assert len(catalog['books']) == 1
+          book = catalog['books'][0]
+          assert book['book_id'] == 'tafsir-ibn-kathir-archive-org-candidate'
+          assert book['verification_status'] == 'verified_open'
+          base = root / book['slug']
+          chunks = json.loads(gzip.decompress((base / 'chunks.json.gz').read_bytes()))
+          search = json.loads(gzip.decompress((base / 'search-index.json.gz').read_bytes()))
+          assert chunks['book_id'] == search['book_id'] == book['book_id']
+          assert chunks['chunk_count'] == book['chunk_count'] == len(chunks['chunks'])
+          assert chunks['source_checksum_sha256'] == search['source_checksum_sha256'] == book['source_checksum_sha256']
+          cache = {}
+          for i, chunk in enumerate(chunks['chunks']):
+              assert chunk['chunk_no'] == i
+              assert chunk['start_byte'] < chunk['end_byte']
+              p = chunk['source_file']
+              if p not in cache:
+                  cache[p] = Path(p).read_bytes()
+              excerpt = cache[p][chunk['start_byte']:chunk['end_byte']]
+              assert hashlib.sha256(excerpt).hexdigest() == chunk['text_sha256']
+              excerpt.decode('utf-8', errors='strict')
+          ids = set(range(len(chunks['chunks'])))
+          assert search['terms']
+          assert all(set(postings).issubset(ids) for postings in search['terms'].values())
+          print(f"VALID {book['title_id']}: {len(chunks['chunks'])} chunks; {len(search['terms'])} terms")
+          PY
+
+      - name: Commit generated index packages on working branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add library/index/tafsir
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo 'Tafsir index is already current.'
+            exit 0
+          fi
+          git commit -m "Build verified Ibn Kathir search index"
+          git fetch origin feat/tafsir-ibn-kathir-index
+          git rebase origin/feat/tafsir-ibn-kathir-index
+          git push origin HEAD:feat/tafsir-ibn-kathir-index
