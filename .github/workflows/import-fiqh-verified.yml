@@ -223,7 +223,7 @@ jobs:
           p=Path('library/sources.json'); data=json.loads(p.read_text(encoding='utf-8'))
           entries=[x for x in data['sources'] if x.get('id')==os.environ['BOOK_ID']]
           if len(entries)!=1: raise SystemExit('Selected registry entry not unique')
-          e=entries[0]; slug=os.environ['BOOK_ID'].replace('fiqh-shafii-','').replace('fiqh-hanbali-','')
+          e=entries[0]; slug=__import__('re').sub(r'^fiqh-(?:hanafi|shafii|hanbali|maliki)-','',os.environ['BOOK_ID'])
           m=json.loads((Path('library/fiqh')/slug/'manifest.json').read_text(encoding='utf-8'))
           e.update({
             'text_imported':True,
