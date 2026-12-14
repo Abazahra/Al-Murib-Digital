@@ -17,6 +17,8 @@ on:
       - 'scripts/test_arabic_analysis_sarf_naaqis_saa.mjs'
       - 'scripts/test_arabic_analysis_sarf_assimilated_waw_wasala.mjs'
       - 'scripts/test_arabic_analysis_sarf_assimilated_yaa_yasira.mjs'
+      - 'library/analysis/arabic-root-classifier.mjs'
+      - 'scripts/test_arabic_root_classifier.mjs'
       - '.github/workflows/test-arabic-analysis-validator.yml'
   workflow_dispatch:
 permissions:
@@ -59,6 +61,8 @@ jobs:
         run: node scripts/test_arabic_analysis_sarf_assimilated_waw_wasala.mjs
       - name: Validate assimilated-yaa yasira lexical forms
         run: node scripts/test_arabic_analysis_sarf_assimilated_yaa_yasira.mjs
+      - name: Validate conservative triliteral root classification
+        run: node scripts/test_arabic_root_classifier.mjs
       - name: Validate object-before-subject example
         run: node scripts/test_arabic_analysis_object_before_subject.mjs
       - name: Validate unvocalized ambiguity example
