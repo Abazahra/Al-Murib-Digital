@@ -8,6 +8,7 @@ on:
       - 'scripts/test_arabic_analysis_validator.mjs'
       - 'scripts/test_arabic_analysis_object_before_subject.mjs'
       - 'scripts/test_arabic_analysis_unvocalized_ambiguity.mjs'
+      - 'scripts/test_arabic_analysis_sarf_moods.mjs'
       - '.github/workflows/test-arabic-analysis-validator.yml'
   workflow_dispatch:
 permissions:
