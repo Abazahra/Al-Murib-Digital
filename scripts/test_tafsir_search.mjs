@@ -7,6 +7,7 @@ import { findTafsirAyah, readTafsirPassage, searchTafsirPhrase } from "../librar
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "tafsir-search-"));
 try {
   const source = [
+    "  ",
     "PageV01P003",
     "# > الآيات (البقره 97 : 98 ) <",
     "هذا نَصُّ التَّفْسِيرِ الأول.",
@@ -14,6 +15,7 @@ try {
     "هذا نص التفسير الثاني."
   ].join("\n");
   fs.writeFileSync(path.join(folder, "part-01.mARkdown"), source);
+  fs.writeFileSync(path.join(folder, "part-02.mARkdown"), "PageV02P010\\nنَصُّ التَّفْسِيرِ الأول.");
   const entries = [
     { sourceId: "source", part: "part-01.mARkdown", line: 2, offsetCodeUnits: source.indexOf("# >"), pageMarker: "PageV01P003", surahLabel: "البقره", ayahStart: 97, ayahEnd: 98 },
     { sourceId: "source", part: "part-01.mARkdown", line: 4, offsetCodeUnits: source.indexOf("# |"), pageMarker: "PageV01P003", surahLabel: "البقرة", ayahStart: 99, ayahEnd: 100 }
@@ -29,8 +31,12 @@ try {
   const phraseHits = searchTafsirPhrase(folder, "نص التفسير الأول");
   assert.equal(phraseHits.resultCount, 1);
   assert.equal(phraseHits.results[0].sourcePart, "part-01.mARkdown");
+  assert.equal(phraseHits.results[0].sourceLocator.offsetCodeUnits, source.indexOf("نَصُّ"));
   assert.equal(phraseHits.results[0].sourceLocator.pageMarker, "PageV01P003");
   assert.match(phraseHits.results[0].matchedText, /نَصُّ التَّفْسِيرِ/);
+  const limitedHits = searchTafsirPhrase(folder, "نص التفسير الأول", { maxResults: 1 });
+  assert.equal(limitedHits.resultCount, 1);
+  assert.equal(limitedHits.truncated, true);
   assert.throws(() => searchTafsirPhrase(folder, "ا"), /minimal dua karakter/);
   assert.equal(findTafsirAyah(index, { surah: "الفاتحة", ayah: 1 }).status, "not-indexed");
   assert.throws(() => findTafsirAyah(index, { surah: "", ayah: 1 }), /wajib diisi/);
