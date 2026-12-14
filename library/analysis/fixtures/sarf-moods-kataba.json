@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "title": "Perubahan i'rab fi'il mudhari' كتب يكتب menurut amil",
+  "scope": "Kasus terkurasi untuk mudhari' sahih سالم. Memisahkan mudhari' tanpa amil nashab/jazm, setelah أنْ, dan setelah لمْ. Bukan aturan generator universal.",
+  "source": {
+    "title": "Grammatical Notes — القواعد",
+    "publisher": "ERIC",
+    "sourceUrl": "https://files.eric.ed.gov/fulltext/ED188479.pdf",
+    "locator": "PDF p. 15, bagian A Mood dan B Mood markers occurring on sound, assimilated, and quadriliteral present-tense verbs",
+    "evidence": [
+      "Mood is governed by particles: subjunctive after a particle of the first type, jussive after a particle of the second type, and indicative when neither occurs.",
+      "For forms without agreement suffixes, indicative -u, subjunctive -a, and jussive zero/sukun.",
+      "Forms with agreement suffixes (except hunna and antunna) retain -ni/-na in indicative and drop that ending in subjunctive and jussive."
+    ]
+  },
+  "cases": [
+    {
+      "id": "3ms",
+      "pronoun": "هُوَ",
+      "indicative": "يَكْتُبُ",
+      "subjunctive": "أَنْ يَكْتُبَ",
+      "jussive": "لَمْ يَكْتُبْ",
+      "indicativeMark": "ضمة ظاهرة",
+      "subjunctiveMark": "فتحة ظاهرة",
+      "jussiveMark": "سكون ظاهر",
+      "rule": "الصحيح الآخر غير المتصل بضمير رفع"
+    },
+    {
+      "id": "3md",
+      "pronoun": "هُمَا",
+      "indicative": "يَكْتُبَانِ",
+      "subjunctive": "أَنْ يَكْتُبَا",
+      "jussive": "لَمْ يَكْتُبَا",
+      "indicativeMark": "ثبوت النون",
+      "subjunctiveMark": "حذف النون",
+      "jussiveMark": "حذف النون",
+      "rule": "من الأفعال الخمسة"
+    },
+    {
+      "id": "3mp",
+      "pronoun": "هُمْ",
+      "indicative": "يَكْتُبُونَ",
+      "subjunctive": "أَنْ يَكْتُبُوا",
+      "jussive": "لَمْ يَكْتُبُوا",
+      "indicativeMark": "ثبوت النون",
+      "subjunctiveMark": "حذف النون",
+      "jussiveMark": "حذف النون",
+      "rule": "من الأفعال الخمسة"
+    },
+    {
+      "id": "2fs",
+      "pronoun": "أَنْتِ",
+      "indicative": "تَكْتُبِينَ",
+      "subjunctive": "أَنْ تَكْتُبِي",
+      "jussive": "لَمْ تَكْتُبِي",
+      "indicativeMark": "ثبوت النون",
+      "subjunctiveMark": "حذف النون",
+      "jussiveMark": "حذف النون",
+      "rule": "من الأفعال الخمسة"
+    },
+    {
+      "id": "3fp",
+      "pronoun": "هُنَّ",
+      "indicative": "يَكْتُبْنَ",
+      "subjunctive": "أَنْ يَكْتُبْنَ",
+      "jussive": "لَمْ يَكْتُبْنَ",
+      "indicativeMark": "ثبوت نون النسوة؛ مبني على السكون",
+      "subjunctiveMark": "مبني على السكون في محل نصب",
+      "jussiveMark": "مبني على السكون في محل جزم",
+      "rule": "نون النسوة: لا تظهر عليها علامة الإعراب بالحركة كالأمثلة السابقة"
+    }
+  ],
+  "amil": [
+    {
+      "particle": "لا يوجد ناصب أو جازم",
+      "effect": "رفع",
+      "example": "يَكْتُبُ"
+    },
+    {
+      "particle": "أَنْ",
+      "effect": "نصب",
+      "example": "أَنْ يَكْتُبَ"
+    },
+    {
+      "particle": "لَمْ",
+      "effect": "جزم",
+      "example": "لَمْ يَكْتُبْ"
+    }
+  ],
+  "limitations": [
+    "The source's simple mood table directly exemplifies singular forms; five-verb and feminine-plural endings are documented in its section B and must be kept distinct.",
+    "This fixture tests selected paradigmatic forms, not all 14 pronouns in all three moods.",
+    "For hunna/antunna, the verb is built on sukun with nun al-niswa; describe its syntactic محل rather than applying the five-verb nun-deletion rule.",
+    "The exact governing particle must be present in the sentence; the analyzer must not infer mood from the verb ending alone when the text is ambiguous."
+  ]
+}
