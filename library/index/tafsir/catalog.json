@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "project": "Al-Mu'rib Digital",
+  "index_type": "derived-offline-search-and-reader-index",
+  "generated_from": "verified immutable OpenITI source parts",
+  "books": [
+    {
+      "book_id": "tafsir-ibn-kathir-archive-org-candidate",
+      "slug": "ibn-kathir",
+      "title_ar": "تفسير القرآن العظيم",
+      "title_id": "Tafsir al-Quran al-Azim (Ibn Kathir)",
+      "author": "Isma'il ibn Umar Ibn Kathir",
+      "madhhab": null,
+      "source_name": "OpenITI (machine-readable Arabic text)",
+      "source_uri": "0774IbnKathir.TafsirQuran.JK000161-ara2",
+      "source_url": "https://raw.githubusercontent.com/OpenITI/0775AH/master/data/0774IbnKathir/0774IbnKathir.TafsirQuran/0774IbnKathir.TafsirQuran.JK000161-ara2",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "source_checksum_sha256": "0618c646579c293f0d5d6797d7a041bcb4b4de984c94787284171c5300634e6c",
+      "source_bytes": 13935380,
+      "part_count": 18,
+      "chunk_count": 2308,
+      "chunks_url": "ibn-kathir/chunks.json.gz",
+      "search_index_url": "ibn-kathir/search-index.json.gz",
+      "reader_source_parts": [
+        {
+          "part": 1,
+          "path": "library/tafsir/ibn-kathir/part-01.mARkdown",
+          "bytes": 788413,
+          "sha256": "14fcae004f0a683243c056d197167cbd59973f58b045b6c9dc8b0c989f74613f"
+        },
+        {
+          "part": 2,
+          "path": "library/tafsir/ibn-kathir/part-02.mARkdown",
+          "bytes": 787829,
+          "sha256": "93941c268661d2d64d7117ae39d974aab240d74b0f5aebbba09fc9d1b883bce3"
+        },
+        {
+          "part": 3,
+          "path": "library/tafsir/ibn-kathir/part-03.mARkdown",
+          "bytes": 784097,
+          "sha256": "b5a1fe987e8f6962ad93a1275231ac588d2267d97046138893e1b1e4ae1034f1"
+        },
+        {
+          "part": 4,
+          "path": "library/tafsir/ibn-kathir/part-04.mARkdown",
+          "bytes": 785020,
+          "sha256": "b55b0969815c477a6e6a4e33517e41eacff4efe4b3218af66199f86e5adb0a49"
+        },
+        {
+          "part": 5,
+          "path": "library/tafsir/ibn-kathir/part-05.mARkdown",
+          "bytes": 785806,
+          "sha256": "c70a5d34eb240bdcd14b7d75b6b199da2ae507ab58d51905140e945c3c454c8a"
+        },
+        {
+          "part": 6,
+          "path": "library/tafsir/ibn-kathir/part-06.mARkdown",
+          "bytes": 786440,
+          "sha256": "a5f73ac8e7c40b7cd81b0bb748a512dd5c468a39f434e23b98cf278685934b31"
+        },
+        {
+          "part": 7,
+          "path": "library/tafsir/ibn-kathir/part-07.mARkdown",
+          "bytes": 783436,
+          "sha256": "a2161ace932446c93f873a71de6a9096981992482d71f5289c6ee72530cd604d"
+        },
+        {
+          "part": 8,
+          "path": "library/tafsir/ibn-kathir/part-08.mARkdown",
+          "bytes": 784165,
+          "sha256": "dbdc676616210ffcac800f41b7e7ed968a1ebf6114f3ed8755e84430a553f315"
+        },
+        {
+          "part": 9,
+          "path": "library/tafsir/ibn-kathir/part-09.mARkdown",
+          "bytes": 780638,
+          "sha256": "d2d14eebea2328e9e46bd5e247b828b604174d849f3a459923ea444424375e4b"
+        },
+        {
+          "part": 10,
+          "path": "library/tafsir/ibn-kathir/part-10.mARkdown",
+          "bytes": 782901,
+          "sha256": "7a2fd381663f6740bcec7a0b98195ed359ab2898104164541d35f2fb649a7e08"
+        },
+        {
+          "part": 11,
+          "path": "library/tafsir/ibn-kathir/part-11.mARkdown",
+          "bytes": 782053,
+          "sha256": "331432054e72b385b88e94478f35e8bfe950c0d058f71a1201838ddad8a984fd"
+        },
+        {
+          "part": 12,
+          "path": "library/tafsir/ibn-kathir/part-12.mARkdown",
+          "bytes": 783482,
+          "sha256": "a7fff154ffb5a358f851a71f04b2fc83f0ed676c7a0817258d606fa9f0419ec0"
+        },
+        {
+          "part": 13,
+          "path": "library/tafsir/ibn-kathir/part-13.mARkdown",
+          "bytes": 782461,
+          "sha256": "14323f3edc68a1f81a8c5f6c6ec050713333288ff136f8182d9f0429703e56af"
+        },
+        {
+          "part": 14,
+          "path": "library/tafsir/ibn-kathir/part-14.mARkdown",
+          "bytes": 783879,
+          "sha256": "3f26823a16580cf3415489304ec16b1f4ec0cdf30eed4b0da3f9d539ddf6c484"
+        },
+        {
+          "part": 15,
+          "path": "library/tafsir/ibn-kathir/part-15.mARkdown",
+          "bytes": 783438,
+          "sha256": "5b0b18ceca366571138c47bb86da1e482059fdb97f4658ebfe9a79fe4afcb984"
+        },
+        {
+          "part": 16,
+          "path": "library/tafsir/ibn-kathir/part-16.mARkdown",
+          "bytes": 784066,
+          "sha256": "02d2f14895e18a0ae40bfa004edd0829c3886c9c28f7f2c6ba23b9a4202a1492"
+        },
+        {
+          "part": 17,
+          "path": "library/tafsir/ibn-kathir/part-17.mARkdown",
+          "bytes": 783050,
+          "sha256": "e30f7629067bde2cb966d24aaee835d6051c0f4d42c164bd432ff762004f0eca"
+        },
+        {
+          "part": 18,
+          "path": "library/tafsir/ibn-kathir/part-18.mARkdown",
+          "bytes": 604206,
+          "sha256": "6634dc8525ae751f607ff9e3f4a5b062fc3dfbe76c61b45fbad992f1d8649b44"
+        }
+      ],
+      "compressed_bytes": {
+        "chunks": 505644,
+        "search": 1637557
+      },
+      "verification_status": "verified_open",
+      "search_ready": true,
+      "reader_ready": true,
+      "attribution": "OpenITI, version URI 0774IbnKathir.TafsirQuran.JK000161-ara2; CC BY-NC-SA 4.0. Non-commercial use; adaptations under the same license."
+    }
+  ],
+  "notice": "Search results are navigational references, not tafsir authority. Preserve exact source quotations and verify them against the cited edition."
+}
