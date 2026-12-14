@@ -78,7 +78,7 @@ function normalizeWithSourceOffsets(source) {
   const sourceOffsets = [];
   let offset = 0;
   for (const character of source) {
-    let piece = /\\s/u.test(character) ? " " : normalizeArabicPhrase(character);
+    let piece = /\s/u.test(character) ? " " : normalizeArabicPhrase(character);
     if (piece === " " && normalized.endsWith(" ")) {
       offset += character.length;
       continue;
