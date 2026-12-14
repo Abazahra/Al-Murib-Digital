@@ -89,7 +89,12 @@ function normalizeWithSourceOffsets(source) {
     }
     offset += character.length;
   }
-  return { normalized: normalized.trim(), sourceOffsets };
+  const leadingTrim = normalized.length - normalized.trimStart().length;
+  const trimmed = normalized.trim();
+  return {
+    normalized: trimmed,
+    sourceOffsets: sourceOffsets.slice(leadingTrim, leadingTrim + trimmed.length)
+  };
 }
 
 /**
