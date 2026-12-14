@@ -64,7 +64,7 @@
       ],
       "compressed_bytes": {
         "chunks": 797110,
-        "search": 2311104
+        "search": 2312431
       },
       "search_ready": true,
       "reader_ready": true
@@ -110,7 +110,7 @@
       ],
       "compressed_bytes": {
         "chunks": 381348,
-        "search": 1046943
+        "search": 1048270
       },
       "search_ready": true,
       "reader_ready": true
@@ -162,7 +162,7 @@
       ],
       "compressed_bytes": {
         "chunks": 602973,
-        "search": 1778210
+        "search": 1780349
       },
       "search_ready": true,
       "reader_ready": true
@@ -208,7 +208,7 @@
       ],
       "compressed_bytes": {
         "chunks": 295314,
-        "search": 688732
+        "search": 688483
       },
       "search_ready": true,
       "reader_ready": true
