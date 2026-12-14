@@ -38,5 +38,8 @@
       "sha256": "0018a4c41d413edf331891f4d8febd3e7c9a012de070a8be5effa593e3d98d86"
     }
   ],
-  "reconstruction_verified": true
+  "reconstruction_verified": true,
+  "source_validation_workflow_run_id": 49251002084,
+  "source_validation_workflow_run_url": "https://github.com/Abazahra/Al-Murib-Digital/actions/runs/49251002084",
+  "source_validation_status": "passed"
 }
