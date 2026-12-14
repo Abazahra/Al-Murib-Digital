@@ -23,7 +23,7 @@ try {
   assert.equal(found.status, "found");
   assert.equal(found.matches.length, 1);
   const passage = readTafsirPassage(index, found.matches[0], folder);
-  assert.match(passage.excerpt, /هذا نص التفسير الأول/);
+  assert.match(passage.excerpt, /هذا نَصُّ التَّفْسِيرِ الأول/);
   assert.doesNotMatch(passage.excerpt, /هذا نص التفسير الثاني/);
   assert.equal(passage.sourceLocator.pageMarker, "PageV01P003");
   const phraseHits = searchTafsirPhrase(folder, "نص التفسير الأول");
