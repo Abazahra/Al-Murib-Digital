@@ -26,6 +26,18 @@ function addWarning(warnings, path, message) {
   warnings.push({ path, message });
 }
 
+// Compare Arabic tokens without tashkeel or tatweel while preserving letters and order.
+function normalizeArabicToken(value) {
+  return value
+    .normalize("NFC")
+    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu, "");
+}
+
+function tokenizeArabic(value) {
+  if (!nonEmpty(value)) return [];
+  return value.trim().split(/\\s+/u).map(normalizeArabicToken);
+}
+
 /**
  * Expected object shape:
  * {
@@ -80,6 +92,25 @@ export function validateArabicAnalysis(input) {
     }
   }
 
+  if (isObject(text) && Array.isArray(input.words) && input.words.length > 0) {
+    const originalTokens = tokenizeArabic(text.original);
+    const vocalizedTokens = tokenizeArabic(text.vocalized);
+    const wordTokens = input.words.map(word =>
+      isObject(word) && nonEmpty(word.original) ? normalizeArabicToken(word.original) : null
+    );
+
+    if (originalTokens.length !== input.words.length) {
+      addError(errors, "words", "Jumlah token words harus sama dengan jumlah token pada text.original.");
+    }
+    if (wordTokens.some((token, index) => token !== originalTokens[index])) {
+      addError(errors, "words", "Urutan dan ejaan original setiap token harus cocok dengan text.original.");
+    }
+    if (vocalizedTokens.length !== originalTokens.length ||
+        vocalizedTokens.some((token, index) => token !== originalTokens[index])) {
+      addError(errors, "text.vocalized", "Token text.vocalized harus sejajar dengan text.original setelah harakat dan tatweel diabaikan.");
+    }
+  }
+
   if (!Array.isArray(input.words) || input.words.length === 0) {
     addError(errors, "words", "Analisis kata wajib berupa array yang tidak kosong.");
   } else {
@@ -120,6 +151,10 @@ export function validateArabicAnalysis(input) {
         if (word.syntax.confidence !== undefined && !CONFIDENCE_LEVELS.has(word.syntax.confidence)) {
           addError(errors, `${path}.syntax.confidence`, "Tingkat keyakinan tidak dikenal.");
         }
+        if (word.syntax.confidence === "undetermined" &&
+            (!Array.isArray(word.syntax.alternatives) || word.syntax.alternatives.length < 2)) {
+          addError(errors, `${path}.syntax.alternatives`, "Analisis kata yang belum pasti wajib menyajikan sekurang-kurangnya dua alternatif beralasan.");
+        }
         if (word.syntax.alternatives !== undefined && !Array.isArray(word.syntax.alternatives)) {
           addError(errors, `${path}.syntax.alternatives`, "Alternatif i'rab harus berupa array.");
         } else if (Array.isArray(word.syntax.alternatives)) {
@@ -131,6 +166,11 @@ export function validateArabicAnalysis(input) {
         }
       }
     });
+  }
+
+  if (isObject(text) && text.confidence === "undetermined" &&
+      (!isObject(input.structure) || !Array.isArray(input.structure.alternatives) || input.structure.alternatives.length < 2)) {
+    addError(errors, "structure.alternatives", "Teks berstatus undetermined wajib menyajikan sekurang-kurangnya dua alternatif struktur.");
   }
 
   if (!isObject(input.structure)) {
