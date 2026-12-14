@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "text": {
+    "original": "ضرب زيد عمرا",
+    "vocalized": "ضَرَبَ زَيْدٌ عَمْرًا",
+    "translation": "Zaid telah memukul Amr.",
+    "sentenceType": "جُمْلَةٌ فِعْلِيَّةٌ — jumlah fi'liyyah",
+    "confidence": "high",
+    "contextNote": "Contoh latihan nahwu buatan untuk pengujian struktur; bukan kutipan dari Al-Ajurrumiyyah atau kitab fikih."
+  },
+  "words": [
+    {
+      "index": 0,
+      "original": "ضرب",
+      "vocalized": "ضَرَبَ",
+      "lemma": "ضَرَبَ",
+      "root": "ض ر ب",
+      "category": "فِعْلٌ مَاضٍ ثُلَاثِيٌّ مُجَرَّدٌ",
+      "morphology": {
+        "summary": "Fi'il madhi tsulatsi mujarrad; akar ض ر ب; pola dasar فَعَلَ. Bentuk lampau aktif.",
+        "pattern": "فَعَلَ",
+        "form": "tsulatsi mujarrad",
+        "voice": "ma'lum"
+      },
+      "syntax": {
+        "role": "فِعْلٌ مَاضٍ",
+        "caseOrState": "مَبْنِيٌّ عَلَى الْفَتْحِ",
+        "sign": "الْفَتْحَةُ الظَّاهِرَةُ عَلَى آخِرِهِ",
+        "governingFactor": "Fi'il itu sendiri; fi'il madhi mabni, bukan isim yang mengalami i'rab.",
+        "rationale": "Kata membuka susunan verbal dan menunjukkan perbuatan lampau. Dalam konstruksi ini ia menuntut pelaku; makna transitifnya juga mengizinkan objek langsung.",
+        "confidence": "high",
+        "alternatives": []
+      },
+      "contextualMeaning": "telah memukul; perbuatan lampau yang dilakukan oleh Zaid terhadap Amr."
+    },
+    {
+      "index": 1,
+      "original": "زيد",
+      "vocalized": "زَيْدٌ",
+      "lemma": "زَيْدٌ",
+      "root": null,
+      "rootReason": "Nama diri (ism 'alam); akar derivatif tidak ditetapkan dalam analisis ini.",
+      "category": "اِسْمُ عَلَمٍ مُفْرَدٌ",
+      "morphology": {
+        "summary": "Isim 'alam mufrad; bukan bentuk derivatif yang perlu ditashrifkan seperti fi'il.",
+        "limitation": "Tidak menetapkan akar derivatif untuk nama diri ini."
+      },
+      "syntax": {
+        "role": "فَاعِلٌ",
+        "caseOrState": "مَرْفُوعٌ",
+        "sign": "الضَّمَّةُ الظَّاهِرَةُ عَلَى آخِرِهِ",
+        "governingFactor": "ضَرَبَ",
+        "rationale": "Zaid adalah pelaku yang disandari perbuatan ضَرَبَ. Isim yang menjadi fa'il berstatus marfu'.",
+        "confidence": "high",
+        "alternatives": []
+      },
+      "contextualMeaning": "Zaid, pelaku perbuatan."
+    },
+    {
+      "index": 2,
+      "original": "عمرا",
+      "vocalized": "عَمْرًا",
+      "lemma": "عَمْرٌو",
+      "root": null,
+      "rootReason": "Nama diri; akar derivatif tidak ditetapkan dalam analisis ini. Ejaan nama عَمْرٌو memiliki waw pembeda dalam tulisan, tetapi waw itu tidak dilafalkan.",
+      "category": "اِسْمُ عَلَمٍ مُفْرَدٌ",
+      "morphology": {
+        "summary": "Isim 'alam mufrad manshub dalam kalimat ini; bukan bentuk derivatif yang perlu ditashrifkan seperti fi'il.",
+        "limitation": "Tidak menetapkan akar derivatif untuk nama diri ini."
+      },
+      "syntax": {
+        "role": "مَفْعُولٌ بِهِ",
+        "caseOrState": "مَنْصُوبٌ",
+        "sign": "الْفَتْحَةُ الظَّاهِرَةُ عَلَى آخِرِهِ",
+        "governingFactor": "ضَرَبَ",
+        "rationale": "Amr menjadi sasaran langsung perbuatan. Fi'il transitif ضَرَبَ menashabkan maf'ul bih yang dikenainya.",
+        "confidence": "high",
+        "alternatives": []
+      },
+      "contextualMeaning": "Amr, pihak yang dikenai perbuatan."
+    }
+  ],
+  "structure": {
+    "description": "Jumlah fi'liyyah: ضَرَبَ adalah fi'il, زَيْدٌ adalah fa'il, dan عَمْرًا adalah maf'ul bih.",
+    "rationale": "Susunan dimulai dengan fi'il; isim sesudahnya menjadi pelaku yang marfu', sedangkan isim berikutnya menjadi objek langsung yang manshub.",
+    "alternatives": []
+  },
+  "rhetoric": [],
+  "semantics": [
+    {
+      "type": "dalalah tarkibiyyah",
+      "claim": "Susunan fi'il + fa'il + maf'ul bih membedakan pelaku dari pihak yang dikenai perbuatan.",
+      "textualBasis": "Perbedaan tanda akhir: زَيْدٌ marfu' dan عَمْرًا manshub, bersama relasi keduanya terhadap ضَرَبَ.",
+      "limits": "Ini contoh sintaksis sederhana; tidak memuat konteks tambahan atau implikasi hukum.",
+      "confidence": "high"
+    }
+  ],
+  "legalReasoning": {
+    "status": "not_applicable",
+    "explanation": "Kalimat latihan ini tidak mengandung persoalan hukum fikih.",
+    "steps": [],
+    "conclusionLimits": "Tidak boleh ditarik kesimpulan hukum dari contoh gramatikal ini."
+  },
+  "references": [
+    {
+      "type": "grammar_reference",
+      "title": "الآجرومية في النحو — باب الفاعل",
+      "author": "ابن آجروم، محمد بن محمد بن داود الصنهاجي",
+      "locator": "Bab al-Fa'il; teks daring Wikisource, bagian باب الفاعل",
+      "quotation": "الفاعل هو الاسم المرفوع المذكور قبله فعله",
+      "verificationStatus": "verified",
+      "verificationNote": "Definisi fa'il diperiksa pada teks daring; kutipan dipakai untuk kaidah fa'il, bukan sebagai sumber contoh kalimat ضَرَبَ زَيْدٌ عَمْرًا.",
+      "sourceUrl": "https://ar.wikisource.org/wiki/الآجرومية_في_النحو"
+    },
+    {
+      "type": "grammar_reference",
+      "title": "الآجرومية في النحو — باب المفعول به",
+      "author": "ابن آجروم، محمد بن محمد بن داود الصنهاجي",
+      "locator": "Bab al-Maf'ul Bih; teks daring Wikisource, bagian باب المفعول به",
+      "quotation": "وهو الاسم الذي يقع عليه الفعل نحو رأيت زيدا",
+      "verificationStatus": "verified",
+      "verificationNote": "Definisi dan contoh maf'ul bih diperiksa pada teks daring; contoh kalimat utama pada fixture adalah contoh latihan tersendiri.",
+      "sourceUrl": "https://ar.wikisource.org/wiki/الآجرومية_في_النحو"
+    }
+  ]
+}
