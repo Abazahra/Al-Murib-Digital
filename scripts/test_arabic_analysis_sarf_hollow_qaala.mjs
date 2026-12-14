@@ -7,6 +7,7 @@ const fixture = JSON.parse(fs.readFileSync(
 ));
 
 assert.equal(fixture.schemaVersion, 1);
+assert.equal(fixture.cases.length, 3);
 assert.deepEqual(fixture.root, ["ق", "و", "ل"]);
 assert.equal(fixture.rootClass, "hollow-waw");
 assert.equal(fixture.form, "I");
