@@ -11,7 +11,7 @@
       "title_ar": "المبسوط",
       "title_id": "Al-Mabsut",
       "author": "Muhammad ibn Ahmad al-Sarakhsi",
-      "madhhab": null,
+      "madhhab": "hanafi",
       "source_name": "OpenITI",
       "source_uri": "0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1",
       "source_url": "https://github.com/OpenITI/0500AH/blob/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1",
@@ -64,7 +64,7 @@
       ],
       "compressed_bytes": {
         "chunks": 797110,
-        "search": 2312431
+        "search": 2321078
       },
       "search_ready": true,
       "reader_ready": true
@@ -110,7 +110,7 @@
       ],
       "compressed_bytes": {
         "chunks": 381348,
-        "search": 1048270
+        "search": 1047975
       },
       "search_ready": true,
       "reader_ready": true
@@ -162,7 +162,7 @@
       ],
       "compressed_bytes": {
         "chunks": 602973,
-        "search": 1780349
+        "search": 1776402
       },
       "search_ready": true,
       "reader_ready": true
@@ -208,7 +208,7 @@
       ],
       "compressed_bytes": {
         "chunks": 295314,
-        "search": 688483
+        "search": 688590
       },
       "search_ready": true,
       "reader_ready": true
