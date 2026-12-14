@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "text": {
+    "original": "ضرب زيد عمرو",
+    "vocalized": "ضرب زيد عمرو",
+    "translation": "Belum dapat dipastikan tanpa konteks atau harakat: (1) Zaid memukul Amr; (2) Amr memukul Zaid.",
+    "sentenceType": "جُمْلَةٌ فِعْلِيَّةٌ — jumlah fi'liyyah",
+    "confidence": "undetermined",
+    "contextNote": "Contoh latihan tanpa harakat. Dua isim sesudah fi'il sama-sama tidak menampilkan tanda i'rab dalam tulisan polos. Susunan fa'il lalu maf'ul merupakan pembacaan lazim, tetapi kemungkinan maf'ul didahulukan perlu dipertimbangkan jika ada qarina. Ini bukan kutipan kitab."
+  },
+  "words": [
+    {
+      "index": 0,
+      "original": "ضرب",
+      "vocalized": "ضَرَبَ",
+      "lemma": "ضَرَبَ",
+      "root": "ض ر ب",
+      "category": "فِعْلٌ مَاضٍ ثُلَاثِيٌّ مُجَرَّدٌ",
+      "morphology": {
+        "summary": "Fi'il madhi tsulatsi mujarrad; akar ض ر ب; pola dasar فَعَلَ. Bentuk lampau aktif.",
+        "pattern": "فَعَلَ",
+        "form": "tsulatsi mujarrad",
+        "voice": "ma'lum"
+      },
+      "syntax": {
+        "role": "فِعْلٌ مَاضٍ",
+        "caseOrState": "مَبْنِيٌّ عَلَى الْفَتْحِ",
+        "sign": "الْفَتْحَةُ الظَّاهِرَةُ عَلَى آخِرِهِ",
+        "governingFactor": "Fi'il itu sendiri; fi'il madhi mabni, bukan isim yang mengalami i'rab.",
+        "rationale": "Kata membuka susunan verbal dan menunjukkan perbuatan lampau. Dalam konstruksi ini ia menuntut pelaku; makna transitifnya juga mengizinkan objek langsung.",
+        "confidence": "high",
+        "alternatives": []
+      },
+      "contextualMeaning": "telah memukul; perbuatan lampau yang dilakukan oleh Zaid terhadap Amr."
+    },
+    {
+      "index": 1,
+      "original": "عمرا",
+      "vocalized": "زيد",
+      "lemma": "عَمْرٌو",
+      "root": null,
+      "rootReason": "Nama diri; akar derivatif tidak ditetapkan dalam analisis ini. Ejaan nama عَمْرٌو memiliki waw pembeda dalam tulisan, tetapi waw itu tidak dilafalkan.",
+      "category": "اِسْمُ عَلَمٍ مُفْرَدٌ",
+      "morphology": {
+        "summary": "Isim 'alam mufrad manshub dalam kalimat ini; bukan bentuk derivatif yang perlu ditashrifkan seperti fi'il.",
+        "limitation": "Tidak menetapkan akar derivatif untuk nama diri ini."
+      },
+      "syntax": {
+        "role": "مُحْتَمَلٌ: فَاعِلٌ أَوْ مَفْعُولٌ بِهِ",
+        "caseOrState": "غَيْرُ مَحْسُومٍ مِنَ الرَّسْمِ غَيْرِ الْمَشْكُولِ",
+        "sign": "علامة الإعراب غير ظاهرة في الكتابة غير المشكولة",
+        "governingFactor": "ضَرَبَ",
+        "rationale": "Tanpa harakat dan tanpa konteks, bentuk tulisan زيد tidak memperlihatkan apakah ia marfu' sebagai fa'il atau manshub sebagai maf'ul bih.",
+        "confidence": "undetermined",
+        "alternatives": [
+          {
+            "description": "زَيْدٌ فَاعِلٌ مَرْفُوعٌ",
+            "rationale": "Pembacaan urutan dasar fi'il + fa'il + maf'ul bih; maknanya Zaid memukul Amr."
+          },
+          {
+            "description": "زَيْدًا مَفْعُولٌ بِهِ مَنْصُوبٌ مُقَدَّمٌ",
+            "rationale": "Pembacaan dengan maf'ul bih didahulukan dari fa'il; maknanya Amr memukul Zaid, jika ada qarina yang membedakan peran."
+          }
+        ]
+      },
+      "contextualMeaning": "Nama Zaid; peran pelaku atau objek belum dapat dipastikan dari tulisan tanpa harakat."
+    },
+    {
+      "index": 2,
+      "original": "زيد",
+      "vocalized": "عمرو",
+      "lemma": "زَيْدٌ",
+      "root": null,
+      "rootReason": "Nama diri (ism 'alam); akar derivatif tidak ditetapkan dalam analisis ini.",
+      "category": "اِسْمُ عَلَمٍ مُفْرَدٌ",
+      "morphology": {
+        "summary": "Isim 'alam mufrad; bukan bentuk derivatif yang perlu ditashrifkan seperti fi'il.",
+        "limitation": "Tidak menetapkan akar derivatif untuk nama diri ini."
+      },
+      "syntax": {
+        "role": "مُحْتَمَلٌ: مَفْعُولٌ بِهِ أَوْ فَاعِلٌ",
+        "caseOrState": "غَيْرُ مَحْسُومٍ مِنَ الرَّسْمِ غَيْرِ الْمَشْكُولِ",
+        "sign": "علامة الإعراب غير ظاهرة في الكتابة غير المشكولة",
+        "governingFactor": "ضَرَبَ",
+        "rationale": "Tulisan عمرو tanpa harakat tidak menunjukkan apakah nama ini manshub sebagai maf'ul bih atau marfu' sebagai fa'il.",
+        "confidence": "undetermined",
+        "alternatives": [
+          {
+            "description": "عَمْرًا مَفْعُولٌ بِهِ مَنْصُوبٌ",
+            "rationale": "Jika Zaid fa'il, Amr menjadi objek; maknanya Zaid memukul Amr."
+          },
+          {
+            "description": "عَمْرٌو فَاعِلٌ مَرْفُوعٌ",
+            "rationale": "Jika Zaid adalah maf'ul bih yang didahulukan, Amr menjadi pelaku; maknanya Amr memukul Zaid."
+          }
+        ]
+      },
+      "contextualMeaning": "Nama Amr; peran objek atau pelaku belum dapat dipastikan dari tulisan tanpa harakat."
+    }
+  ],
+  "structure": {
+    "description": "Jumlah fi'liyyah dengan dua kemungkinan analisis bagi dua isim setelah fi'il.",
+    "rationale": "Tulisan tanpa harakat menghilangkan tanda akhir i'rab yang biasanya membedakan fa'il marfu' dan maf'ul bih manshub. Urutan biasa mendukung pembacaan pertama, sedangkan kaidah taqdim maf'ul atas fa'il membuka pembacaan kedua bila terdapat qarina yang memadai. Tanpa konteks, sistem tidak boleh memilih secara mutlak.",
+    "alternatives": [
+      {
+        "description": "ضَرَبَ زَيْدٌ عَمْرًا — Zaid sebagai fa'il dan Amr sebagai maf'ul bih.",
+        "rationale": "Mengikuti susunan dasar fi'il, fa'il, lalu maf'ul bih."
+      },
+      {
+        "description": "ضَرَبَ زَيْدًا عَمْرٌو — Zaid sebagai maf'ul bih yang didahulukan dan Amr sebagai fa'il.",
+        "rationale": "Dimungkinkan dengan taqdim maf'ul bih jika qarina menunjukkan fungsi masing-masing."
+      }
+    ]
+  },
+  "rhetoric": [],
+  "semantics": [
+    {
+      "type": "dalalah tarkibiyyah",
+      "claim": "Teks tanpa harakat ini memiliki dua kemungkinan relasi pelaku-objek; terjemahan tunggal belum dapat dipastikan.",
+      "textualBasis": "Tidak ada tanda dhammah atau fathah tertulis pada زيد dan عمرو. Kaidah fa'il dan maf'ul bih menentukan perbedaan peran berdasarkan i'rab, sementara taqdim maf'ul bih dapat mengubah urutan lafaz.",
+      "limits": "Konteks wacana, tanda baca, atau harakat dari naskah sumber dapat menyelesaikan ambiguitas. Pembacaan kedua tidak boleh dipilih hanya karena mungkin secara tata bahasa; perlu qarina.",
+      "confidence": "undetermined"
+    }
+  ],
+  "legalReasoning": {
+    "status": "not_applicable",
+    "explanation": "Kalimat latihan ini tidak mengandung persoalan hukum fikih.",
+    "steps": [],
+    "conclusionLimits": "Tidak boleh ditarik kesimpulan hukum dari contoh gramatikal ini."
+  },
+  "references": [
+    {
+      "type": "grammar_reference",
+      "title": "الآجرومية في النحو — باب الفاعل",
+      "author": "ابن آجروم، محمد بن محمد بن داود الصنهاجي",
+      "locator": "Bab al-Fa'il; teks daring Wikisource, bagian باب الفاعل",
+      "quotation": "الفاعل هو الاسم المرفوع المذكور قبله فعله",
+      "verificationStatus": "verified",
+      "verificationNote": "Definisi fa'il diperiksa pada teks daring; kutipan dipakai untuk kaidah fa'il, bukan sebagai sumber contoh kalimat ضَرَبَ زَيْدٌ عَمْرًا.",
+      "sourceUrl": "https://ar.wikisource.org/wiki/الآجرومية_في_النحو"
+    },
+    {
+      "type": "grammar_reference",
+      "title": "الآجرومية في النحو — باب المفعول به",
+      "author": "ابن آجروم، محمد بن محمد بن داود الصنهاجي",
+      "locator": "Bab al-Maf'ul Bih; teks daring Wikisource, bagian باب المفعول به",
+      "quotation": "وهو الاسم الذي يقع عليه الفعل نحو رأيت زيدا",
+      "verificationStatus": "verified",
+      "verificationNote": "Definisi dan contoh maf'ul bih diperiksa pada teks daring; contoh kalimat utama pada fixture adalah contoh latihan tersendiri.",
+      "sourceUrl": "https://ar.wikisource.org/wiki/الآجرومية_في_النحو"
+    },
+    {
+      "type": "grammar_reference",
+      "title": "شرح ألفية ابن مالك — باب تقديم المفعول على الفاعل",
+      "author": "ابن الناظم",
+      "locator": "Bagian وقد يجي المفعول قبل الفعل، halaman 87 pada edisi daring",
+      "quotation": "وكثيرا ما يتوسع في الكلام بتقديم المفعول على الفاعل ... فلو وجدت قرينة تبين بها الفاعل من المفعول جاز تقديم المفعول",
+      "verificationStatus": "verified",
+      "verificationNote": "Teks bagian dan contoh تقديم المفعول على الفاعل diperiksa pada halaman 87. Kutipan mendukung kaidah kebolehan dengan qarina; contoh ضَرَبَ عَمْرًا زَيْدٌ pada fixture tetap contoh latihan tersendiri.",
+      "sourceUrl": "https://ablibrary.net/book_content/b/11477/88"
+    }
+  ]
+}
