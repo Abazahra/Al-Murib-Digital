@@ -1,4 +1,5 @@
 name: Test standalone Arabic analysis validator
+# Regression coverage includes curated hollow and defective weak-root paradigms.
 on:
   push:
     branches:
