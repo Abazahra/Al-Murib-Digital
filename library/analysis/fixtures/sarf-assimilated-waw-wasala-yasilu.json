@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "title": "صرف الفعل المثال الواوي وَصَلَ يَصِلُ",
+  "scope": "Fixture latihan terbatas untuk Form I وَصَلَ (akar و-ص-ل), verba المثال الواوي. Mengambil lima slot pronomina yang tersedia eksplisit pada tabel rujukan; bukan paradigma 14 dhamir lengkap dan bukan konjugator universal.",
+  "sourcePolicy": "Bentuk perfect, imperfect indicative/subjunctive/jussive, dan imperative ditranskripsikan dari tabel konjugasi وَصَلَ. Wāw awal tampak pada perfect tetapi gugur pada imperfect aktif. Tidak menggeneralisasi pengguguran wāw kepada semua verba المثال.",
+  "root": [
+    "و",
+    "ص",
+    "ل"
+  ],
+  "rootClass": "assimilated-waw",
+  "form": "I",
+  "lexicalForms": {
+    "perfectCitation": "وَصَلَ",
+    "imperfectCitation": "يَصِلُ",
+    "verbalNoun": "وَصْلٌ / وُصُولٌ",
+    "meaning": "to arrive; to reach; to join"
+  },
+  "sources": [
+    {
+      "title": "Tables of verbal patterns and nouns",
+      "author": "Modern Standard Arabic",
+      "publisher": "modern-standard-arabic.net",
+      "locator": "Table 24: Assimilated verbs R1 = و: Form I, model وَصَلَ",
+      "sourceUrl": "https://modern-standard-arabic.net/en/ee_chapters/tables-of-verbal-patterns-and-nouns/",
+      "evidence": [
+        "Tabel memuat bentuk aktif وَصَلَ / يَصِلُ beserta subjunctive يَصِلَ, jussive يَصِلْ, dan imperative صِلْ.",
+        "Tabel menunjukkan bentuk orang ketiga tunggal, feminin tunggal, orang kedua tunggal maskulin/feminin, dan orang pertama tunggal.",
+        "Wāw awal ada pada perfect وَصَلَ dan tidak tampak pada imperfect aktif يَصِلُ."
+      ]
+    },
+    {
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "publisher": "Cambridge University Press",
+      "year": 2005,
+      "locator": "Chapter 22 §5, assimilated verb root, printed p. 460; Chapter 35, mood rules",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "evidence": [
+        "Ryding mengelompokkan verba berakar lemah awal sebagai assimilated verbs; bagian mood memberikan kaidah pembentukan subjunctive, jussive, dan imperative.",
+        "Fixture ini tidak mengklaim bahwa seluruh verba berawalan wāw mengikuti pola وَصَلَ tanpa pengecualian."
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "3ms",
+      "pronoun": "هُوَ",
+      "perfect": "وَصَلَ",
+      "indicative": "يَصِلُ",
+      "subjunctive": "أَنْ يَصِلَ",
+      "jussive": "لَمْ يَصِلْ",
+      "indicativeI3rab": "مرفوع بالضمة الظاهرة",
+      "subjunctiveI3rab": "منصوب بالفتحة الظاهرة",
+      "jussiveI3rab": "مجزوم بالسكون الظاهر"
+    },
+    {
+      "id": "3fs",
+      "pronoun": "هِيَ",
+      "perfect": "وَصَلَتْ",
+      "indicative": "تَصِلُ",
+      "subjunctive": "أَنْ تَصِلَ",
+      "jussive": "لَمْ تَصِلْ",
+      "indicativeI3rab": "مرفوع بالضمة الظاهرة",
+      "subjunctiveI3rab": "منصوب بالفتحة الظاهرة",
+      "jussiveI3rab": "مجزوم بالسكون الظاهر"
+    },
+    {
+      "id": "2ms",
+      "pronoun": "أَنْتَ",
+      "perfect": "وَصَلْتَ",
+      "indicative": "تَصِلُ",
+      "subjunctive": "أَنْ تَصِلَ",
+      "jussive": "لَمْ تَصِلْ",
+      "imperative": "صِلْ",
+      "indicativeI3rab": "مرفوع بالضمة الظاهرة",
+      "subjunctiveI3rab": "منصوب بالفتحة الظاهرة",
+      "jussiveI3rab": "مجزوم بالسكون الظاهر"
+    },
+    {
+      "id": "2fs",
+      "pronoun": "أَنْتِ",
+      "perfect": "وَصَلْتِ",
+      "indicative": "تَصِلِينَ",
+      "subjunctive": "أَنْ تَصِلِي",
+      "jussive": "لَمْ تَصِلِي",
+      "imperative": "صِلِي",
+      "indicativeI3rab": "مرفوع بثبوت النون",
+      "subjunctiveI3rab": "منصوب بحذف النون",
+      "jussiveI3rab": "مجزوم بحذف النون"
+    },
+    {
+      "id": "1s",
+      "pronoun": "أَنَا",
+      "perfect": "وَصَلْتُ",
+      "indicative": "أَصِلُ",
+      "subjunctive": "أَنْ أَصِلَ",
+      "jussive": "لَمْ أَصِلْ",
+      "indicativeI3rab": "مرفوع بالضمة الظاهرة",
+      "subjunctiveI3rab": "منصوب بالفتحة الظاهرة",
+      "jussiveI3rab": "مجزوم بالسكون الظاهر"
+    }
+  ],
+  "morphophonemicNotes": [
+    "Pada model وَصَلَ, wāw sebagai radikal pertama muncul dalam perfect, tetapi tidak tampak pada imperfect aktif: يَصِلُ.",
+    "Bentuk orang kedua feminin tunggal termasuk الأفعال الخمسة: indikatif dengan ثبوت النون; subjunctive dan jussive dengan حذف النون.",
+    "Pola وَصَلَ adalah model المثال الواوي; jangan menerapkan penghilangan wāw secara otomatis pada semua verba berakar awal wāw."
+  ],
+  "limitations": [
+    "Hanya lima slot pronomina yang disajikan karena itulah baris yang dipilih dari tabel sumber.",
+    "Tidak memuat paradigma 14 dhamir, seluruh bentuk pasif, seluruh derivasi Form II–X, atau variasi dialek.",
+    "Bukan generator konjugasi otomatis dan belum dihubungkan ke penganalisis produksi."
+  ],
+  "references": [
+    {
+      "type": "grammar_reference",
+      "title": "Tables of verbal patterns and nouns",
+      "author": "Modern Standard Arabic",
+      "locator": "Table 24: Assimilated verbs R1 = و: Form I, model وَصَلَ",
+      "sourceUrl": "https://modern-standard-arabic.net/en/ee_chapters/tables-of-verbal-patterns-and-nouns/",
+      "verificationNote": "Tabel menyediakan bentuk perfect, tiga mood imperfect, serta imperative untuk slot yang digunakan dalam fixture."
+    }
+  ]
+}
