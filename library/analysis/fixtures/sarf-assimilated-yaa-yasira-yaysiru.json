@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "title": "صرف الفعل المثال اليائي يَسِرَ يَيْسِرُ",
+  "scope": "Fixture leksikal terbatas untuk Form I يَسِرَ (akar ي-س-ر), verba المثال اليائي. Hanya merekam pasangan perfect dan imperfect yang secara eksplisit dicantumkan Ryding; bukan paradigma konjugasi lengkap.",
+  "sourcePolicy": "Yāʾ sebagai radikal pertama dipertahankan pada imperfect: يَسِرَ / يَيْسِرُ. Tidak menyimpulkan pola ini untuk seluruh verba berawal yāʾ, dan tidak menambahkan bentuk subjunctive, jussive, imperative, atau slot pronomina yang tidak disediakan oleh rujukan yang dipakai.",
+  "root": [
+    "ي",
+    "س",
+    "ر"
+  ],
+  "rootClass": "assimilated-yaa",
+  "form": "I",
+  "lexicalForms": {
+    "perfectCitation": "يَسِرَ",
+    "imperfectCitation": "يَيْسِرُ",
+    "verbalNoun": null,
+    "meaning": "to be easy"
+  },
+  "sources": [
+    {
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "publisher": "Cambridge University Press",
+      "year": 2005,
+      "locator": "Chapter 22 §5.2.3, yaaʾ-initial verbs, printed p. 461",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "evidence": [
+        "Ryding mencantumkan verba 'to be easy' dengan pasangan yasir-a / ya-ysir-u dan bentuk Arab يَسِرَ / يَيْسِرُ.",
+        "Bagian yang sama menjelaskan bahwa kelompok ini mempertahankan konsonan akar pertama yāʾ pada bentuk present."
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "lexical-3ms",
+      "pronoun": "هُوَ",
+      "perfect": "يَسِرَ",
+      "imperfect": "يَيْسِرُ",
+      "imperfectStatus": "indicative citation form as listed by source",
+      "evidenceLevel": "directly-transcribed"
+    }
+  ],
+  "morphophonemicNotes": [
+    "Radikal pertama yāʾ tetap hadir pada imperfect; bentuk يَيْسِرُ memperlihatkan prefiks imperfect يَـ diikuti radikal yāʾ.",
+    "Klasifikasi المثال اليائي tidak berarti perubahan bentuknya identik dengan المثال الواوي seperti وَصَلَ / يَصِلُ.",
+    "Ejaan tanpa harakat dapat menampilkan rangkaian ييسـ; analisis harus membedakan prefiks imperfect dari radikal pertama."
+  ],
+  "limitations": [
+    "Hanya pasangan bentuk leksikal perfect dan imperfect yang dikutip langsung dari Ryding.",
+    "Tidak menyediakan paradigma 14 dhamir, mood subjunctive/jussive, imperative, bentuk pasif, atau derivasi Form II–X.",
+    "Tidak digunakan sebagai aturan umum untuk semua akar yang diawali yāʾ.",
+    "Bukan generator konjugasi otomatis dan belum dihubungkan ke penganalisis produksi."
+  ],
+  "references": [
+    {
+      "type": "grammar_reference",
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "locator": "Chapter 22 §5.2.3, printed p. 461",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "verificationNote": "Bentuk يَسِرَ / يَيْسِرُ ditampilkan sebagai contoh verba Form I berakar awal yāʾ; radikal awal dipertahankan pada imperfect."
+    }
+  ]
+}
