@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "title": "صرف الفعل الناقص اليائي سَعَى يَسْعَى",
+  "scope": "Latihan paradigma terbatas untuk Form I سَعَى / يَسْعَى (akar س-ع-ي), kelas -aa/-aa menurut Ryding. Hanya bentuk orang ketiga maskulin tunggal yang diturunkan dari kaidah mood umum; bukan tabel konjugasi lengkap dan bukan generator universal.",
+  "sourcePolicy": "Ryding secara eksplisit mengklasifikasikan سعى / يسعى sebagai verba -aa/-aa. Bentuk mood tunggal mengikuti aturan verba mu'tal akhir beralif maqṣūrah: marfu' dan manshub memiliki ejaan sama, sedangkan jazm menghapus huruf 'illah. Bentuk amar disertakan sebagai bentuk terbatas yang perlu ditinjau bersama kaidah pembentukan amar.",
+  "root": [
+    "س",
+    "ع",
+    "ي"
+  ],
+  "rootClass": "defective-yaa-aa-aa",
+  "form": "I",
+  "lexicalForms": {
+    "perfectCitation": "سَعَى",
+    "imperfectCitation": "يَسْعَى",
+    "verbalNoun": "مَسْعًى",
+    "meaning": "to strive; to move forward"
+  },
+  "sources": [
+    {
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "publisher": "Cambridge University Press",
+      "year": 2005,
+      "locator": "Chapter 22 §7.2.3, printed p. 464; Chapter 35, jussive and imperative rules, printed pp. 616–632; Appendix A2.1, printed p. 486 for comparison of defective paradigms",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "evidence": [
+        "Chapter 22 §7.2.3 explicitly identifies سعى / يسعى as a Form I defective yaa' verb of the -aa/-aa class.",
+        "The same chapter lists مَسْعًى as a Form I defective-root verbal noun meaning effort/striving.",
+        "Mood spellings are conservatively represented for the singular: the indicative and subjunctive retain final alif maqṣūrah, while the jussive deletes the final weak letter. The source does not provide a dedicated full conjugation table for سعى."
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "3ms",
+      "pronoun": "هُوَ",
+      "perfect": "سَعَى",
+      "indicative": "يَسْعَى",
+      "subjunctive": "لَنْ يَسْعَى",
+      "jussive": "لَمْ يَسْعَ",
+      "indicativeI3rab": "مرفوع بضمة مقدرة على الألف منع من ظهورها التعذر",
+      "subjunctiveI3rab": "منصوب بفتحة مقدرة على الألف منع من ظهورها التعذر",
+      "jussiveI3rab": "مجزوم بحذف حرف العلة، وتبقى الفتحة قبل الألف المحذوفة",
+      "caution": "صياغة هذا الصف تطبيق للقاعدة العامة على الفعل سعى؛ ليست نقلاً عن جدول تصريف مستقل لهذا الفعل."
+    }
+  ],
+  "imperativeForms": [
+    {
+      "pronoun": "أَنْتَ",
+      "form": "اِسْعَ"
+    }
+  ],
+  "perfectSuffixCases": [],
+  "morphophonemicNotes": [
+    "Ryding mengelompokkan سَعَى / يَسْعَى sebagai pola -aa/-aa; jangan menyamakan kelas ini dengan رَمَى / يَرْمِي atau نَسِيَ / يَنْسَى.",
+    "Pada mudhari' tunggal marfu' dan manshub, alif maqṣūrah tetap tampak dalam ejaan; perbedaan i'rabnya تقديري.",
+    "Pada jazm tunggal, huruf 'illah akhir dihapus: يَسْعَى menjadi يَسْعَ.",
+    "Bentuk amar اِسْعَ dibatasi pada orang kedua maskulin tunggal."
+  ],
+  "limitations": [
+    "Tidak memuat paradigma 14 dhamir atau seluruh bentuk jamak dan mutsanna.",
+    "Ryding mengklasifikasikan verba ini sebagai -aa/-aa tetapi tidak menyediakan tabel paradigma khusus سعى pada bagian yang dirujuk.",
+    "Bentuk mood tunggal merupakan penerapan kaidah umum, bukan transkripsi tabel khusus سعى.",
+    "Fixture rujukan terbatas, bukan konjugator otomatis atau penganalisis produksi."
+  ],
+  "references": [
+    {
+      "type": "grammar_reference",
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "locator": "Chapter 22 §7.2.3, p. 464; Chapter 35, pp. 616–632",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "verificationNote": "Sumber primer untuk klasifikasi -aa/-aa dan kaidah mood; bentuk contoh tunggal diterapkan secara terbatas, bukan diklaim sebagai tabel khusus."
+    }
+  ]
+}
