@@ -29,6 +29,8 @@ on:
       - 'docs/tafsir-analysis-contract.md'
       - 'scripts/audit_tafsir_source.mjs'
       - 'scripts/test_tafsir_source.mjs'
+      - 'library/analysis/tafsir-verse-index.mjs'
+      - 'scripts/test_tafsir_verse_index.mjs'
       - 'scripts/benchmark_arabic_corpus.mjs'
       - 'scripts/test_arabic_weak_mood_observer.mjs'
       - '.github/workflows/test-arabic-analysis-validator.yml'
@@ -85,6 +87,16 @@ jobs:
         run: node scripts/test_tafsir_validator.mjs
       - name: Verify 18-part Tafsir Ibn Kathir source integrity
         run: node scripts/test_tafsir_source.mjs && node scripts/audit_tafsir_source.mjs
+      - name: Test explicit Tafsir verse-heading parser
+        run: node scripts/test_tafsir_verse_index.mjs
+      - name: Build conservative Tafsir verse index
+        run: node library/analysis/tafsir-verse-index.mjs
+      - name: Upload generated Tafsir verse index
+        uses: actions/upload-artifact@v4
+        with:
+          name: ibn-kathir-explicit-verse-index
+          path: library/index/tafsir/ibn-kathir/verse-index.json
+          if-no-files-found: error
       - name: Measure seed lexical coverage on verified fiqh corpus
         run: node scripts/benchmark_arabic_corpus.mjs
       - name: Validate object-before-subject example
