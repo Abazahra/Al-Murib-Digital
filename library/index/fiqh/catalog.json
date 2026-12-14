@@ -64,7 +64,7 @@
       ],
       "compressed_bytes": {
         "chunks": 797110,
-        "search": 2309149
+        "search": 2311104
       },
       "search_ready": true,
       "reader_ready": true
@@ -110,7 +110,7 @@
       ],
       "compressed_bytes": {
         "chunks": 381348,
-        "search": 1047499
+        "search": 1046943
       },
       "search_ready": true,
       "reader_ready": true
@@ -162,7 +162,53 @@
       ],
       "compressed_bytes": {
         "chunks": 602973,
-        "search": 1774592
+        "search": 1778210
+      },
+      "search_ready": true,
+      "reader_ready": true
+    },
+    {
+      "book_id": "fiqh-maliki-al-mudawwana",
+      "slug": "al-mudawwana",
+      "title_ar": "المدونة",
+      "title_id": "Al-Mudawwanah",
+      "author": "Sahnun ibn Sa'id al-Tanukhi",
+      "madhhab": "maliki",
+      "source_name": "OpenITI",
+      "source_uri": "0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+      "source_url": "https://raw.githubusercontent.com/OpenITI/0250AH/f696aad3d7ebc3c4fcaf0ef9f8fd6d17df736797/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+      "license": "CC BY-NC-SA 4.0",
+      "source_checksum_sha256": "9fdddece724afa6f40aa232f4a3e7ffc3cc8a3c47621ab653ce76e8835830309",
+      "source_bytes": 8417766,
+      "official_character_count": 3581017,
+      "official_word_count": 937964,
+      "part_count": 3,
+      "chunk_count": 1389,
+      "chunks_url": "al-mudawwana/chunks.json.gz",
+      "search_index_url": "al-mudawwana/search-index.json.gz",
+      "reader_source_parts": [
+        {
+          "part": 1,
+          "path": "library/fiqh/al-mudawwana/source.part-001.mARkdown",
+          "bytes": 4194281,
+          "sha256": "66232ca72ded0e696602136249f5775b10cf82de12ec5dc46c27d25a745ea9b6"
+        },
+        {
+          "part": 2,
+          "path": "library/fiqh/al-mudawwana/source.part-002.mARkdown",
+          "bytes": 4194196,
+          "sha256": "8c6ce24d9083dc66a01ddc18c6deedff31eeb9360992c32e9c9346a0bf8f2249"
+        },
+        {
+          "part": 3,
+          "path": "library/fiqh/al-mudawwana/source.part-003.mARkdown",
+          "bytes": 29289,
+          "sha256": "0018a4c41d413edf331891f4d8febd3e7c9a012de070a8be5effa593e3d98d86"
+        }
+      ],
+      "compressed_bytes": {
+        "chunks": 295314,
+        "search": 688732
       },
       "search_ready": true,
       "reader_ready": true
