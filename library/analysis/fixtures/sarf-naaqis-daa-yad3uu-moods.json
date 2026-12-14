@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "title": "صرف الفعل الناقص الواوي دعا يدعو تحت تأثير amil",
+  "scope": "Paradigma terkurasi Form I دَعَا / يَدْعُو (akar د-ع-و). Menguji bentuk mudhari' terpilih: tunggal maskulin, mutsanna maskulin, jamak maskulin, dan jamak feminin; juga bentuk lampau dengan sufiks terpilih. Bukan generator universal seluruh dhamir atau seluruh fi'il naqis.",
+  "sourcePolicy": "Root identity and lexical citation forms are sourced to Ryding. Mood and selected paradigm cells are sourced to the cited conjugation charts. Do not generalize beyond explicit cells.",
+  "root": [
+    "د",
+    "ع",
+    "و"
+  ],
+  "rootClass": "defective-waw",
+  "form": "I",
+  "lexicalForms": {
+    "perfectCitation": "دَعَا",
+    "imperfectCitation": "يَدْعُو",
+    "verbalNounOptions": [
+      "دَعْوَة",
+      "دُعَاء"
+    ],
+    "activeParticiple": "دَاعٍ",
+    "passiveParticiple": "مَدْعُوّ"
+  },
+  "sources": [
+    {
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "publisher": "Cambridge University Press",
+      "year": 2005,
+      "locator": "Chapter 22, section 7.1, printed p. 463; Appendix A2.12, printed p. 484",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "evidence": [
+        "Section 7.1 classifies دعا / يدعو as a Form I waw-defective root.",
+        "Appendix A2.12 identifies the verb as دَعَا from root دعو and gives the paradigm columns for perfect, imperfect indicative, imperfect subjunctive, imperfect jussive, and imperative."
+      ]
+    },
+    {
+      "title": "Language of the Qur'an — Level 2, Changes in النَّاقِص (مُعْتَلُّ اللَّام)",
+      "publisher": "Madinah Arabic study notes",
+      "locator": "Conjugation chart for دعا يدعو, pages 69–70 in the PDF",
+      "sourceUrl": "https://www.fatwa-online.com/wp-content/uploads/madeenah-lessons-in-arabic-language-book-2-study-notes-zahid-naeem.pdf",
+      "evidence": [
+        "The chart distinguishes past, indicative, subjunctive, jussive, and imperative forms for the pronoun slots.",
+        "It displays singular jussive يدعُ, dual forms يدعوان / يدعوا, masculine plural forms يدعون / يدعوا, and feminine plural يدعون."
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "3ms",
+      "pronoun": "هُوَ",
+      "perfect": "دَعَا",
+      "indicative": "يَدْعُو",
+      "subjunctive": "لَنْ يَدْعُوَ",
+      "jussive": "لَمْ يَدْعُ",
+      "imperative": "اُدْعُ",
+      "indicativeI3rab": "مرفوع بضمة مقدرة على الواو منع من ظهورها الثقل",
+      "subjunctiveI3rab": "منصوب بفتحة ظاهرة على الواو",
+      "jussiveI3rab": "مجزوم بحذف حرف العلة، والضمة قبلها دليل على الواو المحذوفة"
+    },
+    {
+      "id": "3md",
+      "pronoun": "هُمَا",
+      "perfect": "دَعَوَا",
+      "indicative": "يَدْعُوَانِ",
+      "subjunctive": "لَنْ يَدْعُوَا",
+      "jussive": "لَمْ يَدْعُوَا",
+      "imperative": "اُدْعُوَا",
+      "indicativeI3rab": "مرفوع بثبوت النون لأنه من الأفعال الخمسة",
+      "subjunctiveI3rab": "منصوب بحذف النون لأنه من الأفعال الخمسة",
+      "jussiveI3rab": "مجزوم بحذف النون لأنه من الأفعال الخمسة"
+    },
+    {
+      "id": "3mp",
+      "pronoun": "هُمْ",
+      "perfect": "دَعَوْا",
+      "indicative": "يَدْعُونَ",
+      "subjunctive": "لَنْ يَدْعُوا",
+      "jussive": "لَمْ يَدْعُوا",
+      "imperative": "اُدْعُوا",
+      "indicativeI3rab": "مرفوع بثبوت النون لأنه من الأفعال الخمسة",
+      "subjunctiveI3rab": "منصوب بحذف النون لأنه من الأفعال الخمسة",
+      "jussiveI3rab": "مجزوم بحذف النون لأنه من الأفعال الخمسة"
+    },
+    {
+      "id": "3fp",
+      "pronoun": "هُنَّ",
+      "perfect": "دَعَوْنَ",
+      "indicative": "يَدْعُونَ",
+      "subjunctive": "لَنْ يَدْعُونَ",
+      "jussive": "لَمْ يَدْعُونَ",
+      "imperative": "اُدْعُونَ",
+      "indicativeI3rab": "مبني على السكون لاتصاله بنون النسوة، في محل رفع",
+      "subjunctiveI3rab": "مبني على السكون لاتصاله بنون النسوة، في محل نصب",
+      "jussiveI3rab": "مبني على السكون لاتصاله بنون النسوة، في محل جزم",
+      "caution": "Surface يَدْعُونَ is homographic without full context: it may represent masculine plural indicative or feminine plural in all three moods. Pronoun and governing particle are essential."
+    }
+  ],
+  "perfectSuffixCases": [
+    {
+      "pronoun": "أَنَا",
+      "form": "دَعَوْتُ"
+    },
+    {
+      "pronoun": "أَنْتَ",
+      "form": "دَعَوْتَ"
+    },
+    {
+      "pronoun": "نَحْنُ",
+      "form": "دَعَوْنَا"
+    }
+  ],
+  "morphophonemicNotes": [
+    "The root-final و is visible in the imperfect indicative citation form يَدْعُو.",
+    "In the singular jussive, the final weak radical is deleted: يَدْعُو → يَدْعُ.",
+    "The singular subjunctive retains the weak radical and shows fatḥah: لَنْ يَدْعُوَ.",
+    "The masculine dual and plural are among الأفعال الخمسة; their nūn is retained in indicative and deleted in subjunctive and jussive.",
+    "The feminine plural suffix نون النسوة is not the nūn deleted from الأفعال الخمسة; its verb is built on sukūn and its syntactic محل changes with the governor."
+  ],
+  "limitations": [
+    "Only four selected pronoun slots are covered; this is not a complete 14-slot conjugation paradigm.",
+    "The masculine plural indicative يَدْعُونَ and feminine plural يَدْعُونَ are identical in unvocalized spelling; lexical and syntactic context must disambiguate them.",
+    "The feminine plural form does not undergo deletion of nūn al-af'al al-khamsah; do not confuse نون النسوة with that inflectional nūn.",
+    "The jussive singular deletes the final weak letter; this must not be generalized to indicative or subjunctive.",
+    "This is a curated reference fixture, not an automatic conjugator or production analyzer."
+  ],
+  "references": [
+    {
+      "type": "grammar_reference",
+      "title": "A Reference Grammar of Modern Standard Arabic",
+      "author": "Karin C. Ryding",
+      "locator": "Chapter 22 §7.1, p. 463; Appendix A2.12, p. 484",
+      "sourceUrl": "https://imamhamzatcoed.edu.ng/library/ebooks/resources/Modern_Standard_Arabic_Reference_Grammar.pdf",
+      "verificationNote": "Supports root class, lexical forms, and selected paradigm. The fixture does not extend beyond cited cells."
+    },
+    {
+      "type": "grammar_reference",
+      "title": "Language of the Qur'an — Level 2, Changes in النَّاقِص",
+      "locator": "PDF pages 69–70, conjugation chart دعا يدعو",
+      "sourceUrl": "https://www.fatwa-online.com/wp-content/uploads/madeenah-lessons-in-arabic-language-book-2-study-notes-zahid-naeem.pdf",
+      "verificationNote": "Supports the listed mood and pronoun forms. The fixture preserves distinctions among dual, masculine plural, and feminine plural."
+    }
+  ]
+}
