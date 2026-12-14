@@ -7,8 +7,8 @@ const SOURCE_ID = "0774IbnKathir.TafsirQuran.JK000161-ara2";
 // These are explicit OpenITI heading forms observed in the imported source.
 // No Quran-fragment matching or inferred ayah numbering is performed.
 const ANCHOR_PATTERNS = [
-  /^\s*#\s*>\s*الآيات\s*\(\s*(?<surah>[^()]+?)\s+(?<start>\d+)\s*:\s*(?<end>\d+)\s*\)\s*<?\s*$/,
-  /^\s*#\s*\|\s*(?<surah>[^()|]+?)\s*:\s*\(\s*(?<start>\d+)\s*-\s*(?<end>\d+)\s*\)\s*.*$/
+  /^\s*#\s*>\s*الآيات\s*\(\s*(?<surah>[^()]+?)\s+(?<start>\d+)(?:\s*:\s*(?<end>\d+))?\s*\)\s*<?\s*$/,
+  /^\s*#\s*\|\s*(?<surah>[^()|]+?)\s*:\s*\(\s*(?<start>\d+)(?:\s*-\s*(?<end>\d+))?\s*\)\s*.*$/
 ];
 
 export function parseTafsirAnchors(text, part) {
