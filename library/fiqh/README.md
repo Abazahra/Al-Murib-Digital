@@ -44,4 +44,4 @@ Workflow **Build verified fiqh search and reader indexes** berjalan di cabang `f
 
 1. Uji integrasi modul pembaca pada UI terpisah tanpa mengubah `index.html` produksi.
 2. Uji kinerja pada ponsel dan browser utama.
-3. Verifikasi versi OpenITI dan hak distribusi Al-Mudawwanah sebelum mengimpor teks Maliki.
+3. Impor Al-Mudawwanah dari versi OpenITI JK000227 yang sudah diverifikasi; validasi CLENGTH/LENGTH, UTF-8, dan SHA-256 sebelum indeks dibuat.
