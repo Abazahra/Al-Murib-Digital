@@ -1126,7 +1126,7 @@
         }
 
         // Memecah teks panjang pada batas spasi agar kata Arab tidak terpotong.
-        function splitArabicText(text, maxChunkChars = 100) {
+        function splitArabicText(text, maxChunkChars = 40) {
             const words = text.trim().split(/\s+/);
             const chunks = [];
             let current = '';
