@@ -25,7 +25,7 @@ for (const name of [
 }
 
 assert.match(html, /import\(['"]\.\/library\/index\/fiqh\/reader\.mjs['"]\)/);
-assert.match(html, /const views = \['analyze', 'history', 'kitab', 'fiqh', 'settings'\]/);
+assert.match(html, /const views = \['analyze', 'history', 'kitab', 'fiqh', 'quran', 'settings'\]/);
 assert.ok(html.includes('function splitArabicText'), 'Missing long-text splitter.');
 assert.ok(html.includes('MAX_LONG_TEXT_CHARS = 8000'), 'Expected a guarded initial long-text limit.');
 assert.ok(html.includes('Menganalisis Bagian '), 'Expected visible per-segment progress.');
