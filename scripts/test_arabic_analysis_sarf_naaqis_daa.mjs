@@ -52,7 +52,7 @@ assert.deepEqual(
   ["دَعَوْتُ", "دَعَوْتَ", "دَعَوْنَا"]
 );
 assert.ok(fixture.limitations.some(item => item.includes("14-slot")));
-assert.ok(fixture.limitations.some(item => item.includes("homographic")));
+assert.ok(fixture.limitations.some(item => item.includes("identical in unvocalized spelling")));
 assert.ok(fixture.references.every(item => item.sourceUrl.startsWith("https://")));
 
 console.log("Curated defective-waw da'aa mood and suffix tests passed.");
