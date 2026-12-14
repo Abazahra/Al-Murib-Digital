@@ -6,6 +6,8 @@ function normalizeSurahLabel(value) {
     .normalize("NFC")
     .replace(/[\u064B-\u065F\u0670\u0640]/gu, "")
     .replace(/[أإآٱ]/gu, "ا")
+    // OpenITI headings may spell tāʾ marbūṭa as hāʾ in surah labels.
+    .replace(/ة/gu, "ه")
     .replace(/\s+/g, " ")
     .trim();
 }
