@@ -24,3 +24,5 @@ jobs:
           node-version: 22
       - name: Run isolated validator tests
         run: node scripts/test_arabic_analysis_validator.mjs
+      - name: Validate curated scholarly example
+        run: node scripts/test_arabic_analysis_fixture.mjs
