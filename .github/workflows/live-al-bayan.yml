@@ -30,10 +30,18 @@ jobs:
             page.on('requestfailed',r=>console.log('REQUEST FAILED',r.url().split('?')[0],r.failure()?.errorText));
             page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
             page.on('response',r=>{if(r.url().includes('/functions/v1/analyze'))console.log('AI HTTP',r.status())});
-            await page.goto('http://localhost:8765/index.html',{waitUntil:'domcontentloaded'});
+            // Serve branch files under the authorized production origin without deploying.
+            await page.route('https://abazahra.github.io/Al-Murib-Digital/**',async route=>{
+              const url=new URL(route.request().url());
+              const local='http://localhost:8765/'+url.pathname.slice('/Al-Murib-Digital/'.length)+url.search;
+              const response=await route.fetch({url:local});
+              await route.fulfill({response});
+            });
+            await page.goto('https://abazahra.github.io/Al-Murib-Digital/index.html',{waitUntil:'domcontentloaded'});
             await page.locator('textarea').first().fill('إن الإنسان لفي خسر');
             await page.locator('#analyzeBtn').click();
-            await page.locator('#resultSection').waitFor({state:'visible',timeout:300000});
+            await page.waitForFunction(()=>!document.querySelector('#resultSection').classList.contains('hidden') || document.body.innerText.includes('Gagal memproses melalui server AI:'),{},{timeout:300000});
+            assert.ok(await page.locator('#resultSection').isVisible(), 'Analysis failed: '+(await page.locator('body').innerText()).slice(0,3000));
             const narrative=await page.locator('#overallNarrativeText').innerText();
             console.log('LIVE NARRATIVE:',narrative);
             assert.ok(narrative.length>300);
