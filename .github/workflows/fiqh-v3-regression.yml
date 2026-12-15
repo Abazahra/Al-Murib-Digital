@@ -1,0 +1,27 @@
+name: Fikih V3 regression
+on:
+  push:
+    branches: [feat/v3-fiqh-study]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-fiqh-study.mjs
+      - run: |
+          python3 - <<'PY'
+          import re, pathlib, subprocess
+          html = pathlib.Path('index.html').read_text()
+          for i, m in enumerate(re.finditer(r'<script\b([^>]*)>(.*?)</script>', html, re.S|re.I)):
+              attrs, code = m.groups()
+              if 'src=' in attrs or not code.strip() or 'application/json' in attrs or 'application/ld+json' in attrs: continue
+              path = pathlib.Path('/tmp') / ('fiqh-script-'+str(i)+('.mjs' if 'module' in attrs else '.js'))
+              path.write_text(code)
+              subprocess.run(['node','--check',str(path)],check=True)
+          PY
