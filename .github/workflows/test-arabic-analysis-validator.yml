@@ -31,6 +31,7 @@ on:
       - 'docs/tafsir-analysis-contract.md'
       - 'scripts/audit_tafsir_source.mjs'
       - 'scripts/audit_tafsir_verse_index.mjs'
+      - 'library/analysis/data/tanzil-surah-metadata-v1.json'
       - 'scripts/test_tafsir_source.mjs'
       - 'library/analysis/tafsir-verse-index.mjs'
       - 'library/analysis/tafsir-search.mjs'
