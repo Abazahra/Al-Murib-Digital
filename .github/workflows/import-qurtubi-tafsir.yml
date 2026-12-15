@@ -1,0 +1,94 @@
+name: Import and index Tafsir al-Qurtubi (preparation)
+
+on:
+  push:
+    branches:
+      - fiqh-import-preparation
+    paths:
+      - 'library/analysis/qurtubi-tafsir-index.mjs'
+      - '.github/workflows/import-qurtubi-tafsir.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qurtubi-source-import-preparation
+  cancel-in-progress: false
+
+jobs:
+  import-and-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preparation branch only
+        uses: actions/checkout@v4
+        with:
+          ref: fiqh-import-preparation
+          fetch-depth: 1
+      - name: Download and verify pinned OpenITI source
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://raw.githubusercontent.com/OpenITI/0675AH/master/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Tafsir01005-ara1'
+          EXPECTED='2fc40b6ff316ff5fb02d8884e3275b2e5920e29a'
+          curl --fail --location --retry 3 "$URL" -o /tmp/qurtubi.mARkdown
+          ACTUAL="$(git hash-object /tmp/qurtubi.mARkdown)"
+          echo "Expected Git blob: $EXPECTED"
+          echo "Actual Git blob:   $ACTUAL"
+          test "$ACTUAL" = "$EXPECTED"
+          wc -c -l /tmp/qurtubi.mARkdown
+      - name: Split source into bounded UTF-8 text parts
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const text = fs.readFileSync('/tmp/qurtubi.mARkdown','utf8');
+          const lines = text.split('\n');
+          const chunks = [];
+          let current = '';
+          for (const line of lines) {
+            const next = current ? current + '\n' + line : line;
+            if (current && next.length > 400000) {
+              chunks.push(current + '\n');
+              current = line;
+            } else current = next;
+          }
+          if (current) chunks.push(current);
+          const folder = 'library/tafsir/al-qurtubi';
+          fs.mkdirSync(folder,{recursive:true});
+          chunks.forEach((chunk,i)=>{
+            const name = 'part-' + String(i+1).padStart(2,'0') + '.mARkdown';
+            fs.writeFileSync(folder + '/' + name,chunk,'utf8');
+          });
+          console.log(JSON.stringify({parts:chunks.length,characters:text.length,partSizes:chunks.map(x=>x.length)},null,2));
+          NODE
+      - name: Build explicit verse-range index
+        run: node library/analysis/qurtubi-tafsir-index.mjs
+      - name: Validate source and index integrity
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const folder='library/tafsir/al-qurtubi';
+          const index=JSON.parse(fs.readFileSync('library/index/tafsir/al-qurtubi/verse-index.json','utf8'));
+          if(index.parts.length < 2) throw new Error('Expected multiple bounded source parts.');
+          if(index.entries.length < 1000) throw new Error('Unexpectedly low explicit verse-heading count.');
+          if(index.unresolved.length) throw new Error('Unresolved verse heading candidates: '+index.unresolved.length);
+          for(const part of index.parts){
+            const source=fs.readFileSync(folder+'/'+part.name,'utf8');
+            if(source.length!==part.characters) throw new Error('Length mismatch: '+part.name);
+            for(const entry of index.entries.filter(x=>x.part===part.name)){
+              if(!source.slice(entry.offsetCodeUnits).startsWith('### || [')) throw new Error('Bad offset: '+part.name+':'+entry.line);
+              if(source.slice(0,entry.offsetCodeUnits).split('\n').length!==entry.line) throw new Error('Bad line: '+part.name+':'+entry.line);
+            }
+          }
+          const surahs=new Set(index.entries.map(x=>x.surahNumber));
+          console.log(JSON.stringify({parts:index.parts.length,anchors:index.entries.length,unresolved:index.unresolved.length,surahsWithHeadings:surahs.size,pageMarkers:index.coverage.pageMarkers,duplicateLoci:index.entries.filter(x=>x.duplicateLocus).length},null,2));
+          NODE
+      - name: Commit source and index to preparation branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add library/tafsir/al-qurtubi library/index/tafsir/al-qurtubi
+          git diff --cached --check
+          git commit -m "data: import and index OpenITI Tafsir al-Qurtubi"
+          git push origin HEAD:fiqh-import-preparation
