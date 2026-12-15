@@ -345,7 +345,8 @@ async function loadAyahs(event) {
     renderContext(surah, context, radius);
     $("tafsirResults").replaceChildren();
     $("qurtubiResults").replaceChildren();
-    await Promise.all([showTafsirForAyah(surah, ayahNumber), showQurtubiForAyah(surah, ayahNumber)]);
+    $("tabariResults").replaceChildren();
+    await Promise.all([showTafsirForAyah(surah, ayahNumber), showQurtubiForAyah(surah, ayahNumber), showTabariForAyah(surah, ayahNumber)]);
     setMessage(`Teks ayat berhasil dimuat. Ayat fokus: QS ${surah.number}:${ayahNumber}. Periksa terjemahan dan konteks sebelum mengutip.`);
   } catch (error) {
     setMessage(error.message || "Gagal memuat data ayat. Coba kembali saat koneksi tersedia.", true);
