@@ -17,7 +17,7 @@ const sample = [
   ""
 ].join("\n");
 const parsed = parseTafsirAnchors(sample, "part-01.mARkdown");
-assert.equal(parsed.entries.length, 8);
+assert.equal(parsed.entries.length, 9);
 assert.equal(parsed.entries[0].surahLabel, "البقره");
 assert.equal(parsed.entries[0].ayahStart, 97);
 assert.equal(parsed.entries[0].ayahEnd, 98);
