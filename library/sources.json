@@ -339,11 +339,11 @@
       "commercial_use_allowed": false,
       "adaptation_sharealike_required": true,
       "editorial_material_reviewed": true,
-      "text_imported": false,
+      "text_imported": true,
       "text_length_words": 785826,
       "text_length_characters": 3298678,
       "rights_notes": "Matching OpenITI YML marks PRIMARY_VERSION and CLEANED_VERSION and states introductions, footnotes and indices were removed by OpenITI Clean operation 2023. The digital text is CC BY-NC-SA 4.0: non-commercial use only, attribution and share-alike required. Exact source bytes and SHA-256 are validated by the isolated CI workflow before indexing.",
-      "next_action": "Run pinned source verification, then import exact immutable source and build a separate derived index. No commercial reuse."
+      "next_action": "Pinned source has been downloaded and checksum validated in CI; derive and validate the dedicated search index. Commercial reuse prohibited."
     }
   ],
   "citation_template": {
