@@ -6,6 +6,8 @@ function baghawiNumber(row){
   let label=row.replace(/^### \| *سورة */u,"").replace(/\s+(?:مدنية|مكية).*$/u,"").replace(/\s*[-–—].*$/u,"").trim();
   const n=norm(label);
   if(n==="فاتحهالكتاب")return 1;
+  const aliases={"الحجر":15,"الحجرات":49,"قريش":106};
+  if(aliases[n])return aliases[n];
   const matches=meta.surahs.filter(s=>{const k=norm(s.arabicName);return n===k||n.startsWith(k);});
   return matches.length===1?matches[0].number:null;
 }
