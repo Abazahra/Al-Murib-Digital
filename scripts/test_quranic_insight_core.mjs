@@ -35,3 +35,37 @@ assert.match(passage.excerpt,/تفسير البسملة/);
 assert.equal(passage.ayahRange.start,1);
 assert.throws(()=>extractTafsirPassage(mockIndex,entry1,"teks lain"),/Offset lokasi/);
 console.log("Qur'anic Insight Tafsir bridge tests passed.");
+
+
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+const here = dirname(fileURLToPath(import.meta.url));
+const repoRoot = resolve(here, "..");
+const realIndex = JSON.parse(readFileSync(resolve(repoRoot, "library/index/tafsir/ibn-kathir/verse-index.json"), "utf8"));
+const realMetadata = JSON.parse(readFileSync(resolve(repoRoot, "library/analysis/data/tanzil-surah-metadata-v1.json"), "utf8"));
+validateTafsirVerseIndex(realIndex);
+assert.equal(realIndex.entries.length, realIndex.coverage.indexedAnchors);
+
+const realSources = new Map();
+for (const part of realIndex.parts) {
+  const sourceText = readFileSync(resolve(repoRoot, "library/tafsir/ibn-kathir", part.name), "utf8");
+  assert.equal(sourceText.length, part.characters, `Source length mismatch: ${part.name}`);
+  realSources.set(part.name, sourceText);
+}
+for (const entry of realIndex.entries) {
+  const sourceText = realSources.get(entry.part);
+  assert.ok(sourceText, `Missing source part: ${entry.part}`);
+  assert.ok(sourceText.slice(entry.offsetCodeUnits).startsWith("#"), `Invalid source offset: ${entry.part} line ${entry.line}`);
+  assert.equal(sourceText.slice(0, entry.offsetCodeUnits).split("\\n").length, entry.line,
+    `Source line mismatch: ${entry.part} line ${entry.line}`);
+}
+for (const [surahNumber, ayahNumber] of [[1,1],[1,7],[2,1],[2,255],[112,1],[114,1],[114,6]]) {
+  const surah = realMetadata.surahs.find(item => item.number === surahNumber);
+  const found = findTafsirAyahInIndex(realIndex, { surahArabicName: surah.arabicName, ayahNumber });
+  assert.ok(found.matches.length > 0, `Expected indexed source for ${surahNumber}:${ayahNumber}`);
+  const match = found.matches[0];
+  const passage = extractTafsirPassage(realIndex, match, realSources.get(match.part));
+  assert.ok(passage.excerpt.startsWith("#"), `Extracted passage must begin at source heading: ${surahNumber}:${ayahNumber}`);
+}
+console.log(`Real Ibn Kathir source integration passed: ${realIndex.entries.length} anchors across ${realIndex.parts.length} parts.`);
