@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { normalizeArabicToken, buildLexiconIndex, lookupArabicToken } from "../library/analysis/arabic-lexicon.mjs";
-import { collectUnknownArabicForms } from "../library/analysis/arabic-candidate-miner.mjs";
+import { collectUnknownArabicForms } from "../library/analysis/arabic-candidate-miner.mjs";\nimport { ARABIC_FUNCTION_WORDS } from "../library/analysis/arabic-function-words.mjs";
 
 const root = process.cwd();
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "library/index/fiqh/catalog.json"), "utf8"));
@@ -14,9 +14,9 @@ const lexicon = [
   { id:"saa", lemma:"سَعَى", root:["س","ع","ي"], rootClass:"defective", surfaceForms:["يَسْعَى"], evidence:"curated-paradigm" },
   { id:"yasira", lemma:"يَسِرَ", root:["ي","س","ر"], rootClass:"assimilated", surfaceForms:["يَيْسِرُ"], evidence:"lexical-pair" }
 ];
-const index = buildLexiconIndex(lexicon);
+const index = buildLexiconIndex([...lexicon, ...ARABIC_FUNCTION_WORDS]);
 const arabicWord = /[\u0621-\u064A\u064B-\u065F\u0670\u0640\u066E-\u06D3]+/gu;
-const totals = { books:0, files:0, arabicTokens:0, uniqueSurfaceForms:0, matchedOccurrences:0, matchedUniqueForms:0, unknownOccurrences:0 };
+const totals = { books:0, files:0, curatedVerbEntries:lexicon.length, curatedFunctionWordEntries:ARABIC_FUNCTION_WORDS.length, totalLexiconEntries:lexicon.length + ARABIC_FUNCTION_WORDS.length, arabicTokens:0, uniqueSurfaceForms:0, matchedOccurrences:0, matchedUniqueForms:0, unknownOccurrences:0 };
 const unique = new Set();
 const sourceTexts = [];
 const matched = new Set();
@@ -50,6 +50,6 @@ totals.matchedUniqueForms = matched.size;
 totals.matchRateByOccurrence = totals.arabicTokens ? Number((totals.matchedOccurrences / totals.arabicTokens * 100).toFixed(4)) : 0;
 totals.matchRateByUniqueForm = totals.uniqueSurfaceForms ? Number((totals.matchedUniqueForms / totals.uniqueSurfaceForms * 100).toFixed(4)) : 0;
 totals.topUnknownForms = collectUnknownArabicForms(sourceTexts, index, { limit: 100 });
-console.log("CORPUS COVERAGE BASELINE (seed lexicon only; not linguistic accuracy)");
+console.log("CORPUS COVERAGE BASELINE (curated seed lexicon; not linguistic accuracy)");
 console.log(JSON.stringify(totals, null, 2));
 console.log("Interpretasi: hasil ini mengukur kecocokan bentuk permukaan dengan entri awal, bukan cakupan semua akar atau keberhasilan analisis nahwu-sharaf.");
