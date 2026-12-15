@@ -9,12 +9,17 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           python3 - <<'PY'
-          import urllib.request,json,hashlib,re
+          import urllib.request,json,hashlib,re,os
           repo='OpenITI/0250AH'
           path='data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1'
-          def get(url): return urllib.request.urlopen(url,timeout=90).read()
+          def get(url):
+              headers={'User-Agent':'Al-Murib-source-audit'}
+              if url.startswith('https://api.github.com/'): headers['Authorization']='Bearer '+os.environ['GH_TOKEN']
+              return urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=90).read()
           commit=json.loads(get('https://api.github.com/repos/'+repo+'/commits/master'))['sha']
           base='https://raw.githubusercontent.com/'+repo+'/'+commit+'/'
           raw=get(base+path)
