@@ -35,6 +35,23 @@ jobs:
               assert.ok(await page.locator('#results article').count(),await page.locator('#status').textContent());
               assert.equal(await page.locator('blockquote').first().getAttribute('dir'),'rtl');
               assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+              const parity=await page.evaluate(async()=>{
+                const src=await (await fetch('./kashshaf-reader.html')).text();
+                const code=src.split('<script type="module">')[1].split('</script>')[0].split('const form=document.querySelector')[0];
+                const run=new Function(code+';return {load,find,indexedFind}');
+                const {load,find,indexedFind}=run();
+                const {text,manifest}=await load();
+                const report=[];
+                for(const q of ['النحو','الإعراب','الاستعارة','المجاز','القراءات','فإن قلت','إياك نعبد','كلمةغيرموجودة']){
+                  const t=performance.now(),expected=find(text,q),scan=performance.now()-t;
+                  const t2=performance.now(),actual=await indexedFind(text,q,manifest),indexed=performance.now()-t2;
+                  report.push({q,mode:actual.mode,equal:JSON.stringify(expected)===JSON.stringify(actual.hits),scan,indexed});
+                }
+                return report;
+              });
+              console.log(JSON.stringify(parity));
+              assert.ok(parity.every(x=>x.equal));
+              assert.ok(parity.some(x=>x.mode==='indeks'));
               await page.locator('#q').fill('كلمةغيرموجودة');
               await page.locator('button').click();
               await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('0 hasil'),{},{timeout:60000});
