@@ -216,7 +216,7 @@ export function validateTabariVerseIndex(index) {
     throw new Error("Indeks al-Tabari belum lolos pemeriksaan struktur sumber.");
   }
   for (const entry of index.entries) {
-    if (!/^part-\\d{2}\\.mARkdown$/.test(entry.part) ||
+    if (!/^part-\d{2}\.mARkdown$/.test(entry.part) ||
         !Number.isInteger(entry.offsetCodeUnits) || entry.offsetCodeUnits < 0 ||
         !Number.isInteger(entry.line) || entry.line < 1 ||
         !Number.isInteger(entry.surahNumber) || entry.surahNumber < 1 || entry.surahNumber > 114 ||
@@ -273,7 +273,7 @@ export function validateJalalaynVerseIndex(index) {
     throw new TypeError("Indeks Tafsir al-Jalalayn tidak valid.");
   }
   for(const e of index.entries){
-    if(!/^part-\\d{2}\\.mARkdown$/.test(e.part)||!Number.isInteger(e.offsetCodeUnits)||e.offsetCodeUnits<0||
+    if(!/^part-\d{2}\.mARkdown$/.test(e.part)||!Number.isInteger(e.offsetCodeUnits)||e.offsetCodeUnits<0||
        !Number.isInteger(e.line)||e.line<1||!Number.isInteger(e.surahNumber)||e.surahNumber<1||e.surahNumber>114||
        !Number.isInteger(e.ayahStart)||!Number.isInteger(e.ayahEnd)||e.ayahStart<1||e.ayahEnd<e.ayahStart)
       throw new Error("Lokasi al-Jalalayn tidak lengkap.");
@@ -300,7 +300,7 @@ export function validateBaghawiChapterIndex(index){
   if(!index||index.schemaVersion!==1||index.source?.id!=="0510IbnMascudBaghawi.Tafsir.Shamela0000041-ara1"||
     !Array.isArray(index.entries)||!Array.isArray(index.parts)||index.entries.length<100||index.unresolvedHeadings?.length)
     throw new TypeError("Indeks bab Tafsir al-Baghawi tidak valid atau tidak mencakup 114 bab.");
-  for(const e of index.entries) if(!/^part-\\d{2}\\.mARkdown$/.test(e.part)||!Number.isInteger(e.offsetCodeUnits)||!Number.isInteger(e.chapterOrdinal)||e.chapterOrdinal<1||e.chapterOrdinal>114||!Number.isInteger(e.surahNumber)||e.surahNumber<1||e.surahNumber>114)
+  for(const e of index.entries) if(!/^part-\d{2}\.mARkdown$/.test(e.part)||!Number.isInteger(e.offsetCodeUnits)||!Number.isInteger(e.chapterOrdinal)||e.chapterOrdinal<1||e.chapterOrdinal>114||!Number.isInteger(e.surahNumber)||e.surahNumber<1||e.surahNumber>114)
     throw new Error("Lokasi bab al-Baghawi tidak lengkap.");
   return index;
 }
