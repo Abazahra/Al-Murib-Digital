@@ -38,6 +38,8 @@ const labels = new Set();
 const unknownLabels = new Map();
 const invalidRanges = [];
 let missingPageMarkers = 0;
+const missingPageExamples = [];
+const standaloneExamples = [];
 for (const entry of index.entries) {
   if (!entry.part || !Number.isInteger(entry.line) || !Number.isInteger(entry.offsetCodeUnits)) {
     throw new Error("Locator sumber tidak lengkap.");
@@ -49,7 +51,10 @@ for (const entry of index.entries) {
       entry.ayahStart < 1 || entry.ayahEnd < entry.ayahStart) {
     throw new Error("Rentang ayat tidak valid secara numerik pada " + entry.part + ":" + entry.line);
   }
-  if (!entry.pageMarker) missingPageMarkers++;
+  if (!entry.pageMarker) {
+    missingPageMarkers++;
+    missingPageExamples.push({ part: entry.part, line: entry.line, surahLabel: entry.surahLabel, ayahStart: entry.ayahStart, ayahEnd: entry.ayahEnd });
+  }
   const label = normalizeSurah(entry.surahLabel);
   labels.add(label);
   const surah = surahByLabel.get(label);
@@ -69,11 +74,13 @@ for (const entry of index.entries) {
 }
 let pairedMarkers = 0;
 let repeatedSameType = 0;
+const repeatedSameTypeExamples = [];
 let standaloneAnchors = 0;
 const duplicateGroups = [];
 for (const [key, entries] of groups) {
   if (entries.length === 1) {
     standaloneAnchors++;
+    standaloneExamples.push({ key, line: entries[0].line, anchorType: entries[0].anchorType });
     continue;
   }
   if (entries.length !== 2) {
@@ -85,7 +92,10 @@ for (const [key, entries] of groups) {
     continue;
   }
   pairedMarkers++;
-  if (entries[0].anchorType === entries[1].anchorType) repeatedSameType++;
+  if (entries[0].anchorType === entries[1].anchorType) {
+    repeatedSameType++;
+    repeatedSameTypeExamples.push({ key, lines: entries.map(x => x.line), anchorType: entries[0].anchorType });
+  }
 }
 const report = {
   sourceId: index.source?.id,
@@ -102,6 +112,9 @@ const report = {
   duplicateGroupsNeedingReview: duplicateGroups,
   invalidAyahRanges: invalidRanges,
   missingPageMarkers,
+  missingPageExamples,
+  standaloneExamples,
+  repeatedSameTypeExamples,
   unresolvedAnchors: index.unresolved?.length ?? 0,
   semanticCoverageStatus: "not-established; bounds checking does not prove every locator points to the correct Quranic passage"
 };
