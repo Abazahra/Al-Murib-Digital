@@ -1,0 +1,49 @@
+name: Al-Kashshaf candidate coverage
+on:
+  push:
+    branches: [feat/tafsir-al-kashshaf-import]
+    paths:
+      - '.github/workflows/test-kashshaf-parity.yml'
+      - 'scripts/search_kashshaf_indexed.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare indexed postings with reference tokenizer across corpus
+        run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          import gzip, json
+          from collections import defaultdict
+          from search_kashshaf import SOURCE, MANIFEST, tokens
+          raw = SOURCE.read_bytes()
+          folder = MANIFEST.parent
+          chunks = json.loads(gzip.decompress((folder/'chunks.json.gz').read_bytes()))['chunks']
+          postings = json.loads(gzip.decompress((folder/'search-index.json.gz').read_bytes()))['terms']
+          missing = defaultdict(set)
+          count = 0
+          for c in chunks:
+              text = raw[c['start_byte']:c['end_byte']].decode('utf-8')
+              for word, _, _ in tokens(text):
+                  if len(word) >= 2:
+                      count += 1
+                      if c['chunk_no'] not in postings.get(word, []):
+                          missing[word].add(c['chunk_no'])
+          print('Checked token occurrences:', count)
+          print('Missing candidate terms:', len(missing))
+          print('Examples:', list(missing.items())[:20])
+          assert not missing, 'Candidate index does not cover reference tokenizer'
+          PY
+      - name: Compare reference and experimental reader
+        run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          from search_kashshaf import SOURCE, search
+          from search_kashshaf_indexed import indexed_search
+          body = SOURCE.read_text(encoding='utf-8').split('#META#Header#End#',1)[1]
+          for q in ['النحو','الإعراب','الاستعارة','المجاز','القراءات','فإن قلت','إياك نعبد','كلمةغيرموجودة']:
+              assert indexed_search(q,5) == search(body,q,5), q
+              print('Parity:',q)
+          PY
