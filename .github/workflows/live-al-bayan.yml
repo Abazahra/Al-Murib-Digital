@@ -1,7 +1,7 @@
 name: Live Al-Bayan browser test
 on:
   push:
-    branches: [feat/al-bayan-unified, feat/v2-learning-experience, feat/deeper-bayan-method]
+    branches: [feat/al-bayan-unified, feat/v2-learning-experience, feat/deeper-bayan-method, feat/shared-study-perspectives]
     paths: ['.github/workflows/live-al-bayan.yml']
   workflow_dispatch:
 permissions:
@@ -29,7 +29,7 @@ jobs:
             page.on('console',m=>console.log('BROWSER',m.type(),m.text().slice(0,500)));
             page.on('requestfailed',r=>console.log('REQUEST FAILED',r.url().split('?')[0],r.failure()?.errorText));
             page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
-            let synthesisCalls=0;
+            let synthesisCalls=0; let aiRequests=0; page.on('request',r=>{if(r.url().includes('/functions/v1/analyze'))aiRequests++;});
             page.on('response',r=>{if(r.url().includes('/functions/v1/analyze')){console.log('AI HTTP',r.status());try{const p=r.request().postDataJSON();if(p?.generationConfig?.responseSchema?.required?.includes('bayan') && r.ok())synthesisCalls++;}catch{}}});
             // Serve branch files under the authorized production origin without deploying.
             await page.route('https://abazahra.github.io/Al-Murib-Digital/**',async route=>{
@@ -57,7 +57,17 @@ jobs:
             assert.ok(narrative.length>300);
             for(const title of ['Maksud utama ayat','Hikmah ayat dan dasar penarikan hikmah','Nilai pendidikan dan pembentukan karakter','Penerapan konkret dalam kehidupan']) assert.ok(narrative.includes(title),title);
             assert.ok(await page.locator('#learningMode option[value=terpadu]').count());
-            assert.ok(await page.locator('#overallNarrativeText section').count()===13,'Thirteen structured learning cards required');
+            assert.equal(await page.locator('#overallNarrativeText section').count(),12);
+            const before=aiRequests;
+            await page.locator('#resultLearningMode').selectOption('murib');
+            assert.equal(await page.locator('#overallNarrativeText section').count(),0);
+            assert.ok(await page.locator('#wordDetailPanel').isVisible());
+            await page.locator('#resultLearningMode').selectOption('terpadu');
+            assert.equal(await page.locator('#overallNarrativeText section').count(),13);
+            await page.locator('#resultLearningMode').selectOption('bayan');
+            assert.equal(await page.locator('#overallNarrativeText section').count(),12);
+            assert.ok(!(await page.locator('#wordDetailPanel').isVisible()));
+            assert.equal(aiRequests,before,'Switching perspectives must not call AI');
             assert.ok(!narrative.includes('Sintesis Al-Bayān belum berhasil'));
             await page.screenshot({path:'/tmp/al-bayan-live.png',fullPage:true});
           } finally {
