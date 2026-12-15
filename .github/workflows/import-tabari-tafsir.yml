@@ -41,7 +41,9 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const text = fs.readFileSync('/tmp/tabari.mARkdown','utf8');
-          const starts = [...text.matchAll(/^### \\|\\| \\[/gmu)].map(m=>m.index);
+          const starts = [];
+          let cursor = 0;
+          while ((cursor = text.indexOf('### || [', cursor)) !== -1) { starts.push(cursor); cursor += 8; }
           const boundaries = [0, ...starts.filter(x=>x>0), text.length];
           const chunks = [];
           let current = '';
