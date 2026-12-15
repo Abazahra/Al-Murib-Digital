@@ -22,7 +22,7 @@ assert.equal(context[1].isFocus,false);
 assert.throws(()=>buildAyahContext(ayahs,9,1),/tidak ditemukan/);
 console.log("Qur'anic Insight core tests passed.");
 
-import { validateTafsirVerseIndex, findTafsirAyahInIndex, extractTafsirPassage } from "../quranic-insight/core.mjs";
+import { validateTafsirVerseIndex, findTafsirAyahInIndex, extractTafsirPassage, validateQurtubiVerseIndex, findQurtubiAyahInIndex, extractQurtubiPassage } from "../quranic-insight/core.mjs";
 const source = "# > الآيات (الفاتحة 1) <\nتفسير البسملة\nPageV01P002\n# > الآيات (الفاتحة 2) <\nتفسير الحمد";
 const entry1 = {sourceId:"0774IbnKathir.TafsirQuran.JK000161-ara2",part:"part-01.mARkdown",line:1,offsetCodeUnits:0,pageMarker:"PageV01P001",surahLabel:"الفاتحة",ayahStart:1,ayahEnd:1,anchorType:"explicit-ayat-heading",verification:"explicit-source-heading"};
 const entry2 = {...entry1,line:4,offsetCodeUnits:source.indexOf("# > الآيات (الفاتحة 2) <"),ayahStart:2,ayahEnd:2};
@@ -69,3 +69,33 @@ for (const [surahNumber, ayahNumber] of [[1,1],[1,7],[2,1],[2,255],[112,1],[114,
   assert.ok(passage.excerpt.startsWith("#"), `Extracted passage must begin at source heading: ${surahNumber}:${ayahNumber}`);
 }
 console.log(`Real Ibn Kathir source integration passed: ${realIndex.entries.length} anchors across ${realIndex.parts.length} parts.`);
+
+
+const qurtubiIndex = JSON.parse(readFileSync(resolve(repoRoot, "library/index/tafsir/al-qurtubi/verse-index.json"), "utf8"));
+validateQurtubiVerseIndex(qurtubiIndex);
+assert.equal(qurtubiIndex.entries.length, qurtubiIndex.coverage.indexedAnchors);
+assert.equal(qurtubiIndex.coverage.unresolvedAnchorCandidates, 0);
+assert.equal(qurtubiIndex.coverage.pageMarkers, 0);
+assert.equal(qurtubiIndex.parts.length, 28);
+const qurtubiSources = new Map();
+for (const part of qurtubiIndex.parts) {
+  const sourceText = readFileSync(resolve(repoRoot, "library/tafsir/al-qurtubi", part.name), "utf8");
+  assert.equal(sourceText.length, part.characters, `Qurtubi source length mismatch: ${part.name}`);
+  qurtubiSources.set(part.name, sourceText);
+}
+for (const entry of qurtubiIndex.entries) {
+  const sourceText = qurtubiSources.get(entry.part);
+  assert.ok(sourceText, `Missing Qurtubi source part: ${entry.part}`);
+  assert.ok(sourceText.slice(entry.offsetCodeUnits).startsWith("### || ["), `Invalid Qurtubi offset: ${entry.part} line ${entry.line}`);
+  assert.equal(sourceText.slice(0, entry.offsetCodeUnits).split("\n").length, entry.line,
+    `Qurtubi source line mismatch: ${entry.part} line ${entry.line}`);
+}
+for (const [surahNumber, ayahNumber] of [[1,1],[2,1],[2,255],[3,18],[18,1],[36,1],[67,1],[112,1],[114,6]]) {
+  const found = findQurtubiAyahInIndex(qurtubiIndex, { surahNumber, ayahNumber });
+  assert.ok(found.matches.length > 0, `Expected Qurtubi source for ${surahNumber}:${ayahNumber}`);
+  const match = found.matches[0];
+  const passage = extractQurtubiPassage(qurtubiIndex, match, qurtubiSources.get(match.part));
+  assert.ok(passage.excerpt.startsWith("### || ["), `Qurtubi excerpt must begin at explicit heading: ${surahNumber}:${ayahNumber}`);
+  assert.equal(passage.sourceLocator.pageMarker, null);
+}
+console.log(`Real Qurtubi source integration passed: ${qurtubiIndex.entries.length} anchors across ${qurtubiIndex.parts.length} parts.`);
