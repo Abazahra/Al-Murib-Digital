@@ -48,8 +48,7 @@ export const ARABIC_FUNCTION_WORDS = [
   ["laysa", "لَيْسَ", ["لَيْسَ"], "فعل جامد ناقص"],
   ["kana", "كَانَ", ["كَانَ"], "فعل ناقص؛ له تصريف وتحليل مستقل"],
   ["asbaha", "أَصْبَحَ", ["أَصْبَحَ"], "فعل ناقص؛ له تصريف وتحليل مستقل"],
-  ["laysa-laysa", "لَيْسَ", ["لَيْسَ"], "Duplicate alias marker"]
-].filter(entry => entry[0] !== "laysa-laysa").map(([id, lemma, surfaceForms, note]) => ({
+].map(([id, lemma, surfaceForms, note]) => ({
   id: "function-" + id,
   lemma,
   root: [],
