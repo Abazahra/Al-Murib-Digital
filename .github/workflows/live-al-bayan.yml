@@ -1,7 +1,7 @@
 name: Live Al-Bayan browser test
 on:
   push:
-    branches: [feat/al-bayan-unified, feat/v2-learning-experience, feat/deeper-bayan-method, feat/shared-study-perspectives]
+    branches: [feat/al-bayan-unified, feat/v2-learning-experience, feat/deeper-bayan-method, feat/shared-study-perspectives, feat/adaptive-bayan-text-study]
     paths: ['.github/workflows/live-al-bayan.yml']
   workflow_dispatch:
 permissions:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,6 +69,25 @@ jobs:
             assert.ok(!(await page.locator('#wordDetailPanel').isVisible()));
             assert.equal(aiRequests,before,'Switching perspectives must not call AI');
             assert.ok(!narrative.includes('Sintesis Al-Bayān belum berhasil'));
+            for(const [kind,input] of [['hadis','إنما الأعمال بالنيات'],['qaul','اليقين لا يزول بالشك']]){
+              const prior=synthesisCalls;
+              await page.reload({waitUntil:'domcontentloaded'});
+              await page.evaluate(()=>switchAppTab('analyze'));
+              await page.locator('#arabicInput').fill(input);
+              await page.locator('#learningMode').selectOption('bayan');
+              await page.evaluate(()=>{analyzeText();});
+              await page.waitForFunction(()=>!document.querySelector('#resultSection').classList.contains('hidden') || document.body.innerText.includes('Gagal memproses melalui server AI:'),{},{timeout:300000});
+              assert.ok(await page.locator('#resultSection').isVisible(),kind);
+              assert.equal(synthesisCalls,prior+1,kind+' synthesis');
+              const result=await page.locator('#overallNarrativeText').innerText();
+              for(const title of ['Maksud utama teks','Konteks historis dan status atribusi','Kajian syarah, sumber dan argumentasi','Hikmah dan dasar penarikan hikmah'])assert.ok(result.includes(title),kind+' '+title);
+              assert.ok(!result.includes('Munasabah ayat dan surah'));
+              console.log('ADAPTIVE '+kind,result);
+              const requests=aiRequests;
+              await page.locator('#resultLearningMode').selectOption('terpadu');
+              assert.equal(await page.locator('#overallNarrativeText section').count(),13);
+              assert.equal(aiRequests,requests);
+            }
             await page.screenshot({path:'/tmp/al-bayan-live.png',fullPage:true});
           } finally {
             const p=browser.contexts()[0]?.pages()[0];
