@@ -1,9 +1,9 @@
-import { validateSurahMetadata, validateAyahEditionResponse, buildAyahContext } from "./core.mjs";
+import { validateSurahMetadata, validateAyahEditionResponse, buildAyahContext, validateTafsirVerseIndex, findTafsirAyahInIndex, extractTafsirPassage } from "./core.mjs";
 
 const $ = id => document.getElementById(id);
 const state = { surahs: [], ayahs: [], selectedSurah: null };
 const SURAH_META_URL = "../library/analysis/data/tanzil-surah-metadata-v1.json";
-const QURAN_API = "https://api.alquran.cloud/v1";
+const QURAN_API = "https://api.alquran.cloud/v1";\nconst TAFSIR_INDEX_URL = "../library/index/tafsir/ibn-kathir/verse-index.json";\nconst TAFSIR_SOURCE_BASE = "../library/tafsir/ibn-kathir/";\nlet tafsirIndexPromise = null;\nconst tafsirPartCache = new Map();
 
 function setMessage(message, isError = false) {
   $("formMessage").textContent = message;
@@ -65,7 +65,91 @@ function renderContext(surah, context, radius) {
   $("quranSource").textContent = `Sumber teks Arab: Quran Uthmani; terjemahan: edisi Indonesia dari AlQuran Cloud API. Konteks ditampilkan ${radius} ayat di sekitar ayat fokus sejauh tersedia. Periksa kembali sumber/edisi sebelum mengutip dalam karya ilmiah.`;
   $("contextSection").classList.remove("hidden");
 }
-async function loadMetadata() {
+
+async function loadTafsirIndex() {
+  if (!tafsirIndexPromise) {
+    tafsirIndexPromise = fetch(TAFSIR_INDEX_URL, { cache: "no-cache" }).then(async response => {
+      if (!response.ok) throw new Error(`Indeks tafsir gagal dimuat (HTTP ${response.status}).`);
+      return validateTafsirVerseIndex(await response.json());
+    }).catch(error => { tafsirIndexPromise = null; throw error; });
+  }
+  return tafsirIndexPromise;
+}
+async function loadTafsirPart(part) {
+  if (!/^part-\\d{2}\\.mARkdown$/.test(part)) throw new Error("Nama bagian sumber tidak valid.");
+  if (!tafsirPartCache.has(part)) {
+    const promise = fetch(TAFSIR_SOURCE_BASE + part, { cache: "force-cache" }).then(async response => {
+      if (!response.ok) throw new Error(`Berkas sumber ${part} gagal dimuat (HTTP ${response.status}).`);
+      return response.text();
+    }).catch(error => { tafsirPartCache.delete(part); throw error; });
+    tafsirPartCache.set(part, promise);
+  }
+  return tafsirPartCache.get(part);
+}
+function renderTafsirCard(passage, matchCount) {
+  const root = $("tafsirResults");
+  root.replaceChildren();
+  const card = document.createElement("article");
+  card.className = "tafsir-card";
+  const title = document.createElement("h3");
+  title.textContent = `QS ${passage.surahLabel} ${passage.ayahRange.start}${passage.ayahRange.end !== passage.ayahRange.start ? "–" + passage.ayahRange.end : ""}`;
+  const locator = document.createElement("p");
+  locator.className = "tafsir-locator";
+  locator.textContent = `Sumber: Ibn Kathir · ${passage.sourcePart} · baris ${passage.sourceLocator.line}${passage.sourceLocator.pageMarker ? " · " + passage.sourceLocator.pageMarker : " · penanda halaman tidak tersedia"} · ${matchCount > 1 ? matchCount + " lokasi eksplisit ditemukan; menampilkan satu lokasi pertama." : "lokasi eksplisit"}`;
+  const excerpt = document.createElement("pre");
+  excerpt.className = "tafsir-arabic";
+  excerpt.lang = "ar";
+  excerpt.dir = "rtl";
+  excerpt.textContent = passage.excerpt;
+  const verification = document.createElement("p");
+  verification.className = "tafsir-verification";
+  verification.textContent = "Status: lokasi ditemukan melalui heading eksplisit dalam transkripsi. Kecocokan semantik dan kutipan ilmiah masih perlu diperiksa terhadap edisi cetak.";
+  card.append(title, locator, excerpt);
+  if (passage.truncated) {
+    const clipped = document.createElement("p");
+    clipped.className = "tafsir-verification";
+    clipped.textContent = "Kutipan dipotong pada batas tampilan 16.000 karakter.";
+    card.append(clipped);
+  }
+  card.append(verification);
+  root.append(card);
+}
+async function showTafsirForAyah(surah, ayahNumber) {
+  const section = $("tafsirSection");
+  const stateNode = $("tafsirState");
+  const results = $("tafsirResults");
+  section.classList.remove("hidden");
+  results.replaceChildren();
+  stateNode.textContent = "Mencari lokasi sumber…";
+  stateNode.className = "status status-wait";
+  try {
+    const index = await loadTafsirIndex();
+    const found = findTafsirAyahInIndex(index, { surahArabicName: surah.arabicName, ayahNumber });
+    if (!found.matches.length) {
+      stateNode.textContent = "Belum ada heading ayat eksplisit";
+      stateNode.className = "status status-wait";
+      const message = document.createElement("p");
+      message.className = "message";
+      message.textContent = "Indeks belum memiliki penanda sumber eksplisit untuk ayat ini. Sistem tidak menebak lokasi dari kutipan ayat di dalam paragraf.";
+      results.append(message);
+      return;
+    }
+    const match = found.matches[0];
+    const source = await loadTafsirPart(match.part);
+    const passage = extractTafsirPassage(index, match, source);
+    renderTafsirCard(passage, found.matches.length);
+    stateNode.textContent = found.matches.length > 1 ? `${found.matches.length} lokasi ditemukan` : "Lokasi sumber ditemukan";
+    stateNode.className = "status status-ok";
+  } catch (error) {
+    stateNode.textContent = "Sumber tafsir belum dapat dimuat";
+    stateNode.className = "status status-wait";
+    const message = document.createElement("p");
+    message.className = "message error";
+    message.textContent = error.message || "Terjadi kesalahan saat mengambil sumber tafsir.";
+    results.append(message);
+  }
+}
+\nasync function loadMetadata() {
   const response = await fetch(SURAH_META_URL, { cache: "no-cache" });
   if (!response.ok) throw new Error("Metadata surah lokal tidak dapat dimuat.");
   const metadata = await response.json();
