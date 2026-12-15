@@ -1329,7 +1329,12 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                         document.querySelector('#loadingState h3').textContent = 'Menganalisis Bagian ' + (segmentIndex + 1) + ' dari ' + analysisChunks.length + '...';
                         document.querySelector('#loadingState p').textContent = 'Setiap kelompok berisi maksimal dua kata. Konteks kalimat lengkap tetap disertakan; jangan tutup halaman sampai selesai.';
                     }
-                    const segmentPayload = { ...payload, contents: [{ parts: [{ text: 'KONTEKS KALIMAT LENGKAP (gunakan untuk menentukan hubungan Nahwu, Sharaf, dan makna):\\n' + rawText + '\\n\\nTUGAS: Analisis hanya kelompok kata ' + (segmentIndex + 1) + ' dari ' + analysisChunks.length + ' sesuai urutan aslinya. Kelompok ini berisi maksimal dua kata. Berikan satu objek analisis untuk setiap kata dalam kelompok, tidak boleh kurang atau lebih. Jangan menghilangkan kata, menggandakan kata, atau mengarang bentuk yang tidak ada. Gunakan konteks kalimat lengkap di atas, tetapi jangan menganalisis kata di luar kelompok ini.\\n\\nKELOMPOK KATA YANG HARUS DIANALISIS:\\n' + segment + (segmentIndex === analysisChunks.length - 1 ? fiqhPromptContext + tafsirPromptContext : '') }] }] };
+                    const expectedWordCount = countArabicWords(segment);
+                    const segmentSchema = JSON.parse(JSON.stringify(payload.generationConfig.responseSchema));
+                    segmentSchema.properties.words.minItems = expectedWordCount;
+                    segmentSchema.properties.words.maxItems = expectedWordCount;
+                    segmentSchema.properties.words.description = 'Exactly '+expectedWordCount+' whitespace-separated written Arabic tokens. Attached particles and pronouns belong inside the same object.';
+                    const segmentPayload = { ...payload, generationConfig: {...payload.generationConfig,responseSchema:segmentSchema}, contents: [{ parts: [{ text: 'KONTEKS KALIMAT LENGKAP (gunakan untuk menentukan hubungan Nahwu, Sharaf, dan makna):\\n' + rawText + '\\n\\nTUGAS: Analisis hanya kelompok kata ' + (segmentIndex + 1) + ' dari ' + analysisChunks.length + ' sesuai urutan aslinya. Kelompok ini berisi maksimal dua kata. Berikan satu objek analisis untuk setiap kata dalam kelompok, tidak boleh kurang atau lebih. Jangan menghilangkan kata, menggandakan kata, atau mengarang bentuk yang tidak ada. Gunakan konteks kalimat lengkap di atas, tetapi jangan menganalisis kata di luar kelompok ini.\\n\\nKELOMPOK KATA YANG HARUS DIANALISIS:\\n' + segment + (segmentIndex === analysisChunks.length - 1 ? fiqhPromptContext + tafsirPromptContext : '') }] }] };
                     const requestHeaders = { 'Content-Type': 'application/json', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmc3pkcWJzeWNsZ3N1dHZpdW95Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDMwMDgsImV4cCI6MjExMjcxOTAwOH0.3bvuWcjlODhWmfLFjKfO5f6Vki1Qda31ivfbE0AfXts', 'apikey': 'sb_publishable_dQi8s6O2sLj78yiNL_e2jQ_uRgy0XMh' };
                     let response;
                     let result;
@@ -1351,7 +1356,6 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                         await new Promise(resolve => setTimeout(resolve, waitMs));
                     }
                     if (!response?.ok) throw new Error('Bagian ' + (segmentIndex + 1) + ': ' + (result?.error?.message || 'Kode HTTP ' + response?.status));
-                    const expectedWordCount = countArabicWords(segment);
                     let parsedSegment;
                     let returnedWordCount=0;
                     for(let correction=0;correction<3;correction++){
@@ -1360,6 +1364,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                         } catch { parsedSegment={}; }
                         returnedWordCount=Array.isArray(parsedSegment.words)?parsedSegment.words.length:0;
                         if(returnedWordCount===expectedWordCount)break;
+                        console.warn('Word count mismatch',segmentIndex+1,expectedWordCount,returnedWordCount,JSON.stringify(parsedSegment.words?.map(w=>w.vocalized)));
                         if(correction===2)throw new Error('Kelompok kata '+(segmentIndex+1)+' belum lengkap: diperlukan '+expectedWordCount+' analisis, diterima '+returnedWordCount+'.');
                         const corrected={...segmentPayload,contents:[{parts:[{text:segmentPayload.contents[0].parts[0].text+'\\n\\nKOREKSI WAJIB: hanya '+expectedWordCount+' objek words, tepat satu per kata tertulis yang dipisahkan spasi. Jangan pisahkan prefiks atau sufiks menjadi objek tersendiri; jelaskan unsur tersebut di dalam objek kata. Kelompok: '+segment}]}]};
                         response=await fetch(apiUrl,{method:'POST',headers:requestHeaders,body:JSON.stringify(corrected)});
