@@ -63,11 +63,18 @@ def main():
         raise ValueError("OpenITI clean provenance missing")
     if sha(raw) != entry.get("text_checksum_sha256"):
         raise ValueError("Source checksum does not match verification registry")
-    clength_line = next((line for line in yml.splitlines() if line.startswith("00#VERS#CLENGTH##:")), None)
-    length_line = next((line for line in yml.splitlines() if line.startswith("00#VERS#LENGTH###:")), None)
-    if not clength_line or int(clength_line.split(":", 1)[1].strip()) != 3298678:
+    def yml_int(field):
+        prefix = f"00#VERS#{field}:"
+        line = next((line for line in yml.splitlines() if line.startswith(prefix)), None)
+        if line is None:
+            raise ValueError(f"OpenITI YML field missing: {field}")
+        value = line.split(":", 1)[1].strip()
+        if not value.isdigit():
+            raise ValueError(f"OpenITI YML field is not numeric: {field}={value!r}")
+        return int(value)
+    if yml_int("CLENGTH##") != 3298678:
         raise ValueError("OpenITI CLENGTH changed; re-verify before indexing")
-    if not length_line or int(length_line.split(":", 1)[1].strip()) != 785826:
+    if yml_int("LENGTH###") != 785826:
         raise ValueError("OpenITI LENGTH changed; re-verify before indexing")
     text = raw.decode("utf-8")
     marker = b"#META#Header#End#"
