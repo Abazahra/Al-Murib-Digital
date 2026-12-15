@@ -1,0 +1,69 @@
+name: Test unified Al-Bayan
+on:
+  push:
+    branches: [feat/al-bayan-unified]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate inline JavaScript
+        run: |
+          python3 - <<'PY'
+          import re, pathlib, subprocess
+          s=pathlib.Path('index.html').read_text()
+          for i,m in enumerate(re.finditer(r'<script\b([^>]*)>(.*?)</script>',s,re.S)):
+              attrs,code=m.groups()
+              if 'src=' in attrs or not code.strip() or 'application/json' in attrs: continue
+              p=pathlib.Path('/tmp')/f'inline-{i}.mjs'
+              p.write_text(code)
+              subprocess.run(['node','--check',str(p)],check=True)
+          assert 'id="kashshafSearch"' in s
+          assert 'retrieveKashshaf(rawText)' in s
+          assert 'alBayanInstruction' in s
+          PY
+      - run: python3 scripts/test_kashshaf_index.py
+      - run: node scripts/test_quran_reader.mjs
+      - run: node scripts/test_tafsir_retrieval.mjs
+      - run: node scripts/test_fiqh_ui.mjs
+      - run: node scripts/test_rag_integration.mjs
+      - name: Real source retrieval
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          globalThis.fetch=async url=>new Response(await readFile(url));
+          const {retrieveKashshaf}=await import('./library/rag/kashshaf-retrieval.mjs');
+          const r=await retrieveKashshaf('وتعاونوا على البر والتقوى ولا تعاونوا على الإثم والعدوان واتقوا الله إن الله شديد العقاب');
+          console.log(r.note,r.references.length);
+          assert.ok(r.references.length>0);
+          const raw=await readFile('library/tafsir/al-kashshaf/source.mARkdown');
+          for(const ref of r.references)assert.equal(raw.subarray(ref.startByte,ref.endByte).toString('utf8'),ref.quote);
+          JS
+
+      - name: Quran identity and munasabah
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {loadQuran} from './library/quran/reader.mjs';
+          import {identifyVerseIn,normalizeVerse} from './library/quran/identify.mjs';
+          const data=await loadQuran();
+          const r=identifyVerseIn(data,'وتعاونوا على البر والتقوى ولا تعاونوا على الإثم والعدوان واتقوا الله إن الله شديد العقاب');
+          console.log(r); console.log('SOURCE',JSON.stringify(data.surahs[4].ayahs[1])); console.log('NORMALIZED',normalizeVerse(data.surahs[4].ayahs[1].text));
+          assert.equal(r.surah,5);
+          assert.equal(r.ayah,2);
+          assert.equal(r.previous.number,1);
+          assert.equal(r.next.number,3);
+          const exact=identifyVerseIn(data,'إن الإنسان لفي خسر'); console.log('IMLAI',exact);
+          assert.equal(exact.surah,103);
+          assert.equal(exact.ayah,2);
+          assert.equal(identifyVerseIn(data,'ضرب زيد عمرا').status,'not-found');
+          const fixture={surahs:[{number:1,ayahs:[{number:1,text:'الحمد لله'},{number:2,text:'الحمد لله'}]}]};
+          assert.equal(identifyVerseIn(fixture,'الحمد لله').status,'ambiguous');
+          JS
