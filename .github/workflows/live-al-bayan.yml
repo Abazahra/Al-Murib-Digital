@@ -71,3 +71,5 @@ jobs:
         with:
           name: al-bayan-live
           path: /tmp/al-bayan-live.png
+
+# Retest transient synthesis recovery with all thirteen sections required.
