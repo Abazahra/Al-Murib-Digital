@@ -44,3 +44,5 @@ fs.writeFileSync("library/index/tafsir/al-baghawi/chapter-index.json",JSON.strin
 console.log(JSON.stringify({jalalayn:{parts:j.parts.length,anchors:j.entries.length,surahs:new Set(j.entries.map(x=>x.surahNumber)).size},baghawi:{parts:b.parts.length,chapters:b.entries.length,unresolved:b.unresolved,missing:meta.surahs.filter(s=>!b.entries.some(e=>e.surahNumber===s.number)).map(s=>({number:s.number,name:s.arabicName}))}},null,2));
 
 // Rebuild after surah-name reconciliation and explicit missing-chapter accounting.
+
+// Rebuild after three explicit Baghawi surah-name aliases were reconciled.
