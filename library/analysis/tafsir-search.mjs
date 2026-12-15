@@ -25,14 +25,26 @@ export function findTafsirAyah(index, { surah, ayah }) {
     throw new TypeError("Nama surah dan nomor ayat yang valid wajib diisi.");
   }
   const wanted = normalizeSurahLabel(surah);
-  const matches = index.entries.filter(entry =>
+  const rawMatches = index.entries.filter(entry =>
     normalizeSurahLabel(entry.surahLabel) === wanted &&
     ayah >= entry.ayahStart && ayah <= entry.ayahEnd
+  );
+  // OpenITI can record one locus twice: an الآيات heading and its # | verse marker.
+  const byLocus = new Map();
+  for (const entry of rawMatches) {
+    const key = [entry.part, normalizeSurahLabel(entry.surahLabel), entry.ayahStart, entry.ayahEnd].join("|");
+    const current = byLocus.get(key);
+    const rank = item => item.anchorType === "explicit-ayat-heading" ? 0 : 1;
+    if (!current || rank(entry) < rank(current)) byLocus.set(key, entry);
+  }
+  const matches = [...byLocus.values()].sort((a, b) =>
+    a.part.localeCompare(b.part) || a.offsetCodeUnits - b.offsetCodeUnits
   );
   return {
     status: matches.length === 0 ? "not-indexed" : matches.length === 1 ? "found" : "multiple-matches",
     query: { surah, ayah },
-    matches
+    matches,
+    duplicateSourceMarkersCollapsed: rawMatches.length - matches.length
   };
 }
 
@@ -45,8 +57,11 @@ export function readTafsirPassage(index, match, sourceFolder, { maxCharacters = 
   if (!Number.isInteger(maxCharacters) || maxCharacters < 1) throw new TypeError("Batas karakter tidak valid.");
   const file = path.join(sourceFolder, match.part);
   const source = fs.readFileSync(file, "utf8");
+  const sameLocus = item =>
+    normalizeSurahLabel(item.surahLabel) === normalizeSurahLabel(match.surahLabel) &&
+    item.ayahStart === match.ayahStart && item.ayahEnd === match.ayahEnd;
   const next = index.entries
-    .filter(item => item.part === match.part && item.offsetCodeUnits > match.offsetCodeUnits)
+    .filter(item => item.part === match.part && item.offsetCodeUnits > match.offsetCodeUnits && !sameLocus(item))
     .sort((a, b) => a.offsetCodeUnits - b.offsetCodeUnits)[0];
   const end = next ? next.offsetCodeUnits : source.length;
   const excerpt = source.slice(match.offsetCodeUnits, Math.min(end, match.offsetCodeUnits + maxCharacters));
