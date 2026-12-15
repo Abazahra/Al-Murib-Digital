@@ -1,4 +1,4 @@
-import { validateSurahMetadata, validateAyahEditionResponse, buildAyahContext, validateTafsirVerseIndex, findTafsirAyahInIndex, extractTafsirPassage } from "./core.mjs";
+import { validateSurahMetadata, validateAyahEditionResponse, buildAyahContext, validateTafsirVerseIndex, findTafsirAyahInIndex, extractTafsirPassage, validateQurtubiVerseIndex, findQurtubiAyahInIndex, extractQurtubiPassage } from "./core.mjs";
 
 const $ = id => document.getElementById(id);
 const state = { surahs: [], ayahs: [], selectedSurah: null };
@@ -6,8 +6,12 @@ const SURAH_META_URL = "../library/analysis/data/tanzil-surah-metadata-v1.json";
 const QURAN_API = "https://api.alquran.cloud/v1";
 const TAFSIR_INDEX_URL = "../library/index/tafsir/ibn-kathir/verse-index.json";
 const TAFSIR_SOURCE_BASE = "../library/tafsir/ibn-kathir/";
+const QURTUBI_INDEX_URL = "../library/index/tafsir/al-qurtubi/verse-index.json";
+const QURTUBI_SOURCE_BASE = "../library/tafsir/al-qurtubi/";
 let tafsirIndexPromise = null;
+let qurtubiIndexPromise = null;
 const tafsirPartCache = new Map();
+const qurtubiPartCache = new Map();
 
 function setMessage(message, isError = false) {
   $("formMessage").textContent = message;
@@ -90,6 +94,87 @@ async function loadTafsirPart(part) {
   }
   return tafsirPartCache.get(part);
 }
+async function loadQurtubiIndex() {
+  if (!qurtubiIndexPromise) {
+    qurtubiIndexPromise = fetch(QURTUBI_INDEX_URL, { cache: "no-cache" }).then(async response => {
+      if (!response.ok) throw new Error(`Indeks al-Qurtubi gagal dimuat (HTTP ${response.status}).`);
+      return validateQurtubiVerseIndex(await response.json());
+    }).catch(error => { qurtubiIndexPromise = null; throw error; });
+  }
+  return qurtubiIndexPromise;
+}
+async function loadQurtubiPart(part) {
+  if (!/^part-\\d{2}\\.mARkdown$/.test(part)) throw new Error("Nama bagian al-Qurtubi tidak valid.");
+  if (!qurtubiPartCache.has(part)) {
+    const promise = fetch(QURTUBI_SOURCE_BASE + part, { cache: "force-cache" }).then(async response => {
+      if (!response.ok) throw new Error(`Berkas al-Qurtubi ${part} gagal dimuat (HTTP ${response.status}).`);
+      return response.text();
+    }).catch(error => { qurtubiPartCache.delete(part); throw error; });
+    qurtubiPartCache.set(part, promise);
+  }
+  return qurtubiPartCache.get(part);
+}
+function renderQurtubiCard(passage, matchCount) {
+  const root = $("qurtubiResults");
+  const card = document.createElement("article");
+  card.className = "tafsir-card";
+  const title = document.createElement("h3");
+  title.textContent = `QS ${passage.surahNumber} · ayat ${passage.ayahRange.start}${passage.ayahRange.end !== passage.ayahRange.start ? "–" + passage.ayahRange.end : ""}`;
+  const locator = document.createElement("p");
+  locator.className = "tafsir-locator";
+  locator.textContent = `Sumber: Al-Qurtubi · ${passage.sourcePart} · baris ${passage.sourceLocator.line} · tanpa penanda halaman · ${matchCount > 1 ? matchCount + " lokasi eksplisit ditemukan; menampilkan satu lokasi pertama." : "lokasi eksplisit"}`;
+  const excerpt = document.createElement("pre");
+  excerpt.className = "tafsir-arabic";
+  excerpt.lang = "ar";
+  excerpt.dir = "rtl";
+  excerpt.textContent = passage.excerpt;
+  const verification = document.createElement("p");
+  verification.className = "tafsir-verification";
+  verification.textContent = "Status sumber: versi OpenITI ditandai tidak lengkap; berupa salinan komentar tanpa pengantar dan parateks. Edisi cetak tidak diidentifikasi dan nomor halaman tidak tersedia. Kutipan dan kecocokan makna tetap memerlukan pemeriksaan ilmiah.";
+  card.append(title, locator, excerpt);
+  if (passage.truncated) {
+    const clipped = document.createElement("p");
+    clipped.className = "tafsir-verification";
+    clipped.textContent = "Kutipan dipotong pada batas tampilan 16.000 karakter.";
+    card.append(clipped);
+  }
+  card.append(verification);
+  root.append(card);
+}
+async function showQurtubiForAyah(surah, ayahNumber) {
+  const stateNode = $("qurtubiState");
+  const results = $("qurtubiResults");
+  stateNode.textContent = "Mencari lokasi sumber…";
+  stateNode.className = "status status-wait";
+  results.replaceChildren();
+  try {
+    const index = await loadQurtubiIndex();
+    const found = findQurtubiAyahInIndex(index, { surahNumber: surah.number, ayahNumber });
+    if (!found.matches.length) {
+      stateNode.textContent = "Belum ada heading ayat eksplisit";
+      stateNode.className = "status status-wait";
+      const message = document.createElement("p");
+      message.className = "message";
+      message.textContent = "Indeks al-Qurtubi belum memiliki heading eksplisit untuk ayat ini. Sistem tidak menebak lokasi dari kutipan ayat di dalam paragraf.";
+      results.append(message);
+      return;
+    }
+    const match = found.matches[0];
+    const source = await loadQurtubiPart(match.part);
+    const passage = extractQurtubiPassage(index, match, source);
+    renderQurtubiCard(passage, found.matches.length);
+    stateNode.textContent = found.matches.length > 1 ? `${found.matches.length} lokasi ditemukan` : "Lokasi sumber ditemukan";
+    stateNode.className = "status status-ok";
+  } catch (error) {
+    stateNode.textContent = "Sumber al-Qurtubi belum dapat dimuat";
+    stateNode.className = "status status-wait";
+    const message = document.createElement("p");
+    message.className = "message error";
+    message.textContent = error.message || "Terjadi kesalahan saat mengambil sumber al-Qurtubi.";
+    results.append(message);
+  }
+}
+
 function renderTafsirCard(passage, matchCount) {
   const root = $("tafsirResults");
   root.replaceChildren();
@@ -184,6 +269,9 @@ async function loadAyahs(event) {
     state.ayahs = validateAyahEditionResponse(json, surahNumber);
     const context = buildAyahContext(state.ayahs, ayahNumber, radius);
     renderContext(surah, context, radius);
+    $("tafsirResults").replaceChildren();
+    $("qurtubiResults").replaceChildren();
+    await Promise.all([showTafsirForAyah(surah, ayahNumber), showQurtubiForAyah(surah, ayahNumber)]);
     setMessage(`Teks ayat berhasil dimuat. Ayat fokus: QS ${surah.number}:${ayahNumber}. Periksa terjemahan dan konteks sebelum mengutip.`);
   } catch (error) {
     setMessage(error.message || "Gagal memuat data ayat. Coba kembali saat koneksi tersedia.", true);
