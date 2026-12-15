@@ -21,7 +21,8 @@ try {
   const entries = [
     { sourceId: "source", part: "part-01.mARkdown", line: 3, offsetCodeUnits: source.indexOf("# >"), pageMarker: "PageV01P003", surahLabel: "البقره", ayahStart: 97, ayahEnd: 98, anchorType: "explicit-ayat-heading" },
     { sourceId: "source", part: "part-01.mARkdown", line: 5, offsetCodeUnits: source.indexOf("# |"), pageMarker: "PageV01P003", surahLabel: "البقرة", ayahStart: 97, ayahEnd: 98, anchorType: "explicit-surah-range-heading" },
-    { sourceId: "source", part: "part-01.mARkdown", line: 7, offsetCodeUnits: source.lastIndexOf("# |"), pageMarker: "PageV01P003", surahLabel: "البقرة", ayahStart: 99, ayahEnd: 100 }
+    { sourceId: "source", part: "part-01.mARkdown", line: 7, offsetCodeUnits: source.lastIndexOf("# |"), pageMarker: "PageV01P003", surahLabel: "البقرة", ayahStart: 99, ayahEnd: 100 },
+    { sourceId: "source", part: "part-02.mARkdown", line: 2, offsetCodeUnits: 12, pageMarker: "PageV02P010", surahLabel: "المنافقين", ayahStart: 5, ayahEnd: 8 }
   ];
   const index = { schemaVersion: 1, entries };
   const found = findTafsirAyah(index, { surah: "البقرة", ayah: 98 });
@@ -45,6 +46,7 @@ try {
   assert.equal(limitedHits.truncated, true);
   assert.throws(() => searchTafsirPhrase(folder, "ا"), /minimal dua karakter/);
   assert.equal(findTafsirAyah(index, { surah: "الفاتحة", ayah: 1 }).status, "not-indexed");
+  assert.equal(findTafsirAyah(index, { surah: "المنافقون", ayah: 6 }).status, "found");
   assert.throws(() => findTafsirAyah(index, { surah: "", ayah: 1 }), /wajib diisi/);
   console.log("Tafsir ayah lookup and source passage tests passed.");
 } finally {
