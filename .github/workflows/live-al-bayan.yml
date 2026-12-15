@@ -26,6 +26,8 @@ jobs:
           const browser=await chromium.launch({headless:true});
           try {
             const page=await browser.newPage({viewport:{width:390,height:844}});
+            page.on('console',m=>console.log('BROWSER',m.type(),m.text().slice(0,500)));
+            page.on('requestfailed',r=>console.log('REQUEST FAILED',r.url().split('?')[0],r.failure()?.errorText));
             page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
             page.on('response',r=>{if(r.url().includes('/functions/v1/analyze'))console.log('AI HTTP',r.status())});
             await page.goto('http://localhost:8765/index.html',{waitUntil:'domcontentloaded'});
@@ -37,7 +39,11 @@ jobs:
             assert.ok(narrative.length>300);
             assert.ok(!narrative.includes('Sintesis Al-Bayān belum berhasil'));
             await page.screenshot({path:'/tmp/al-bayan-live.png',fullPage:true});
-          } finally {await browser.close();}
+          } finally {
+            const p=browser.contexts()[0]?.pages()[0];
+            if(p){console.log('FINAL PAGE', (await p.locator('body').innerText()).slice(0,5000)); await p.screenshot({path:'/tmp/al-bayan-live.png',fullPage:true});}
+            await browser.close();
+          }
           JS
       - uses: actions/upload-artifact@v4
         if: always()
