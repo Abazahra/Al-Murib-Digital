@@ -8,6 +8,11 @@ export function removeTashkeel(text) {
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\u0640]/gu, '')
     .replace(/\s+/gu, ' ').trim();
 }
+export function verseDisplayText(text,surah,ayah) {
+  const plain=removeTashkeel(text);
+  if(surah===1||surah===9||ayah!==1)return plain;
+  return plain.replace(/^بسم\s+[اٱ]لله\s+[اٱ]لرحم[ا]?ن\s+[اٱ]لرحيم\s+/u,'');
+}
 export async function loadQuran() {
   if (cached) return cached;
   const response = await fetch(DATA_URL, { cache: 'force-cache' });
@@ -19,7 +24,7 @@ export async function loadQuran() {
   cached = { dataset: data.dataset, surahs: data.surahs.map(s => ({
     number: s.number, nameArabic: s.name_arabic, name: s.name_transliteration,
     nameEnglish: s.name_english, revelation: s.revelation?.type || '',
-    ayahs: s.ayahs.map(a => ({ number: a.number, text: removeTashkeel(a.text) }))
+    ayahs: s.ayahs.map(a => ({ number: a.number, text: verseDisplayText(a.text,s.number,a.number) }))
   })) };
   return cached;
 }
