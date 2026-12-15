@@ -95,6 +95,10 @@ jobs:
         run: node scripts/test_arabic_lexicon.mjs
       - name: Validate unknown Arabic corpus candidate mining
         run: node scripts/test_arabic_candidate_miner.mjs
+      - name: Validate curated Arabic function-word inventory
+        run: node scripts/test_arabic_function_words.mjs
+      - name: Validate source-context corpus candidate report
+        run: node scripts/test_corpus_candidate_report.mjs
       - name: Validate source-grounded tafsir evidence schema
         run: node scripts/test_tafsir_validator.mjs
       - name: Verify 18-part Tafsir Ibn Kathir source integrity
