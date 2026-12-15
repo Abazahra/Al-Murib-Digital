@@ -115,3 +115,59 @@ for (const surah of realMetadata.surahs) {
 assert.equal(qurtubiCoveredLoci.size, 6235);
 assert.deepEqual(qurtubiMissingLoci, ["33:56"]);
 console.log(`Qurtubi explicit heading ranges cover ${qurtubiCoveredLoci.size}/6236 Quran ayah loci; unindexed: ${qurtubiMissingLoci.join(", ")}.`);
+
+
+import {
+  validateJalalaynVerseIndex, findJalalaynAyahInIndex, extractJalalaynPassage,
+  validateBaghawiChapterIndex, findBaghawiSurahChapter, extractBaghawiChapter
+} from "../quranic-insight/core.mjs";
+
+const jalalaynIndex=JSON.parse(readFileSync(resolve(repoRoot,"library/index/tafsir/al-jalalayn/verse-index.json"),"utf8"));
+validateJalalaynVerseIndex(jalalaynIndex);
+assert.equal(jalalaynIndex.entries.length,6214);
+assert.equal(new Set(jalalaynIndex.entries.map(e=>e.surahNumber)).size,114);
+const jalalaynSources=new Map();
+for(const part of jalalaynIndex.parts){
+  const sourceText=readFileSync(resolve(repoRoot,"library/tafsir/al-jalalayn",part.name),"utf8");
+  assert.equal(sourceText.length,part.characters);
+  jalalaynSources.set(part.name,sourceText);
+}
+for(const entry of jalalaynIndex.entries){
+  const sourceText=jalalaynSources.get(entry.part);
+  assert.ok(sourceText.slice(entry.offsetCodeUnits).startsWith("### || ["));
+  assert.equal(sourceText.slice(0,entry.offsetCodeUnits).split("\n").length,entry.line);
+}
+for(const [surahNumber,ayahNumber] of [[1,1],[2,255],[18,1],[36,1],[112,1],[114,6]]){
+  const found=findJalalaynAyahInIndex(jalalaynIndex,{surahNumber,ayahNumber});
+  assert.ok(found.matches.length>0,"Expected Jalalayn source for "+surahNumber+":"+ayahNumber);
+  const match=found.matches[0];
+  const passage=extractJalalaynPassage(jalalaynIndex,match,jalalaynSources.get(match.part));
+  assert.ok(passage.excerpt.startsWith("### || ["));
+}
+console.log("Real al-Jalalayn integration passed: "+jalalaynIndex.entries.length+" explicit headings across "+jalalaynIndex.parts.length+" parts.");
+
+const baghawiIndex=JSON.parse(readFileSync(resolve(repoRoot,"library/index/tafsir/al-baghawi/chapter-index.json"),"utf8"));
+validateBaghawiChapterIndex(baghawiIndex);
+assert.equal(baghawiIndex.entries.length,111);
+assert.deepEqual(baghawiIndex.missingSurahs,[5,33,64]);
+assert.equal(baghawiIndex.unresolvedHeadings.length,0);
+const baghawiSources=new Map();
+for(const part of baghawiIndex.parts){
+  const sourceText=readFileSync(resolve(repoRoot,"library/tafsir/al-baghawi",part.name),"utf8");
+  assert.equal(sourceText.length,part.characters);
+  baghawiSources.set(part.name,sourceText);
+}
+for(const entry of baghawiIndex.entries){
+  const sourceText=baghawiSources.get(entry.part);
+  assert.ok(sourceText.slice(entry.offsetCodeUnits).startsWith("### | سورة"));
+  assert.equal(sourceText.slice(0,entry.offsetCodeUnits).split("\n").length,entry.line);
+}
+for(const surahNumber of [1,2,6,15,36,67,112,114]){
+  const match=findBaghawiSurahChapter(baghawiIndex,surahNumber);
+  assert.ok(match,"Expected Baghawi chapter for surah "+surahNumber);
+  const passage=extractBaghawiChapter(baghawiIndex,match,baghawiSources.get(match.part));
+  assert.ok(passage.excerpt.startsWith("### | سورة"));
+  assert.equal(passage.chapterOrdinal,match.chapterOrdinal);
+}
+for(const missing of [5,33,64])assert.equal(findBaghawiSurahChapter(baghawiIndex,missing),null);
+console.log("Real al-Baghawi integration passed: "+baghawiIndex.entries.length+" explicit surah chapters; missing surahs "+baghawiIndex.missingSurahs.join(", ")+".");
