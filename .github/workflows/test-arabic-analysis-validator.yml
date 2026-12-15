@@ -23,7 +23,7 @@ on:
       - 'scripts/test_arabic_i3lal_observer.mjs'
       - 'library/analysis/arabic-weak-mood-observer.mjs'
       - 'library/analysis/arabic-lexicon.mjs'
-      - 'library/analysis/arabic-candidate-miner.mjs'
+      - 'library/analysis/arabic-candidate-miner.mjs'\n      - 'library/analysis/corpus-candidate-report.mjs'\n      - 'scripts/test_corpus_candidate_report.mjs'
       - 'scripts/test_arabic_candidate_miner.mjs'
       - 'scripts/test_arabic_lexicon.mjs'
       - 'library/analysis/tafsir-validator.mjs'
