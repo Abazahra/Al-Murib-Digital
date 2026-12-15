@@ -1,0 +1,19 @@
+{
+  "book_id": "tafsir-al-kashshaf-openiti-jk001496-ara1",
+  "source_uri": "0538JarAllahZamakhshari.Kashshaf.JK001496-ara1",
+  "source_repository_commit": "f9d419f2d0ec90dd0270d23fb12665a8f064342e",
+  "license": "CC BY-NC-SA 4.0",
+  "source_checksum_sha256": "92c4b68618cc5786302e1781b13cd88d99f262d39d3c2ef8e53a80a4b53a22aa",
+  "source_bytes": 8056993,
+  "source_file": "library/tafsir/al-kashshaf/source.mARkdown",
+  "openiti_clength": 3298678,
+  "openiti_length_words": 785826,
+  "chunk_count": 1330,
+  "term_count": 95684,
+  "page_marker_count": 2833,
+  "compressed_bytes": {
+    "chunks": 346706,
+    "search": 1131616
+  },
+  "note": "Offsets point to exact UTF-8 source bytes. Search normalization never changes quoted text."
+}

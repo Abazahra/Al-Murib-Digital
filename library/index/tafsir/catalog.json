@@ -140,6 +140,30 @@
       "search_ready": true,
       "reader_ready": true,
       "attribution": "OpenITI, version URI 0774IbnKathir.TafsirQuran.JK000161-ara2; CC BY-NC-SA 4.0. Non-commercial use; adaptations under the same license."
+    },
+    {
+      "book_id": "tafsir-al-kashshaf-openiti-jk001496-ara1",
+      "slug": "al-kashshaf",
+      "title_ar": "الكشاف عن حقائق التنزيل وعيون الأقاويل في وجوه التأويل",
+      "title_id": "Al-Kashshaf",
+      "author": "Abu al-Qasim Mahmud ibn Umar al-Zamakhshari al-Khwarizmi",
+      "author_death_hijri": "538 H",
+      "source_name": "OpenITI (cleaned machine-readable Arabic text)",
+      "source_uri": "0538JarAllahZamakhshari.Kashshaf.JK001496-ara1",
+      "source_url": "https://raw.githubusercontent.com/OpenITI/0550AH/f9d419f2d0ec90dd0270d23fb12665a8f064342e/data/0538JarAllahZamakhshari/0538JarAllahZamakhshari.Kashshaf/0538JarAllahZamakhshari.Kashshaf.JK001496-ara1",
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "source_checksum_sha256": "92c4b68618cc5786302e1781b13cd88d99f262d39d3c2ef8e53a80a4b53a22aa",
+      "source_bytes": 8056993,
+      "chunk_count": 1330,
+      "chunks_url": "al-kashshaf/chunks.json.gz",
+      "search_index_url": "al-kashshaf/search-index.json.gz",
+      "source_file": "library/tafsir/al-kashshaf/source.mARkdown",
+      "verification_status": "verified_open",
+      "search_ready": true,
+      "reader_ready": true,
+      "commercial_use_allowed": false,
+      "attribution": "OpenITI, version URI 0538JarAllahZamakhshari.Kashshaf.JK001496-ara1; CC BY-NC-SA 4.0. Non-commercial use; attribution and share-alike required."
     }
   ],
   "notice": "Search results are navigational references, not tafsir authority. Preserve exact source quotations and verify them against the cited edition."
