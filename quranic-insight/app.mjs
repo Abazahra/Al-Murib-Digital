@@ -1,4 +1,4 @@
-import { validateSurahMetadata, validateAyahEditionResponse, buildAyahContext, validateTafsirVerseIndex, findTafsirAyahInIndex, extractTafsirPassage, validateQurtubiVerseIndex, findQurtubiAyahInIndex, extractQurtubiPassage, validateTabariVerseIndex, findTabariAyahInIndex, extractTabariPassage } from "./core.mjs";
+import { validateSurahMetadata, validateAyahEditionResponse, buildAyahContext, validateTafsirVerseIndex, findTafsirAyahInIndex, extractTafsirPassage, validateQurtubiVerseIndex, findQurtubiAyahInIndex, extractQurtubiPassage, validateTabariVerseIndex, findTabariAyahInIndex, extractTabariPassage, validateJalalaynVerseIndex, findJalalaynAyahInIndex, extractJalalaynPassage, validateBaghawiChapterIndex, findBaghawiSurahChapter, extractBaghawiChapter } from "./core.mjs";
 
 const $ = id => document.getElementById(id);
 const state = { surahs: [], ayahs: [], selectedSurah: null };
@@ -10,12 +10,20 @@ const QURTUBI_INDEX_URL = "../library/index/tafsir/al-qurtubi/verse-index.json";
 const QURTUBI_SOURCE_BASE = "../library/tafsir/al-qurtubi/";
 const TABARI_INDEX_URL = "../library/index/tafsir/al-tabari/verse-index.json";
 const TABARI_SOURCE_BASE = "../library/tafsir/al-tabari/";
+const JALALAYN_INDEX_URL = "../library/index/tafsir/al-jalalayn/verse-index.json";
+const JALALAYN_SOURCE_BASE = "../library/tafsir/al-jalalayn/";
+const BAGHAWI_INDEX_URL = "../library/index/tafsir/al-baghawi/chapter-index.json";
+const BAGHAWI_SOURCE_BASE = "../library/tafsir/al-baghawi/";
 let tafsirIndexPromise = null;
 let qurtubiIndexPromise = null;
 let tabariIndexPromise = null;
+let jalalaynIndexPromise = null;
+let baghawiIndexPromise = null;
 const tafsirPartCache = new Map();
 const qurtubiPartCache = new Map();
 const tabariPartCache = new Map();
+const jalalaynPartCache = new Map();
+const baghawiPartCache = new Map();
 
 function setMessage(message, isError = false) {
   $("formMessage").textContent = message;
@@ -137,6 +145,54 @@ async function loadTabariPart(part) {
     tabariPartCache.set(part, promise);
   }
   return tabariPartCache.get(part);
+}
+async function loadJalalaynIndex(){
+  if(!jalalaynIndexPromise)jalalaynIndexPromise=fetch(JALALAYN_INDEX_URL,{cache:"no-cache"}).then(async r=>{if(!r.ok)throw new Error("Indeks al-Jalalayn gagal dimuat.");return validateJalalaynVerseIndex(await r.json());}).catch(e=>{jalalaynIndexPromise=null;throw e;});
+  return jalalaynIndexPromise;
+}
+async function loadJalalaynPart(part){
+  if(!/^part-\d{2}\.mARkdown$/.test(part))throw new Error("Nama bagian al-Jalalayn tidak valid.");
+  if(!jalalaynPartCache.has(part))jalalaynPartCache.set(part,fetch(JALALAYN_SOURCE_BASE+part,{cache:"force-cache"}).then(async r=>{if(!r.ok)throw new Error("Berkas al-Jalalayn gagal dimuat.");return r.text();}).catch(e=>{jalalaynPartCache.delete(part);throw e;}));
+  return jalalaynPartCache.get(part);
+}
+async function loadBaghawiIndex(){
+  if(!baghawiIndexPromise)baghawiIndexPromise=fetch(BAGHAWI_INDEX_URL,{cache:"no-cache"}).then(async r=>{if(!r.ok)throw new Error("Indeks bab al-Baghawi gagal dimuat.");return validateBaghawiChapterIndex(await r.json());}).catch(e=>{baghawiIndexPromise=null;throw e;});
+  return baghawiIndexPromise;
+}
+async function loadBaghawiPart(part){
+  if(!/^part-\d{2}\.mARkdown$/.test(part))throw new Error("Nama bagian al-Baghawi tidak valid.");
+  if(!baghawiPartCache.has(part))baghawiPartCache.set(part,fetch(BAGHAWI_SOURCE_BASE+part,{cache:"force-cache"}).then(async r=>{if(!r.ok)throw new Error("Berkas al-Baghawi gagal dimuat.");return r.text();}).catch(e=>{baghawiPartCache.delete(part);throw e;}));
+  return baghawiPartCache.get(part);
+}
+function renderAdditionalTafsirCard(root,titleText,locatorText,excerptText,noteText,truncated){
+  const card=document.createElement("article");card.className="tafsir-card";
+  const title=document.createElement("h3");title.textContent=titleText;
+  const locator=document.createElement("p");locator.className="tafsir-locator";locator.textContent=locatorText;
+  const excerpt=document.createElement("pre");excerpt.className="tafsir-arabic";excerpt.lang="ar";excerpt.dir="rtl";excerpt.textContent=excerptText;
+  card.append(title,locator,excerpt);
+  if(truncated){const clip=document.createElement("p");clip.className="tafsir-verification";clip.textContent="Kutipan dipotong untuk batas tampilan.";card.append(clip);}
+  const note=document.createElement("p");note.className="tafsir-verification";note.textContent=noteText;card.append(note);root.append(card);
+}
+async function showJalalaynForAyah(surah,ayahNumber){
+  const status=$("jalalaynState"),root=$("jalalaynResults");status.textContent="Mencari heading ayat…";root.replaceChildren();
+  try{
+    const index=await loadJalalaynIndex(),found=findJalalaynAyahInIndex(index,{surahNumber:surah.number,ayahNumber});
+    if(!found.matches.length){status.textContent="Tidak ada heading eksplisit";return;}
+    const match=found.matches[0],source=await loadJalalaynPart(match.part),passage=extractJalalaynPassage(index,match,source);
+    const ayahLabel="QS "+surah.number+":"+passage.ayahRange.start+(passage.ayahRange.end!==passage.ayahRange.start?"–"+passage.ayahRange.end:"");
+    renderAdditionalTafsirCard(root,"Al-Jalalayn · "+ayahLabel,"Sumber "+passage.sourcePart+" · baris "+passage.sourceLocator.line+" · tanpa halaman",passage.excerpt,"Versi OpenITI tidak lengkap; hanya komentar, tanpa edisi cetak teridentifikasi dan tanpa pagination. Pemeriksaan ilmiah tetap diperlukan.",passage.truncated);
+    status.textContent="Heading sumber ditemukan";status.className="status status-ok";
+  }catch(e){status.textContent="Sumber gagal dimuat";const p=document.createElement("p");p.className="message error";p.textContent=e.message;root.append(p);}
+}
+async function showBaghawiForSurah(surah){
+  const status=$("baghawiState"),root=$("baghawiResults");status.textContent="Mencari bab surah…";root.replaceChildren();
+  try{
+    const index=await loadBaghawiIndex(),match=findBaghawiSurahChapter(index,surah.number);
+    if(!match){status.textContent="Bab surah tidak ditemukan";return;}
+    const source=await loadBaghawiPart(match.part),passage=extractBaghawiChapter(index,match,source);
+    renderAdditionalTafsirCard(root,"Ma'alim al-Tanzil · "+surah.transliteration,"Bab surah ke-"+match.chapterOrdinal+" · "+passage.sourcePart+" · baris "+match.line,passage.excerpt,"Lokasi ini berada pada tingkat bab surah, bukan penanda ayat. Edisi tercatat: Dar Taybah, 1417 H/1997 M; verifikasi halaman cetak diperlukan.",passage.truncated);
+    status.textContent="Bab surah ditemukan";status.className="status status-ok";
+  }catch(e){status.textContent="Sumber gagal dimuat";const p=document.createElement("p");p.className="message error";p.textContent=e.message;root.append(p);}
 }
 function renderTabariCard(passage, matchCount) {
   const root = $("tabariResults");
@@ -346,7 +402,9 @@ async function loadAyahs(event) {
     $("tafsirResults").replaceChildren();
     $("qurtubiResults").replaceChildren();
     $("tabariResults").replaceChildren();
-    await Promise.all([showTafsirForAyah(surah, ayahNumber), showQurtubiForAyah(surah, ayahNumber), showTabariForAyah(surah, ayahNumber)]);
+    $("jalalaynResults").replaceChildren();
+    $("baghawiResults").replaceChildren();
+    await Promise.all([showTafsirForAyah(surah, ayahNumber), showQurtubiForAyah(surah, ayahNumber), showTabariForAyah(surah, ayahNumber), showJalalaynForAyah(surah, ayahNumber), showBaghawiForSurah(surah)]);
     setMessage(`Teks ayat berhasil dimuat. Ayat fokus: QS ${surah.number}:${ayahNumber}. Periksa terjemahan dan konteks sebelum mengutip.`);
   } catch (error) {
     setMessage(error.message || "Gagal memuat data ayat. Coba kembali saat koneksi tersedia.", true);
