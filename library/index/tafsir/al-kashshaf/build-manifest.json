@@ -13,7 +13,7 @@
   "page_marker_count": 2833,
   "compressed_bytes": {
     "chunks": 346706,
-    "search": 1131616
+    "search": 1130943
   },
   "note": "Offsets point to exact UTF-8 source bytes. Search normalization never changes quoted text."
 }
