@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { normalizeArabicToken, buildLexiconIndex, lookupArabicToken } from "../library/analysis/arabic-lexicon.mjs";
 import { collectUnknownArabicForms } from "../library/analysis/arabic-candidate-miner.mjs";
+import { buildCorpusCandidateReport } from "../library/analysis/corpus-candidate-report.mjs";
 import { ARABIC_FUNCTION_WORDS } from "../library/analysis/arabic-function-words.mjs";
 
 const root = process.cwd();
@@ -20,6 +21,7 @@ const arabicWord = /[\u0621-\u064A\u064B-\u065F\u0670\u0640\u066E-\u06D3]+/gu;
 const totals = { books:0, files:0, curatedVerbEntries:lexicon.length, curatedFunctionWordEntries:ARABIC_FUNCTION_WORDS.length, totalLexiconEntries:lexicon.length + ARABIC_FUNCTION_WORDS.length, arabicTokens:0, uniqueSurfaceForms:0, matchedOccurrences:0, matchedUniqueForms:0, ambiguousOccurrences:0, ambiguousUniqueForms:0, unknownOccurrences:0, unknownUniqueForms:0 };
 const unique = new Set();
 const sourceTexts = [];
+const sourceRecords = [];
 const matched = new Set();
 const ambiguous = new Set();
 const unknown = new Set();
@@ -31,6 +33,7 @@ for (const book of catalog.books) {
     if (!fs.existsSync(file)) throw new Error("Sumber korpus tidak ditemukan: " + part.path);
     const source = fs.readFileSync(file, "utf8");
     sourceTexts.push(source);
+    sourceRecords.push({ sourceId: part.path, text: source });
     const words = source.match(arabicWord) ?? [];
     totals.files++;
     for (const surface of words) {
@@ -60,6 +63,7 @@ totals.matchRateByOccurrence = totals.arabicTokens ? Number((totals.matchedOccur
 totals.matchRateByUniqueForm = totals.uniqueSurfaceForms ? Number((totals.matchedUniqueForms / totals.uniqueSurfaceForms * 100).toFixed(4)) : 0;
 totals.ambiguousRateByOccurrence = totals.arabicTokens ? Number((totals.ambiguousOccurrences / totals.arabicTokens * 100).toFixed(4)) : 0;
 totals.topUnknownForms = collectUnknownArabicForms(sourceTexts, index, { limit: 100 });
+totals.topUnknownContextCandidates = buildCorpusCandidateReport(sourceRecords, index, { limit: 30, contextRadius: 80, examplesPerSource: 2 });
 console.log("CORPUS COVERAGE BASELINE (curated seed lexicon; not linguistic accuracy)");
 console.log(JSON.stringify(totals, null, 2));
 console.log("Interpretasi: hasil ini mengukur kecocokan bentuk permukaan dengan entri awal, bukan cakupan semua akar atau keberhasilan analisis nahwu-sharaf.");
