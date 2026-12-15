@@ -1,0 +1,40 @@
+name: Discover Maliki source
+on:
+  push:
+    branches: [feat/v3-fiqh-study]
+    paths: ['.github/workflows/discover-mudawwana.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect OpenITI trees and candidate metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import urllib.request,json,os
+          def get(url):
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'User-Agent':'Al-Murib-source-audit'})
+              return urllib.request.urlopen(req,timeout=60).read()
+          found=[]
+          for repo in ['0250AH','0300AH','barzakh']:
+              try:
+                  root='https://api.github.com/repos/OpenITI/'+repo
+                  info=json.loads(get(root))
+                  branch=info['default_branch']
+                  tree=json.loads(get(root+'/git/trees/'+branch+'?recursive=1'))
+                  print(repo,'truncated:',tree.get('truncated'))
+                  for item in tree['tree']:
+                      path=item['path']
+                      if item['type']=='blob' and ('mudawwan' in path.lower() or 'jk000227' in path.lower()):
+                          print(path,item.get('size'),item['sha'])
+                          found.append(path)
+                          if path.endswith('.yml'):
+                              print(get('https://raw.githubusercontent.com/OpenITI/'+repo+'/'+branch+'/'+path).decode())
+              except Exception as e:
+                  print(repo,str(e))
+          if not found: raise SystemExit('No candidate located; no import performed')
+          PY
