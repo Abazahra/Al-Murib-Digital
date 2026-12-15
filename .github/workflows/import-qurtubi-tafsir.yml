@@ -6,7 +6,6 @@ on:
       - fiqh-import-preparation
     paths:
       - 'library/analysis/qurtubi-tafsir-index.mjs'
-      - '.github/workflows/import-qurtubi-tafsir.yml'
   workflow_dispatch:
 
 permissions:
@@ -14,7 +13,7 @@ permissions:
 
 concurrency:
   group: qurtubi-source-import-preparation
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   import-and-index:
