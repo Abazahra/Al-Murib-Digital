@@ -11,9 +11,11 @@ const QURTUBI_SOURCE_BASE = "../library/tafsir/al-qurtubi/";
 const TABARI_INDEX_URL = "../library/index/tafsir/al-tabari/verse-index.json";
 const TABARI_SOURCE_BASE = "../library/tafsir/al-tabari/";
 let tafsirIndexPromise = null;
-let qurtubiIndexPromise = null;\nlet tabariIndexPromise = null;
+let qurtubiIndexPromise = null;
+let tabariIndexPromise = null;
 const tafsirPartCache = new Map();
-const qurtubiPartCache = new Map();\nconst tabariPartCache = new Map();
+const qurtubiPartCache = new Map();
+const tabariPartCache = new Map();
 
 function setMessage(message, isError = false) {
   $("formMessage").textContent = message;
@@ -126,7 +128,7 @@ async function loadTabariIndex() {
   return tabariIndexPromise;
 }
 async function loadTabariPart(part) {
-  if (!/^part-\\d{2}\\.mARkdown$/.test(part)) throw new Error("Nama bagian al-Tabari tidak valid.");
+  if (!/^part-\d{2}\.mARkdown$/.test(part)) throw new Error("Nama bagian al-Tabari tidak valid.");
   if (!tabariPartCache.has(part)) {
     const promise = fetch(TABARI_SOURCE_BASE + part, { cache: "force-cache" }).then(async response => {
       if (!response.ok) throw new Error(`Berkas al-Tabari ${part} gagal dimuat (HTTP ${response.status}).`);
