@@ -4,7 +4,7 @@ import { validateSurahMetadata, validateAyahEditionResponse, buildAyahContext } 
 const surahs = Array.from({length:114}, (_,i)=>({number:i+1,ayahCount:i===0?7:3,arabicName:"سورة "+(i+1)}));
 assert.equal(validateSurahMetadata({schemaVersion:1,surahs}).length,114);
 assert.throws(()=>validateSurahMetadata({schemaVersion:1,surahs:surahs.slice(1)}),/114/);
-assert.throws(()=>validateSurahMetadata({schemaVersion:1,surahs:[...surahs,{...surahs[0]}]}),/duplikat/);
+assert.throws(()=>validateSurahMetadata({schemaVersion:1,surahs:surahs.map((s,i)=>i===1?{...s,number:1}:s)}),/duplikat/);
 
 const response = {code:200,data:[
  {surah:{number:1},ayahs:[{number:1,numberInSurah:1,text:"بِسْمِ اللَّهِ"},{number:2,numberInSurah:2,text:"الْحَمْدُ"}]},
