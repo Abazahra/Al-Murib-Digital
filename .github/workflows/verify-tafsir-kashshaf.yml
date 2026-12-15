@@ -63,7 +63,8 @@ jobs:
           issues = required(r'^90#VERS#ISSUES###:\s*(.*)$', 'ISSUES')
           if not all(flag in issues for flag in ('PRIMARY_VERSION', 'CLEANED_VERSION')):
               raise SystemExit(f'Version status mismatch: {issues}')
-          comment = required(r'^90#VERS#COMMENT##:\s*([\s\S]*?)(?=^90#VERS#|\Z)', 'COMMENT')
+          comment_match = re.search(r'^90#VERS#COMMENT##:\\s*([\\s\\S]*?)(?=^90#VERS#|\\Z)', raw_yml, re.M)
+          comment = comment_match.group(1) if comment_match else ''
           if 'OpenITI Clean operation, 2023' not in comment:
               raise SystemExit('Clean-operation provenance not present')
           if '#META#Header#End#' not in text:
