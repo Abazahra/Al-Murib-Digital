@@ -4,11 +4,11 @@ import path from "node:path";
 function normalizeSurah(value) {
   return String(value ?? "")
     .normalize("NFC")
-    .replace(/ms\\d+/gu, "")
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu, "")
+    .replace(/ms\d+/gu, "")
+    .replace(/[\u064B-\u065F\u0670\u0640]/gu, "")
     .replace(/[أإآٱ]/gu, "ا")
     .replace(/ة/gu, "ه")
-    .replace(/\\s+/gu, " ")
+    .replace(/\s+/gu, " ")
     .trim();
 }
 
@@ -27,7 +27,7 @@ for (const entry of index.entries) {
   if (!entry.part || !Number.isInteger(entry.line) || !Number.isInteger(entry.offsetCodeUnits)) {
     throw new Error("Locator sumber tidak lengkap.");
   }
-  if (!entry.surahLabel || /ms\\d+/u.test(entry.surahLabel)) {
+  if (!entry.surahLabel || /ms\d+/u.test(entry.surahLabel)) {
     throw new Error("Label surah kosong atau masih tercampur locator manuskrip: " + entry.surahLabel);
   }
   if (!Number.isInteger(entry.ayahStart) || !Number.isInteger(entry.ayahEnd) ||
