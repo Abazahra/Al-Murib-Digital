@@ -780,6 +780,8 @@
                     fiqhCatalogState = await fiqhReader.loadFiqhCatalog();
                     const select = document.getElementById('fiqhBookSelect');
                     select.innerHTML = '';
+                    const all = document.createElement('option');
+                    all.value = '__all__'; all.textContent = 'Semua kitab tersedia'; select.appendChild(all);
                     fiqhCatalogState.catalog.books.forEach(book => {
                         const option = document.createElement('option');
                         option.value = book.book_id;
@@ -819,29 +821,31 @@
             status.textContent = 'Memuat indeks dan mencari kecocokan...';
             try {
                 if (!fiqhReader) fiqhReader = await import('./library/index/fiqh/reader.mjs');
-                if (!fiqhBookState || fiqhBookState.metadata.book_id !== bookId) {
-                    fiqhBookState = await fiqhReader.loadFiqhBook(bookId, fiqhCatalogState);
+                const ids = bookId === '__all__' ? fiqhCatalogState.catalog.books.map(b => b.book_id) : [bookId];
+                const matches = [];
+                const failed = [];
+                for (const id of ids) {
+                    try {
+                        const state = fiqhBookState?.metadata.book_id === id ? fiqhBookState : await fiqhReader.loadFiqhBook(id, fiqhCatalogState);
+                        fiqhBookState = state;
+                        for (const chunk of fiqhReader.searchChunks(state.chunks, state.terms, query, bookId === '__all__' ? 10 : 30)) matches.push({chunk,state});
+                    } catch (error) { failed.push(id); }
                 }
-                const matches = fiqhReader.searchChunks(
-                    fiqhBookState.chunks,
-                    fiqhBookState.terms,
-                    query,
-                    30
-                );
+                const coverage = ' (' + (ids.length - failed.length) + '/' + ids.length + ' kitab berhasil ditelusuri' + (failed.length ? '; gagal: ' + failed.join(', ') : '') + ')';
                 results.innerHTML = '';
                 if (!matches.length) {
                     results.innerHTML = '<div class="rounded-xl border border-parchment-200 bg-white p-4 text-center text-xs text-slate-500">Tidak ditemukan kecocokan untuk semua kata yang dimasukkan. Coba kata Arab lain atau bentuk tanpa harakat.</div>';
-                    status.textContent = 'Pencarian selesai: tidak ada hasil.';
+                    status.textContent = 'Tidak ada hasil pada kitab yang berhasil ditelusuri.' + coverage;
                     return;
                 }
                 const fragment = document.createDocumentFragment();
-                matches.forEach((chunk, index) => {
+                matches.forEach(({chunk,state}, index) => {
                     const card = document.createElement('article');
                     card.className = 'rounded-2xl border border-parchment-200 bg-white p-3.5 shadow-2xs space-y-2';
                     const heading = document.createElement('div');
                     heading.className = 'flex items-center justify-between gap-2 text-[11px] text-slate-500';
                     const headingText = document.createElement('span');
-                    headingText.textContent = chunk.heading || ('Bagian ' + chunk.part);
+                    headingText.textContent = state.metadata.title_id + ' — ' + (chunk.heading || ('Bagian ' + chunk.part));
                     const page = document.createElement('span');
                     page.className = 'shrink-0 rounded-md bg-parchment-100 px-2 py-1 text-slate-600';
                     page.textContent = chunk.page_markers && chunk.page_markers.length ? 'Hal. ' + chunk.page_markers.join(', ') : 'Bagian ' + chunk.part;
@@ -854,12 +858,12 @@
                     open.type = 'button';
                     open.className = 'w-full rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900 active:bg-emerald-100';
                     open.textContent = 'Buka teks sumber ' + (index + 1);
-                    open.addEventListener('click', () => openFiqhChunk(chunk));
+                    open.addEventListener('click', () => openFiqhChunk(chunk, state));
                     card.append(heading, preview, open);
                     fragment.appendChild(card);
                 });
                 results.appendChild(fragment);
-                status.textContent = matches.length + ' hasil ditemukan pada ' + fiqhBookState.metadata.title_id + '. Ketuk “Buka teks sumber” untuk memeriksa kutipan lengkap.';
+                status.textContent = matches.length + ' hasil' + coverage + '. Ketuk “Buka teks sumber” untuk memeriksa kutipan lengkap.';
             } catch (error) {
                 console.error('Pencarian fikih:', error);
                 results.innerHTML = '<div class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-800"></div>';
@@ -871,7 +875,7 @@
             }
         }
 
-        async function openFiqhChunk(chunk) {
+        async function openFiqhChunk(chunk, state = fiqhBookState) {
             const panel = document.getElementById('fiqhReaderPanel');
             const text = document.getElementById('fiqhReaderText');
             const meta = document.getElementById('fiqhReaderMeta');
@@ -881,7 +885,7 @@
             meta.textContent = 'Bagian ' + chunk.part + (chunk.page_markers && chunk.page_markers.length ? ' • Halaman ' + chunk.page_markers.join(', ') : '');
             panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
             try {
-                const originalText = await fiqhReader.readFiqhChunk(fiqhBookState, chunk);
+                const originalText = await fiqhReader.readFiqhChunk(state, chunk);
                 text.textContent = originalText;
                 status.textContent = 'Kutipan sumber berhasil diverifikasi dengan SHA-256.';
             } catch (error) {
