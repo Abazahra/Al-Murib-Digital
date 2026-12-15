@@ -3,7 +3,7 @@ import path from "node:path";
 
 const SOURCE_ID = "0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Tafsir01005-ara1";
 const PART_PATTERN = /^part-(\d{2})\.mARkdown$/u;
-const HEADING_PATTERN = /^### \|\| \[(?<surah>\d+)\.(?<start>\d+)(?:-(?<end>\d+))?\]$/u;
+const HEADING_PATTERN = /^### \|\| \[(?<surah>\d+)\.(?<start>\d+)(?:-(?<end>\d+))?\](?:\s+ms\d+)?$/u;
 
 export function parseQurtubiPart(text, part) {
   const entries = [];
