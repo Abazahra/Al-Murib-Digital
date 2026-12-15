@@ -1,7 +1,7 @@
 name: Test unified Al-Bayan
 on:
   push:
-    branches: [feat/al-bayan-unified]
+    branches: [feat/al-bayan-unified, feat/v2-learning-experience]
   workflow_dispatch:
 permissions:
   contents: read
@@ -54,6 +54,12 @@ jobs:
           import {loadQuran} from './library/quran/reader.mjs';
           import {identifyVerseIn,normalizeVerse} from './library/quran/identify.mjs';
           const data=await loadQuran();
+          const {verseDisplayText}=await import('./library/quran/reader.mjs');
+          assert.equal(verseDisplayText('بسم الله الرحمن الرحيم الحمد لله',6,1),'الحمد لله');
+          assert.equal(verseDisplayText('بسم الله الرحمن الرحيم',1,1),'بسم الله الرحمن الرحيم');
+          assert.equal(verseDisplayText('بسم الله الرحمن الرحيم',27,30),'بسم الله الرحمن الرحيم');
+          assert.ok(!/^بسم/.test(data.surahs[5].ayahs[0].text));
+          assert.equal(data.surahs[5].ayahs.length,165);
           const r=identifyVerseIn(data,'وتعاونوا على البر والتقوى ولا تعاونوا على الإثم والعدوان واتقوا الله إن الله شديد العقاب');
           console.log(r); console.log('SOURCE',JSON.stringify(data.surahs[4].ayahs[1])); console.log('NORMALIZED',normalizeVerse(data.surahs[4].ayahs[1].text));
           assert.equal(r.surah,5);

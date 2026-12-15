@@ -1,7 +1,7 @@
 name: Live Al-Bayan browser test
 on:
   push:
-    branches: [feat/al-bayan-unified]
+    branches: [feat/al-bayan-unified, feat/v2-learning-experience]
     paths: ['.github/workflows/live-al-bayan.yml']
   workflow_dispatch:
 permissions:
@@ -30,7 +30,7 @@ jobs:
             page.on('requestfailed',r=>console.log('REQUEST FAILED',r.url().split('?')[0],r.failure()?.errorText));
             page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
             let synthesisCalls=0;
-            page.on('response',r=>{if(r.url().includes('/functions/v1/analyze')){console.log('AI HTTP',r.status());try{const p=r.request().postDataJSON();if(p?.generationConfig?.responseSchema?.required?.length===1 && p.generationConfig.responseSchema.required[0]==='overallNarrative' && r.ok())synthesisCalls++;}catch{}}});
+            page.on('response',r=>{if(r.url().includes('/functions/v1/analyze')){console.log('AI HTTP',r.status());try{const p=r.request().postDataJSON();if(p?.generationConfig?.responseSchema?.required?.includes('bayan') && r.ok())synthesisCalls++;}catch{}}});
             // Serve branch files under the authorized production origin without deploying.
             await page.route('https://abazahra.github.io/Al-Murib-Digital/**',async route=>{
               const url=new URL(route.request().url());
@@ -39,14 +39,23 @@ jobs:
               await route.fulfill({response});
             });
             await page.goto('https://abazahra.github.io/Al-Murib-Digital/index.html',{waitUntil:'domcontentloaded'});
-            await page.locator('textarea').first().fill('إن الإنسان لفي خسر');
-            await page.locator('#analyzeBtn').click();
+            assert.ok((await page.locator('header').innerText()).includes('Created by: Q-Yuz'));
+            assert.ok((await page.locator('header').innerText()).includes('Version 2.0'));
+            await page.evaluate(()=>switchAppTab('quran'));
+            await page.waitForFunction(()=>document.querySelector('#quranSurahSelect')?.options.length===114);
+            await page.locator('#quranSurahSelect').selectOption('6');
+            assert.equal(await page.locator('#quranAyahList article').count(),165);
+            assert.ok(!(await page.locator('#quranAyahList article').first().locator('p').innerText()).startsWith('بسم'));
+            await page.locator('#quranSurahSelect').selectOption('103');
+            await page.locator('#quranAyahList article').nth(1).getByRole('button',{name:'Pelajari ayat'}).click();
+            assert.equal(await page.locator('#learningMode').inputValue(),'bayan');
             await page.waitForFunction(()=>!document.querySelector('#resultSection').classList.contains('hidden') || document.body.innerText.includes('Gagal memproses melalui server AI:'),{},{timeout:300000});
             assert.ok(await page.locator('#resultSection').isVisible(), 'Analysis failed: '+(await page.locator('body').innerText()).slice(0,3000));
             const narrative=await page.locator('#overallNarrativeText').innerText();
             console.log('LIVE NARRATIVE:',narrative);
             assert.equal(synthesisCalls,1,'Dedicated synthesis must actually succeed');
             assert.ok(narrative.length>300);
+            assert.ok(await page.locator('#overallNarrativeText section').count()===8,'Eight structured learning cards required');
             assert.ok(!narrative.includes('Sintesis Al-Bayān belum berhasil'));
             await page.screenshot({path:'/tmp/al-bayan-live.png',fullPage:true});
           } finally {
