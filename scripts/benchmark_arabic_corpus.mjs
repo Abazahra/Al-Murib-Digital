@@ -68,3 +68,4 @@ totals.topUnknownContextCandidates = buildCorpusCandidateReport(sourceRecords, i
 console.log("CORPUS COVERAGE BASELINE (curated seed lexicon; not linguistic accuracy)");
 console.log(JSON.stringify(totals, null, 2));
 console.log("Interpretasi: hasil ini mengukur kecocokan bentuk permukaan dengan entri awal, bukan cakupan semua akar atau keberhasilan analisis nahwu-sharaf.");
+// Corpus surface lexemes remain intentionally rootless until independently reviewed.
