@@ -55,6 +55,7 @@ jobs:
           assert entry["redistribution_allowed"] is True and entry["commercial_use_allowed"] is False
           assert digest == entry["text_checksum_sha256"], "Source checksum does not match verified registry"
           assert "0538JarAllahZamakhshari.Kashshaf.JK001496-ara1" in yml
+          assert entry["text_bytes"] == len(raw), "Source byte count mismatch"
           print(f"VERIFIED source bytes={len(raw)} SHA-256={digest}")
           PY
 
