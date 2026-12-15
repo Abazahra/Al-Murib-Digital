@@ -99,3 +99,19 @@ for (const [surahNumber, ayahNumber] of [[1,1],[2,1],[2,255],[3,18],[18,1],[36,1
   assert.equal(passage.sourceLocator.pageMarker, null);
 }
 console.log(`Real Qurtubi source integration passed: ${qurtubiIndex.entries.length} anchors across ${qurtubiIndex.parts.length} parts.`);
+
+const qurtubiCoveredLoci = new Set();
+for (const entry of qurtubiIndex.entries) {
+  for (let ayah = entry.ayahStart; ayah <= entry.ayahEnd; ayah++) {
+    qurtubiCoveredLoci.add(`${entry.surahNumber}:${ayah}`);
+  }
+}
+const qurtubiMissingLoci = [];
+for (const surah of realMetadata.surahs) {
+  for (let ayah = 1; ayah <= surah.ayahCount; ayah++) {
+    if (!qurtubiCoveredLoci.has(`${surah.number}:${ayah}`)) qurtubiMissingLoci.push(`${surah.number}:${ayah}`);
+  }
+}
+assert.equal(qurtubiCoveredLoci.size, 6235);
+assert.deepEqual(qurtubiMissingLoci, ["33:73"]);
+console.log(`Qurtubi explicit heading ranges cover ${qurtubiCoveredLoci.size}/6236 Quran ayah loci; unindexed: ${qurtubiMissingLoci.join(", ")}.`);
