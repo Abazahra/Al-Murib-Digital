@@ -36,17 +36,19 @@ jobs:
           echo "Actual Git blob:   $ACTUAL"
           test "$ACTUAL" = "$EXPECTED"
           wc -c -l /tmp/tabari.mARkdown
-      - name: Split source into bounded UTF-8 text parts
+      - name: Split source at explicit verse-heading boundaries
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const text = fs.readFileSync('/tmp/tabari.mARkdown','utf8');
+          const starts = [...text.matchAll(/^### \\|\\| \\[/gmu)].map(m=>m.index);
+          const boundaries = [0, ...starts.filter(x=>x>0), text.length];
           const chunks = [];
           let current = '';
-          for (const line of text.split('\n')) {
-            const next = current ? current + '\n' + line : line;
-            if (current && next.length > 400000) { chunks.push(current + '\n'); current = line; }
-            else current = next;
+          for (let i=0;i<boundaries.length-1;i++) {
+            const section = text.slice(boundaries[i],boundaries[i+1]);
+            if (current && current.length + section.length > 400000) { chunks.push(current); current = section; }
+            else current += section;
           }
           if (current) chunks.push(current);
           const folder = 'library/tafsir/al-tabari';
