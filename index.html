@@ -94,7 +94,7 @@
                             <h1 class="font-bold text-base tracking-tight">Al-Mu'rib Digital</h1>
                             <span class="arabic-text text-amber-300 text-base font-bold leading-none">المُعْرِبُ الرَّقْمِيُّ</span>
                         </div>
-                        <p class="text-[11px] text-emerald-200">Kitab Gundul • Nahwu, Sharaf & Balaghah</p>
+                        <p class="text-[11px] text-emerald-200">Nahwu • Sharaf • Balaghah • Tadabbur</p><p class="text-[11px] text-amber-300 font-semibold">Created by: Q-Yuz · Version 2.0</p>
                     </div>
                 </div>
 
@@ -114,6 +114,7 @@
         <!-- VIEW 1: HALAMAN UTAMA (ANALISIS) -->
         <main id="view-analyze" class="flex-1 px-3.5 py-4 space-y-4">
 
+            <section class="bg-white rounded-2xl border border-emerald-200 p-3"><label for="learningMode" class="font-semibold text-sm">Mode pembelajaran</label><select id="learningMode" class="w-full border rounded-lg p-2 mt-2"><option value="auto">Otomatis — bahasa Arab / ayat</option><option value="murib">Al-Mu’rib — bahasa Arab</option><option value="bayan">Al-Bayān — tadabbur Al-Qur’an</option></select><p class="text-xs mt-2">Al-Bayān memerlukan ayat yang dapat diidentifikasi. Analisis bahasa tetap tersedia.</p></section>
             <!-- Input Card -->
             <section class="bg-white rounded-2xl shadow-xs border border-parchment-200 p-4">
                 <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -486,7 +487,7 @@
                 </h2>
                 <p class="text-xs text-slate-500 mt-0.5">Landasan keilmuan Nahwu, Sharaf, Balaghah & Tafsir aplikasi ini</p>
                 <details class="mt-3 p-3 rounded-xl border border-emerald-200 bg-white">
-                    <summary class="font-semibold text-emerald-900 cursor-pointer">Perpustakaan Tafsir — Al-Kashshaf <span dir="rtl" lang="ar">الكشاف</span></summary>
+                    <summary class="font-semibold text-emerald-900 cursor-pointer">Pencarian teks asli (lanjutan) — Al-Kashshaf <span dir="rtl" lang="ar">الكشاف</span></summary>
                     <form id="kashshafSearch" class="mt-3 flex gap-2"><input id="kashshafQuery" dir="auto" aria-label="Frasa Arab" placeholder="فإن قلت" required class="min-w-0 flex-1 border rounded-lg p-2"><button class="bg-emerald-800 text-white rounded-lg px-3">Cari</button></form>
                     <p id="kashshafStatus" role="status" class="text-xs mt-2"></p><div id="kashshafResults" class="space-y-3 break-words"></div>
                     <p class="text-xs mt-3">OpenITI · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · Penanda halaman digital belum diverifikasi terhadap edisi cetak.</p>
@@ -518,7 +519,7 @@
                 <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 shadow-2xs">
                     <h4 class="font-bold text-sm text-amber-950">6. Tafsir Al-Qur'an & Syarah Hadis</h4>
                     <p class="mt-1 leading-relaxed"><strong>Ruang lingkup keilmuan:</strong> kitab tafsir digunakan untuk menelaah makna ayat berdasarkan penjelasan mufasir, konteks ayat, hubungan antarayat, riwayat yang relevan, dan keterangan kebahasaan. Rujukan yang direncanakan meliputi Tafsir Ibn Kathir, Tafsir Al-Jalalayn, dan Tafsir Al-Tabari. Adapun kitab syarah hadis—seperti Fath al-Bari atas Shahih al-Bukhari dan syarah Shahih Muslim—digunakan untuk menjelaskan makna hadis, istilah, konteks, perbedaan pemahaman ulama, serta hubungan hadis dengan dalil lain.</p>
-                    <p class="mt-2 leading-relaxed"><strong>Status sumber secara tegas:</strong> teks Tafsir Ibn Kathir telah tersedia di repositori dalam 18 bagian, tetapi belum dihubungkan dengan mesin pencarian dan belum otomatis dipakai dalam analisis. Teks Al-Jalalayn, Al-Tabari, Fath al-Bari, dan syarah Shahih Muslim belum dinyatakan tersedia sebagai sumber pencarian terintegrasi. Penyebutan judul-judul tersebut tidak berarti seluruh kitab sudah dimuat atau sudah dirujuk oleh AI.</p>
+                    <p class="mt-2 leading-relaxed"><strong>Status sumber secara tegas:</strong> teks Tafsir Ibn Kathir telah tersedia di repositori dalam 18 bagian, dan telah dihubungkan dengan pencarian rujukan otomatis. Al-Kashshaf juga tersedia; kecocokan teks bukan jaminan relevansi tafsir. Teks Al-Jalalayn, Al-Tabari, Fath al-Bari, dan syarah Shahih Muslim belum dinyatakan tersedia sebagai sumber pencarian terintegrasi. Penyebutan judul-judul tersebut tidak berarti seluruh kitab sudah dimuat atau sudah dirujuk oleh AI.</p>
                     <p class="mt-2 leading-relaxed"><strong>Standar penggunaan:</strong> aplikasi harus membedakan kutipan asli, terjemahan, dan uraian AI. Setiap kutipan wajib disertai identitas kitab dan lokasi teks yang dapat diperiksa. Jika sumber tidak ditemukan, aplikasi harus menyatakannya secara terbuka dan tidak boleh mengarang kutipan, halaman, atau atribusi kepada ulama.</p>
                 </div>
             </div>
@@ -721,6 +722,7 @@
             document.getElementById('quranSurahMeta').textContent = surah.name + ' (' + surah.nameArabic + ') · ' + surah.revelation + ' · ' + surah.ayahs.length + ' ayat';
             const container = document.getElementById('quranAyahList');
             container.replaceChildren();
+            if (surah.number !== 1 && surah.number !== 9) { const b=document.createElement("p"); b.dir="rtl"; b.className="arabic-text text-center text-2xl py-3"; b.textContent="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"; container.appendChild(b); }
             surah.ayahs.forEach(ayah => {
                 const card = document.createElement('article');
                 card.className = 'rounded-2xl border border-parchment-200 bg-white p-3.5 space-y-2';
@@ -734,7 +736,7 @@
                 copy.className = 'rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800';
                 copy.textContent = 'Salin ayat';
                 copy.addEventListener('click', () => copyQuranText(ayah.text, 'Ayat berhasil disalin.'));
-                header.append(label, copy);
+                const study=document.createElement("button"); study.type="button"; study.className=copy.className; study.textContent="Pelajari ayat"; study.addEventListener("click",()=>{switchAppTab("analyze"); document.getElementById("arabicInput").value=ayah.text; document.getElementById("learningMode").value="bayan"; analyzeText();}); header.append(label, copy, study);
                 const text = document.createElement('p');
                 text.dir = 'rtl'; text.lang = 'ar';
                 text.className = 'arabic-text text-right text-2xl leading-loose text-slate-900 whitespace-pre-wrap break-words';
@@ -1167,7 +1169,7 @@
             // Teks harus sama persis agar analisis untuk susunan kata berbeda tidak tertukar.
             try {
                 const savedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-                const cached = savedHistory.find(item => item.rawText === rawText && item.data && Array.isArray(item.data.words) && item.data.words.length >= countArabicWords(rawText) && (!Array.isArray(item.data.retrievedSources) || item.data.retrievedSources.length === 0 || (Array.isArray(item.data.retrievedSourceExplanations) && item.data.retrievedSourceExplanations.length >= item.data.retrievedSources.length)) && (!Array.isArray(item.data.tafsirReferences) || item.data.tafsirReferences.length === 0 || (Array.isArray(item.data.tafsirExplanations) && item.data.tafsirExplanations.length >= item.data.tafsirReferences.length)));
+                const cached = savedHistory.find(item => item.rawText === rawText && item.data && item.data.learningVersion === 2 && item.data.learningMode === document.getElementById("learningMode").value && Array.isArray(item.data.words) && item.data.words.length >= countArabicWords(rawText) && (!Array.isArray(item.data.retrievedSources) || item.data.retrievedSources.length === 0 || (Array.isArray(item.data.retrievedSourceExplanations) && item.data.retrievedSourceExplanations.length >= item.data.retrievedSources.length)) && (!Array.isArray(item.data.tafsirReferences) || item.data.tafsirReferences.length === 0 || (Array.isArray(item.data.tafsirExplanations) && item.data.tafsirExplanations.length >= item.data.tafsirReferences.length)));
                 if (cached) {
                     analysisData = cached.data;
                     selectedWordIndex = 0;
@@ -1369,7 +1371,8 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                     overallNarrative: segmentResults.map(item => item.overallNarrative || '').filter(Boolean).join('\n\n') || 'Narasi belum tersedia.',
                     words: segmentResults.flatMap(item => Array.isArray(item.words) ? item.words : [])
                 };
-                if (['exact','partial'].includes(verseIdentity.status)) {
+                analysisData.learningVersion=2; analysisData.learningMode=document.getElementById('learningMode').value;
+                if (analysisData.learningMode !== 'murib' && ['exact','partial'].includes(verseIdentity.status)) {
                     document.querySelector('#loadingState h3').textContent = 'Menyusun pembahasan Al-Bayān...';
                     try {
                         const synthesisPayload = {
@@ -1382,7 +1385,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                         const synthesisResult=await synthesisResponse.json();
                         const narrative=JSON.parse(synthesisResult?.candidates?.[0]?.content?.parts?.[0]?.text||'{}').overallNarrative;
                         if(typeof narrative!=='string'||!narrative.trim())throw Error('Narasi kosong');
-                        analysisData.overallNarrative=narrative;
+                        analysisData.overallNarrative=narrative; analysisData.bayanComplete=true;
                     } catch(error) {
                         analysisData.overallNarrative='Sintesis Al-Bayān belum berhasil disusun. Berikut narasi sementara dari analisis kata:\\n\\n'+analysisData.overallNarrative;
                     }
@@ -1423,7 +1426,8 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
             // 1. Terjemahan & Struktur Kalimat
             document.getElementById('translationText').textContent = analysisData.translation;
             document.getElementById('sentenceTypeText').textContent = analysisData.sentenceType;
-            document.getElementById('overallNarrativeText').textContent = analysisData.overallNarrative || 'Narasi keseluruhan belum tersedia pada hasil analisis ini.';
+            const narrativePanel=document.getElementById('overallNarrativeText'); narrativePanel.textContent=analysisData.overallNarrative || 'Narasi keseluruhan belum tersedia pada hasil analisis ini.';
+            if(analysisData.bayanComplete){const parts=analysisData.overallNarrative.split(/(?=Intisari Maksud:|Identifikasi Surah dan Ayat:|Munasabah Ayat Sebelum dan Sesudah:|Munasabah Surah:|I'jaz Lughawi dan Alasan Pemilihan Lafaz:|Hubungan Nahwu, Sharaf, Ma'ani, Bayan, dan Badi':|Konteks Historis:|Tafsir Komparatif:|Kontekstualisasi dan Tadabbur:|Narasi Sintesis:)/gi).filter(x=>x.trim()); if(parts.length>1){narrativePanel.replaceChildren(); for(const part of parts){const section=document.createElement('section');section.className='border rounded-xl p-3 mb-3 bg-white';const i=part.indexOf(':');const h=document.createElement('h4');h.className='font-bold text-emerald-900 mb-2';h.textContent=part.slice(0,i);const p=document.createElement('p');p.textContent=part.slice(i+1).trim();section.append(h,p);narrativePanel.append(section);}}}
 
             // 2. Render Kata-Kata Interaktif
             const wordsContainer = document.getElementById('interactiveWordsContainer');
