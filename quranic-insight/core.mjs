@@ -265,3 +265,58 @@ export function extractTabariPassage(index, match, sourceText, { maxCharacters =
     verification: "explicit-source-heading; incomplete-source-no-edition-no-pagination; scholarly-review-required"
   };
 }
+
+
+export function validateJalalaynVerseIndex(index) {
+  if (!index || index.schemaVersion!==1 || index.source?.id!=="0911Suyuti.TafsirJalalayn.Tafsir01008-ara1" ||
+      !Array.isArray(index.entries) || !Array.isArray(index.parts) || !index.entries.length) {
+    throw new TypeError("Indeks Tafsir al-Jalalayn tidak valid.");
+  }
+  for(const e of index.entries){
+    if(!/^part-\\d{2}\\.mARkdown$/.test(e.part)||!Number.isInteger(e.offsetCodeUnits)||e.offsetCodeUnits<0||
+       !Number.isInteger(e.line)||e.line<1||!Number.isInteger(e.surahNumber)||e.surahNumber<1||e.surahNumber>114||
+       !Number.isInteger(e.ayahStart)||!Number.isInteger(e.ayahEnd)||e.ayahStart<1||e.ayahEnd<e.ayahStart)
+      throw new Error("Lokasi al-Jalalayn tidak lengkap.");
+  }
+  return index;
+}
+export function findJalalaynAyahInIndex(index,{surahNumber,ayahNumber}){
+  validateJalalaynVerseIndex(index);
+  const matches=index.entries.filter(e=>e.surahNumber===surahNumber&&ayahNumber>=e.ayahStart&&ayahNumber<=e.ayahEnd)
+    .sort((a,b)=>a.part.localeCompare(b.part)||a.offsetCodeUnits-b.offsetCodeUnits);
+  return {status:matches.length===0?"not-indexed":matches.length===1?"found":"multiple-matches",matches};
+}
+export function extractJalalaynPassage(index,match,sourceText,{maxCharacters=12000}={}){
+  validateJalalaynVerseIndex(index);
+  if(!index.entries.includes(match)||typeof sourceText!=="string"||!sourceText.slice(match.offsetCodeUnits).startsWith("### || ["))
+    throw new Error("Offset al-Jalalayn tidak cocok dengan heading sumber.");
+  const next=index.entries.filter(e=>e.part===match.part&&e.offsetCodeUnits>match.offsetCodeUnits).sort((a,b)=>a.offsetCodeUnits-b.offsetCodeUnits)[0];
+  const end=next?next.offsetCodeUnits:sourceText.length;
+  return {sourceId:match.sourceId,sourcePart:match.part,sourceLocator:{line:match.line,pageMarker:null},surahNumber:match.surahNumber,
+    ayahRange:{start:match.ayahStart,end:match.ayahEnd},excerpt:sourceText.slice(match.offsetCodeUnits,Math.min(end,match.offsetCodeUnits+maxCharacters)).trim(),
+    truncated:match.offsetCodeUnits+maxCharacters<end,verification:"explicit-heading; incomplete-source-no-edition-no-pagination"};
+}
+export function validateBaghawiChapterIndex(index){
+  if(!index||index.schemaVersion!==1||index.source?.id!=="0510IbnMascudBaghawi.Tafsir.Shamela0000041-ara1"||
+    !Array.isArray(index.entries)||!Array.isArray(index.parts)||index.entries.length!==114)
+    throw new TypeError("Indeks bab Tafsir al-Baghawi tidak valid atau tidak mencakup 114 bab.");
+  for(const e of index.entries) if(!/^part-\\d{2}\\.mARkdown$/.test(e.part)||!Number.isInteger(e.offsetCodeUnits)||!Number.isInteger(e.chapterOrdinal)||e.chapterOrdinal<1||e.chapterOrdinal>114)
+    throw new Error("Lokasi bab al-Baghawi tidak lengkap.");
+  return index;
+}
+export function findBaghawiSurahChapter(index,surahNumber){
+  validateBaghawiChapterIndex(index);
+  if(!Number.isInteger(surahNumber)||surahNumber<1||surahNumber>114)throw new TypeError("Nomor surah tidak valid.");
+  return index.entries.find(e=>e.chapterOrdinal===surahNumber)||null;
+}
+export function extractBaghawiChapter(index,match,sourceText,{maxCharacters=16000}={}){
+  validateBaghawiChapterIndex(index);
+  if(!index.entries.includes(match)||typeof sourceText!=="string"||!sourceText.slice(match.offsetCodeUnits).startsWith("### | سورة"))
+    throw new Error("Offset bab al-Baghawi tidak cocok dengan heading sumber.");
+  const next=index.entries.find(e=>e.chapterOrdinal===match.chapterOrdinal+1);
+  let end=sourceText.length;
+  if(next&&next.part===match.part)end=next.offsetCodeUnits;
+  return {sourceId:match.sourceId,sourcePart:match.part,sourceLocator:{line:match.line,pageMarker:null},chapterOrdinal:match.chapterOrdinal,
+    heading:match.heading,excerpt:sourceText.slice(match.offsetCodeUnits,Math.min(end,match.offsetCodeUnits+maxCharacters)).trim(),
+    truncated:match.offsetCodeUnits+maxCharacters<end,verification:"explicit-surah-heading; not an ayah-level locator"};
+}
