@@ -1,6 +1,6 @@
 import {loadQuran,removeTashkeel} from './reader.mjs';
 export function normalizeVerse(s){
- return removeTashkeel(s).replace(/\p{M}/gu,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/\u06E5/g,'').replace(/\u06E6/g,'').replace(/إثم|اثم/g,'اثم').replace(/[^\p{L}\s]/gu,' ').replace(/\s+/g,' ').trim();
+ return removeTashkeel(s).replace(/\p{M}/gu,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/\u06E5/g,'').replace(/\u06E6/g,'').replace(/[^\p{L}\s]/gu,' ').replace(/\s+/g,' ').trim().replace(/(^| )العدون(?= |$)/g,'$1العدوان').replace(/(^| )والعدون(?= |$)/g,'$1والعدوان');
 }
 export function identifyVerseIn(data,input){
  const q=normalizeVerse(input);
