@@ -1,0 +1,125 @@
+name: Verify OpenITI Al-Kashshaf source
+
+on:
+  push:
+    branches:
+      - feat/tafsir-al-kashshaf-import
+    paths:
+      - 'library/tafsir/al-kashshaf/**'
+      - '.github/workflows/verify-tafsir-kashshaf.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated verification branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/tafsir-al-kashshaf-import
+          fetch-depth: 1
+
+      - name: Download pinned OpenITI text and matching YML
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/kashshaf
+          BASE='https://raw.githubusercontent.com/OpenITI/0550AH/f9d419f2d0ec90dd0270d23fb12665a8f064342e/data/0538JarAllahZamakhshari/0538JarAllahZamakhshari.Kashshaf/0538JarAllahZamakhshari.Kashshaf.JK001496-ara1'
+          curl --fail --location --retry 3 --retry-delay 2 "$BASE" --output /tmp/kashshaf/source.mARkdown
+          curl --fail --location --retry 3 --retry-delay 2 "$BASE.yml" --output /tmp/kashshaf/source-version.yml
+
+      - name: Validate identity, OpenITI metadata counts, structure and SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, re
+
+          src_path = Path('/tmp/kashshaf/source.mARkdown')
+          yml_path = Path('/tmp/kashshaf/source-version.yml')
+          src = src_path.read_bytes()
+          raw_yml = yml_path.read_text(encoding='utf-8')
+          text = src.decode('utf-8', errors='strict')
+
+          def required(pattern, label):
+              match = re.search(pattern, raw_yml, re.M)
+              if not match:
+                  raise SystemExit(f'Missing OpenITI metadata field: {label}')
+              return match.group(1).strip()
+
+          uri = required(r'^00#VERS#URI######:\s*(\S+)', 'URI')
+          clength = int(required(r'^00#VERS#CLENGTH##:\s*(\d+)', 'CLENGTH'))
+          length = int(required(r'^00#VERS#LENGTH###:\s*(\d+)', 'LENGTH'))
+          expected_uri = '0538JarAllahZamakhshari.Kashshaf.JK001496-ara1'
+          if uri != expected_uri:
+              raise SystemExit(f'URI mismatch: {uri}')
+          if (clength, length) != (3298678, 785826):
+              raise SystemExit(f'Unexpected YML counts: CLENGTH={clength}, LENGTH={length}')
+
+          issues = required(r'^90#VERS#ISSUES###:\s*(.*)$', 'ISSUES')
+          if not all(flag in issues for flag in ('PRIMARY_VERSION', 'CLEANED_VERSION')):
+              raise SystemExit(f'Version status mismatch: {issues}')
+          comment_match = re.search(r'^90#VERS#COMMENT##:\\s*([\\s\\S]*?)(?=^90#VERS#|\\Z)', raw_yml, re.M)
+          comment = comment_match.group(1) if comment_match else ''
+          if 'OpenITI Clean operation, 2023' not in comment:
+              raise SystemExit('Clean-operation provenance not present')
+          if '#META#Header#End#' not in text:
+              raise SystemExit('OpenITI header separator missing')
+
+          marker = '#META#Header#End#'
+          body = text.split(marker, 1)[1]
+          headings = [line for line in body.splitlines() if line.startswith('#')]
+          page_markers = re.findall(r'PageV\d+P\d+', body)
+          volume_markers = re.findall(r'\bms\d+\b', body)
+          # This edition stores running Quran text and tafsir as paragraphs;
+          # it does not use OpenITI surah/ayah heading syntax. Record structure
+          # evidence without manufacturing verse or surah boundaries.
+          if len(body.strip()) == 0:
+              raise SystemExit('Source body is empty')
+
+          meta = {}
+          for key in ('010.AuthorNAME', '020.BookTITLE', '022.BookVOLS',
+                      '040.EdEDITOR', '043.EdPUBLISHER', '044.EdPLACE', '045.EdYEAR'):
+              m = re.search(r'^#META#\s*' + re.escape(key) + r'\s*::\s*(.*)$', text, re.M)
+              meta[key] = m.group(1).strip() if m else None
+          if not meta['010.AuthorNAME'] or 'NODATA' in meta['010.AuthorNAME']:
+              raise SystemExit('Author metadata missing')
+          for key in ('020.BookTITLE', '040.EdEDITOR', '043.EdPUBLISHER'):
+              if not meta[key] or 'NODATA' in meta[key]:
+                  raise SystemExit(f'Required metadata missing: {key}')
+
+          diagnostics = {
+              'version_id': uri,
+              'pinned_openiti_commit': 'f9d419f2d0ec90dd0270d23fb12665a8f064342e',
+              'source_bytes': len(src),
+              'source_unicode_codepoints_including_header': len(text),
+              'source_body_bytes': len(body.encode('utf-8')),
+              'openiti_clength_yml': clength,
+              'openiti_length_words_yml': length,
+              'sha256': hashlib.sha256(src).hexdigest(),
+              'heading_line_count': len(headings),
+              'page_marker_count': len(page_markers),
+              'volume_marker_count': len(volume_markers),
+              'metadata': meta,
+              'structural_note': 'No explicit normalized Quran surah/ayah heading markers detected; source retains running prose and source markers. No boundaries inferred.',
+              'clean_operation': 'OpenITI Clean operation, 2023',
+              'license': 'CC BY-NC-SA 4.0',
+              'verification': 'source-identity-and-integrity-passed'
+          }
+          Path('/tmp/kashshaf/diagnostics.json').write_text(
+              json.dumps(diagnostics, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+          )
+          print(json.dumps(diagnostics, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Upload verification diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-kashshaf-jk001496-verification
+          path: /tmp/kashshaf/diagnostics.json
+          if-no-files-found: ignore

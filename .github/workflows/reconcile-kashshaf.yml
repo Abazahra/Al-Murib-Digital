@@ -1,0 +1,53 @@
+name: Reconcile Kashshaf with production
+on:
+  push:
+    branches: [feat/tafsir-al-kashshaf-import]
+    paths: ['.github/workflows/reconcile-kashshaf.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge preserving production files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin main
+          git merge --no-commit --no-ff origin/main || true
+          test -f .git/MERGE_HEAD
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          def read(ref,p):
+              return subprocess.check_output(['git','show',ref+':'+p]).decode()
+          p='index.html'
+          main=read('origin/main',p)
+          feature=read('HEAD',p)
+          link=next(l for l in feature.splitlines() if 'href="./kashshaf-reader.html"' in l)
+          anchor=next(l for l in feature.splitlines() if 'Landasan keilmuan Nahwu, Sharaf, Balaghah & Tafsir aplikasi ini' in l)
+          assert main.count(anchor)==1
+          Path(p).write_text(main.replace(anchor,anchor+'\n'+link))
+          for p,key,idkey in [('library/sources.json','sources','id'),('library/index/tafsir/catalog.json','books','book_id')]:
+              m=json.loads(read('origin/main',p))
+              f=json.loads(read('HEAD',p))
+              existing={x[idkey] for x in m[key]}
+              additions=[x for x in f[key] if 'kashshaf' in x[idkey].lower() and x[idkey] not in existing]
+              assert len(additions)==1,(p,additions)
+              m[key].extend(additions)
+              Path(p).write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          PY
+          git add index.html library/sources.json library/index/tafsir/catalog.json
+          test -z "$(git diff --name-only --diff-filter=U)"
+          python3 scripts/test_kashshaf_index.py
+          node scripts/test_quran_reader.mjs
+          node scripts/test_tafsir_retrieval.mjs
+          node scripts/test_fiqh_ui.mjs
+          node scripts/test_rag_integration.mjs
+          git diff --cached --stat
+          git commit -m 'Reconcile production updates while retaining Kashshaf reader'
+          git push origin HEAD:feat/tafsir-al-kashshaf-import

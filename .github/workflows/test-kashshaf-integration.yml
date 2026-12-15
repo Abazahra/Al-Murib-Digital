@@ -1,0 +1,30 @@
+name: Test Kashshaf menu integration
+on:
+  push:
+    branches: [feat/tafsir-al-kashshaf-import]
+    paths: ['index.html','kashshaf-reader.html','.github/workflows/test-kashshaf-integration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify additive-only integration
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          old = subprocess.check_output(['git','show','e6f211b0b716aef08a2c7adb3566da8198b36e93^:index.html']).decode()
+          new = Path('index.html').read_text()
+          lines = new.splitlines(keepends=True)
+          links = [l for l in lines if 'href="./kashshaf-reader.html"' in l]
+          assert len(links) == 1
+          assert ''.join(l for l in lines if l not in links) == old.replace('\r\n','\n')
+          assert Path('kashshaf-reader.html').is_file()
+          print('Existing application unchanged except additive reader link')
+          PY
+      - run: python3 scripts/test_kashshaf_index.py

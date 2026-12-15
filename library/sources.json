@@ -497,6 +497,41 @@
       "evidence": [
         "https://openiti.org/documentation/"
       ]
+    },
+    {
+      "id": "tafsir-al-kashshaf-openiti-jk001496-ara1",
+      "title_ar": "الكشاف عن حقائق التنزيل وعيون الأقاويل في وجوه التأويل",
+      "title_id": "Al-Kashshaf",
+      "author": "Abu al-Qasim Mahmud ibn Umar al-Zamakhshari al-Khwarizmi",
+      "author_death_hijri": "538 H",
+      "discipline": "tafsir",
+      "madhhab": null,
+      "source_name": "OpenITI (cleaned machine-readable Arabic text)",
+      "source_url": "https://github.com/OpenITI/0550AH/tree/f9d419f2d0ec90dd0270d23fb12665a8f064342e/data/0538JarAllahZamakhshari/0538JarAllahZamakhshari.Kashshaf",
+      "raw_text_url": "https://raw.githubusercontent.com/OpenITI/0550AH/f9d419f2d0ec90dd0270d23fb12665a8f064342e/data/0538JarAllahZamakhshari/0538JarAllahZamakhshari.Kashshaf/0538JarAllahZamakhshari.Kashshaf.JK001496-ara1",
+      "source_version_metadata": "https://raw.githubusercontent.com/OpenITI/0550AH/f9d419f2d0ec90dd0270d23fb12665a8f064342e/data/0538JarAllahZamakhshari/0538JarAllahZamakhshari.Kashshaf/0538JarAllahZamakhshari.Kashshaf.JK001496-ara1.yml",
+      "source_uri": "0538JarAllahZamakhshari.Kashshaf.JK001496-ara1",
+      "source_version_id": "0538JarAllahZamakhshari.Kashshaf.JK001496-ara1",
+      "source_repository_commit": "f9d419f2d0ec90dd0270d23fb12665a8f064342e",
+      "edition_publisher": "Dar Ihya al-Turath al-Arabi",
+      "edition_place": "Beirut",
+      "editor": "Abd al-Razzaq al-Mahdi",
+      "edition_year": null,
+      "license": "CC BY-NC-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rights_status": "openiti_digital_text_license",
+      "verification_status": "verified_open",
+      "redistribution_allowed": true,
+      "commercial_use_allowed": false,
+      "adaptation_sharealike_required": true,
+      "editorial_material_reviewed": true,
+      "text_imported": true,
+      "text_length_words": 785826,
+      "text_length_characters": 3298678,
+      "rights_notes": "Matching OpenITI YML marks PRIMARY_VERSION and CLEANED_VERSION and states introductions, footnotes and indices were removed by OpenITI Clean operation 2023. The digital text is CC BY-NC-SA 4.0: non-commercial use only, attribution and share-alike required. Exact source bytes and SHA-256 are validated by the isolated CI workflow before indexing.",
+      "next_action": "Source identity, OpenITI YML provenance, counts and SHA-256 passed. Build and validate the isolated search index; keep commercial reuse prohibited.",
+      "text_checksum_sha256": "92c4b68618cc5786302e1781b13cd88d99f262d39d3c2ef8e53a80a4b53a22aa",
+      "text_bytes": 8056993
     }
   ],
   "citation_template": {

@@ -1,0 +1,64 @@
+name: Test Kashshaf browser reader
+on:
+  push:
+    branches: [feat/tafsir-al-kashshaf-import]
+    paths: ['kashshaf-reader.html', '.github/workflows/test-kashshaf-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test desktop and mobile viewport
+        run: |
+          python3 -m http.server 8765 >/tmp/kashshaf-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch();
+          try {
+            for(const viewport of [{width:1280,height:800},{width:360,height:800}]){
+              const page=await browser.newPage({viewport});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              await page.goto('http://localhost:8765/kashshaf-reader.html');
+              await page.locator('#q').fill('فإن قلت');
+              await page.locator('button').click();
+              await page.waitForFunction(()=>document.querySelector('#results article') || document.querySelector('#status').textContent.startsWith('Gagal:'),{},{timeout:60000});
+              assert.ok(await page.locator('#results article').count(),await page.locator('#status').textContent());
+              assert.equal(await page.locator('blockquote').first().getAttribute('dir'),'rtl');
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+              const parity=await page.evaluate(async()=>{
+                const src=await (await fetch('./kashshaf-reader.html')).text();
+                const code=src.split('<script type="module">')[1].split('</script>')[0].split('const form=document.querySelector')[0];
+                const run=new Function(code+';return {load,find,indexedFind}');
+                const {load,find,indexedFind}=run();
+                const {text,manifest}=await load();
+                const report=[];
+                for(const q of ['النحو','الإعراب','الاستعارة','المجاز','القراءات','فإن قلت','إياك نعبد','كلمةغيرموجودة']){
+                  const t=performance.now(),expected=find(text,q),scan=performance.now()-t;
+                  const t2=performance.now(),actual=await indexedFind(text,q,manifest),indexed=performance.now()-t2;
+                  report.push({q,mode:actual.mode,equal:JSON.stringify(expected)===JSON.stringify(actual.hits),scan,indexed});
+                }
+                return report;
+              });
+              console.log(JSON.stringify(parity));
+              assert.ok(parity.every(x=>x.equal));
+              assert.ok(parity.some(x=>x.mode==='indeks'));
+              await page.locator('#q').fill('كلمةغيرموجودة');
+              await page.locator('button').click();
+              await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('0 hasil'),{},{timeout:60000});
+              assert.equal(await page.locator('#results article').count(),0);
+              assert.deepEqual(errors,[]);
+              console.log('PASS viewport',viewport);
+              await page.close();
+            }
+          } finally {await browser.close()}
+          JS

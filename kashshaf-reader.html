@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Al-Mu'rib Digital V2 | al-Kashshaf</title>
+<style>body{margin:auto;max-width:760px;padding:16px;font:16px system-ui;background:#f7f3e8;color:#163e32}header,article{padding:16px;background:white;border-radius:12px;margin-bottom:12px}h1{font-size:22px}form{display:flex;flex-wrap:wrap;gap:8px}input{flex:1;min-width:0;font-size:20px;padding:12px}button{background:#064e3b;color:white;border:0;border-radius:8px;padding:12px;font-size:16px}blockquote{margin:12px 0;font:24px/1.9 Amiri,serif;white-space:pre-wrap;overflow-wrap:anywhere}small{display:block;overflow-wrap:anywhere}</style></head>
+<body><header><h1>Al-Mu'rib Digital V2</h1><small>Created by: Q-Yuz</small><h2 dir="rtl">الكشاف</h2><p>Pratinjau pembaca tafsir al-Zamakhsyari. Penanda halaman digital belum diverifikasi terhadap edisi cetak.</p><form id="search"><input id="q" dir="auto" aria-label="Frasa Arab" placeholder="فإن قلت" required><button>Cari</button></form><p id="status" role="status"></p></header><main id="results"></main><footer><small>OpenITI — 0538JarAllahZamakhshari.Kashshaf.JK001496-ara1 · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · <a href="https://github.com/OpenITI/0550AH/tree/master/data/0538JarAllahZamakhshari/0538JarAllahZamakhshari.Kashshaf">Sumber</a></small></footer>
+<script type="module">
+const base='./library/index/tafsir/al-kashshaf/', source='./library/tafsir/al-kashshaf/source.mARkdown';
+const norm=s=>s.normalize('NFC').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[\u0600-\u06ff]/g,c=>/\p{M}/u.test(c)?'':c).replace(/ـ/g,'').toLowerCase().replace(/[^\p{L}\p{N}ء-يٱ]/gu,' ').trim().split(/\s+/).filter(Boolean);
+async function get(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r}
+async function packed(name){const r=await get(base+name);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()}
+let loading;
+async function load(){const [raw,manifest]=await Promise.all([get(source).then(r=>r.arrayBuffer()),get(base+'build-manifest.json').then(r=>r.json())]);const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),x=>x.toString(16).padStart(2,'0')).join('');if(hash!==manifest.source_checksum_sha256)throw Error('Checksum sumber tidak cocok');const text=new TextDecoder('utf-8',{fatal:true}).decode(raw);const marker='#META#Header#End#';if(!text.includes(marker))throw Error('Header tidak ditemukan');return {text:text.slice(text.indexOf(marker)+marker.length),manifest}}
+function find(text,query){const wanted=norm(query),out=[],window=[];if(!wanted.length)return out;const clean=text.replace(/PageV\d+P\d+|^[ \t]*(?:#+[ \t]*|~~[ \t]*)/gm,m=>' '.repeat(m.length));for(const m of clean.matchAll(/\S+/g)){for(const token of norm(m[0])){window.push({token,start:m.index,end:m.index+m[0].length});if(window.length>wanted.length)window.shift();if(window.length===wanted.length&&window.every((v,i)=>v.token===wanted[i])){out.push({start:window[0].start,end:window.at(-1).end});if(out.length>=20)return out}}}return out}
+async function indexedFind(text,query,manifest){
+ const words=norm(query);
+ if(words.length!==1||words[0].length<2||!globalThis.DecompressionStream)return {hits:find(text,query),mode:'teks lengkap'};
+ try{
+ const [chunks,index]=await (indexLoading??=Promise.all([packed('chunks.json.gz'),packed('search-index.json.gz')]));
+ if([chunks,index].some(x=>x.source_checksum_sha256!==manifest.source_checksum_sha256))throw Error('Indeks tidak cocok');
+ const ids=index.terms[words[0]]??[];
+ if(!Array.isArray(ids)||ids.length>chunks.chunks.length/2)return {hits:find(text,query),mode:'teks lengkap'};
+ const bytes=new TextEncoder().encode(text),baseOffset=manifest.source_bytes-bytes.length,decoder=new TextDecoder('utf-8',{fatal:true}),hits=[];
+ let last=0,chars=0;
+ for(const id of ids){
+ const c=chunks.chunks[id],start=c.start_byte-baseOffset,end=c.end_byte-baseOffset;
+ if(start<last||end>bytes.length||end<=start)throw Error('Offset indeks tidak valid');
+ chars+=decoder.decode(bytes.subarray(last,start)).length;
+ const part=decoder.decode(bytes.subarray(start,end));
+ for(const h of find(part,query)){hits.push({start:h.start+chars,end:h.end+chars});if(hits.length>=20)return {hits,mode:'indeks'};}
+ chars+=part.length;last=end;
+ }
+ return {hits,mode:'indeks'};
+ }catch(e){indexLoading=null;return {hits:find(text,query),mode:'teks lengkap (cadangan)'};}
+}
+let indexLoading;
+const form=document.querySelector('#search'),status=document.querySelector('#status'),results=document.querySelector('#results');
+form.addEventListener('submit',async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;results.replaceChildren();status.textContent='Memuat dan memeriksa sumber…';try{const {text,manifest}=await (loading??=load());const t=performance.now(),{hits,mode}=await indexedFind(text,document.querySelector('#q').value,manifest);status.textContent=hits.length+' hasil (maksimum 20) · '+Math.round(performance.now()-t)+' ms · '+mode;const pages=[...text.matchAll(/PageV\d+P\d+/g)];for(const h of hits){const article=document.createElement('article'),quote=document.createElement('blockquote'),meta=document.createElement('small');quote.dir='rtl';quote.textContent=text.slice(Math.max(0,h.start-180),h.end+180);const before=pages.findLast(p=>p.index+p[0].length<=h.start),after=pages.find(p=>p.index>=h.start);meta.textContent='Penanda sumber sebelum/sesudah: '+(before?.[0]??'—')+' / '+(after?.[0]??'—')+' · '+manifest.source_uri;article.append(quote,meta);results.append(article)}}catch(err){loading=null;status.textContent='Gagal: '+err.message}finally{button.disabled=false}});
+</script></body></html>
