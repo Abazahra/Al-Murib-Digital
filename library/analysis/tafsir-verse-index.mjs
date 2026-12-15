@@ -36,7 +36,7 @@ export function parseTafsirAnchors(text, part) {
           sourceId: SOURCE_ID, part, line: lineNumber, offsetCodeUnits: offset,
           pageMarker: currentPage, surahLabel: surah,
           ayahStart: start, ayahEnd: end,
-          anchorType: line.includes("الآيات") ? "explicit-ayat-heading" : "explicit-surah-range-heading",
+          anchorType: /^\\s*#\\s*>\\s*الآيات/u.test(line) ? "explicit-ayat-heading" : "explicit-surah-range-heading",
           verification: "explicit-source-heading"
         });
       } else {
