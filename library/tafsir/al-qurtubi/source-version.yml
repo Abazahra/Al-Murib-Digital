@@ -1,0 +1,9 @@
+00#VERS#CLENGTH##: 7980130
+00#VERS#LENGTH###: 1926822
+00#VERS#URI######: 0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Tafsir01005-ara1
+80#VERS#BASED####: permalink, permalink, permalink
+80#VERS#COLLATED#: permalink, permalink, permalink
+80#VERS#LINKS####: all@id, vol1@id, vol2@id, vol3@id, volX@id
+90#VERS#ANNOTATOR: OpenITI
+90#VERS#COMMENT##: Incomplete text scraped from altafsir.com by Alicia González Martínez (COBHUNI, Hamburg University). Contains Quran commentary only; introductions and paratext were removed. The source metadata does not identify a specific printed edition and pagination is absent. OpenITI flags INCOMPLETE_VERSION, PAGINATION, PRIMARY_VERSION, CLEANED_VERSION.
+90#VERS#ISSUES###: INCOMPLETE_VERSION, PAGINATION, PRIMARY_VERSION, CLEANED_VERSION
