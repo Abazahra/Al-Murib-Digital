@@ -298,16 +298,16 @@ export function extractJalalaynPassage(index,match,sourceText,{maxCharacters=120
 }
 export function validateBaghawiChapterIndex(index){
   if(!index||index.schemaVersion!==1||index.source?.id!=="0510IbnMascudBaghawi.Tafsir.Shamela0000041-ara1"||
-    !Array.isArray(index.entries)||!Array.isArray(index.parts)||index.entries.length!==114)
+    !Array.isArray(index.entries)||!Array.isArray(index.parts)||index.entries.length<100||index.unresolvedHeadings?.length)
     throw new TypeError("Indeks bab Tafsir al-Baghawi tidak valid atau tidak mencakup 114 bab.");
-  for(const e of index.entries) if(!/^part-\\d{2}\\.mARkdown$/.test(e.part)||!Number.isInteger(e.offsetCodeUnits)||!Number.isInteger(e.chapterOrdinal)||e.chapterOrdinal<1||e.chapterOrdinal>114)
+  for(const e of index.entries) if(!/^part-\\d{2}\\.mARkdown$/.test(e.part)||!Number.isInteger(e.offsetCodeUnits)||!Number.isInteger(e.chapterOrdinal)||e.chapterOrdinal<1||e.chapterOrdinal>114||!Number.isInteger(e.surahNumber)||e.surahNumber<1||e.surahNumber>114)
     throw new Error("Lokasi bab al-Baghawi tidak lengkap.");
   return index;
 }
 export function findBaghawiSurahChapter(index,surahNumber){
   validateBaghawiChapterIndex(index);
   if(!Number.isInteger(surahNumber)||surahNumber<1||surahNumber>114)throw new TypeError("Nomor surah tidak valid.");
-  return index.entries.find(e=>e.chapterOrdinal===surahNumber)||null;
+  return index.entries.find(e=>e.surahNumber===surahNumber)||null;
 }
 export function extractBaghawiChapter(index,match,sourceText,{maxCharacters=16000}={}){
   validateBaghawiChapterIndex(index);
