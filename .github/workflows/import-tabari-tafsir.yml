@@ -43,9 +43,9 @@ jobs:
           const text = fs.readFileSync('/tmp/tabari.mARkdown','utf8');
           const chunks = [];
           let current = '';
-          for (const line of text.split('\\n')) {
-            const next = current ? current + '\\n' + line : line;
-            if (current && next.length > 400000) { chunks.push(current + '\\n'); current = line; }
+          for (const line of text.split('\n')) {
+            const next = current ? current + '\n' + line : line;
+            if (current && next.length > 400000) { chunks.push(current + '\n'); current = line; }
             else current = next;
           }
           if (current) chunks.push(current);
@@ -70,7 +70,7 @@ jobs:
             if(source.length!==part.characters) throw new Error('Length mismatch: '+part.name);
             for(const entry of index.entries.filter(x=>x.part===part.name)){
               if(!source.slice(entry.offsetCodeUnits).startsWith('### || [')) throw new Error('Bad offset: '+part.name+':'+entry.line);
-              if(source.slice(0,entry.offsetCodeUnits).split('\\n').length!==entry.line) throw new Error('Bad line: '+part.name+':'+entry.line);
+              if(source.slice(0,entry.offsetCodeUnits).split('\n').length!==entry.line) throw new Error('Bad line: '+part.name+':'+entry.line);
             }
           }
           console.log(JSON.stringify({parts:index.parts.length,anchors:index.entries.length,unresolved:index.unresolved.length,pageMarkers:index.coverage.pageMarkers,surahsWithHeadings:new Set(index.entries.map(x=>x.surahNumber)).size},null,2));
