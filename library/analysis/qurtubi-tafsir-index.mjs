@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// Index only explicit verse-range headings; source page references are unavailable.
 const SOURCE_ID = "0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Tafsir01005-ara1";
 const PART_PATTERN = /^part-(\d{2})\.mARkdown$/u;
 const HEADING_PATTERN = /^### \|\| \[(?<surah>\d+)\.(?<start>\d+)(?:-(?<end>\d+))?\](?:\s+ms\d+)?$/u;
