@@ -29,3 +29,5 @@ fs.writeFileSync("library/index/tafsir/al-jalalayn/verse-index.json",JSON.string
 fs.mkdirSync("library/index/tafsir/al-baghawi",{recursive:true});
 fs.writeFileSync("library/index/tafsir/al-baghawi/chapter-index.json",JSON.stringify(make({id:"0510IbnMascudBaghawi.Tafsir.Shamela0000041-ara1",work:"معالم التنزيل",author:"الحسين بن مسعود البغوي",provider:"OpenITI/0525AH",blob:"0c35743c3414b30c50e3e3fb1aaa1e8741b0eaa8",edition:"Dar Taybah, 4th ed., 1417 AH/1997 CE",license:"CC BY-NC-SA 4.0"},null,b.parts,b.entries,{coveragePolicy:"surah-level only; no verse anchors inferred"})));
 console.log(JSON.stringify({jalalayn:{parts:j.parts.length,anchors:j.entries.length,surahs:new Set(j.entries.map(x=>x.surahNumber)).size},baghawi:{parts:b.parts.length,chapters:b.entries.length,first:b.entries.slice(0,2),last:b.entries.slice(-2)}},null,2));
+
+// Source import workflow trigger: both pinned OpenITI metadata records reviewed.
