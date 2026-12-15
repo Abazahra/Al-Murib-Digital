@@ -2,7 +2,7 @@ name: Live Al-Bayan browser test
 on:
   push:
     branches: [feat/al-bayan-unified, feat/v2-learning-experience, feat/deeper-bayan-method, feat/shared-study-perspectives, feat/adaptive-bayan-text-study]
-    paths: ['.github/workflows/live-al-bayan.yml']
+    paths: ['.github/workflows/live-al-bayan.yml', 'index.html']
   workflow_dispatch:
 permissions:
   contents: read
