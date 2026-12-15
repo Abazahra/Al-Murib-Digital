@@ -49,3 +49,93 @@ export function buildAyahContext(ayahs, focusNumber, radius) {
   return ayahs.slice(Math.max(0, focusIndex-radius), Math.min(ayahs.length, focusIndex+radius+1))
     .map(a => ({ ...a, isFocus: a.number === focusNumber }));
 }
+
+
+function normalizeTafsirSurah(value) {
+  return String(value ?? "")
+    .normalize("NFC")
+    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu, "")
+    .replace(/[أإآٱ]/gu, "ا")
+    .replace(/ؤ/gu, "و")
+    .replace(/ئ/gu, "ي")
+    .replace(/ة/gu, "ه")
+    .replace(/\\s+/gu, " ")
+    .trim();
+}
+
+export function validateTafsirVerseIndex(index) {
+  if (!index || index.schemaVersion !== 1 || !Array.isArray(index.entries) ||
+      !Array.isArray(index.parts) || index.source?.id !== "0774IbnKathir.TafsirQuran.JK000161-ara2") {
+    throw new TypeError("Indeks Tafsir Ibn Kathir tidak valid atau tidak didukung.");
+  }
+  if (index.parts.length !== 18 || index.coverage?.parts !== 18 ||
+      index.coverage?.unresolvedAnchorCandidates !== 0) {
+    throw new Error("Indeks tafsir belum mencakup seluruh bagian atau masih memiliki penanda belum terpetakan.");
+  }
+  for (const entry of index.entries) {
+    if (!/^part-\\d{2}\\.mARkdown$/.test(entry.part) ||
+        !Number.isInteger(entry.offsetCodeUnits) || entry.offsetCodeUnits < 0 ||
+        !Number.isInteger(entry.line) || entry.line < 1 ||
+        !Number.isInteger(entry.ayahStart) || !Number.isInteger(entry.ayahEnd) ||
+        entry.ayahStart < 1 || entry.ayahEnd < entry.ayahStart ||
+        typeof entry.surahLabel !== "string" || !entry.surahLabel.trim()) {
+      throw new Error("Ditemukan entri lokasi tafsir yang tidak lengkap.");
+    }
+  }
+  return index;
+}
+
+export function findTafsirAyahInIndex(index, { surahArabicName, ayahNumber }) {
+  validateTafsirVerseIndex(index);
+  if (!String(surahArabicName ?? "").trim() || !Number.isInteger(ayahNumber) || ayahNumber < 1) {
+    throw new TypeError("Nama surah Arab dan nomor ayat tidak valid.");
+  }
+  const wanted = normalizeTafsirSurah(surahArabicName);
+  const candidates = index.entries.filter(entry =>
+    normalizeTafsirSurah(entry.surahLabel) === wanted &&
+    ayahNumber >= entry.ayahStart && ayahNumber <= entry.ayahEnd
+  );
+  const byLocus = new Map();
+  for (const entry of candidates) {
+    const key = [entry.part, normalizeTafsirSurah(entry.surahLabel), entry.ayahStart, entry.ayahEnd].join("|");
+    const previous = byLocus.get(key);
+    const rank = item => item.anchorType === "explicit-ayat-heading" ? 0 : 1;
+    if (!previous || rank(entry) < rank(previous)) byLocus.set(key, entry);
+  }
+  const matches = [...byLocus.values()].sort((a,b) =>
+    a.part.localeCompare(b.part) || a.offsetCodeUnits-b.offsetCodeUnits
+  );
+  return { status: matches.length === 0 ? "not-indexed" : matches.length === 1 ? "found" : "multiple-matches", matches };
+}
+
+export function extractTafsirPassage(index, match, sourceText, { maxCharacters = 16000 } = {}) {
+  validateTafsirVerseIndex(index);
+  if (!index.entries.includes(match)) throw new Error("Lokasi tidak berasal dari indeks tafsir ini.");
+  if (typeof sourceText !== "string" || !Number.isInteger(maxCharacters) || maxCharacters < 1) {
+    throw new TypeError("Teks sumber atau batas kutipan tidak valid.");
+  }
+  if (match.offsetCodeUnits >= sourceText.length || !sourceText.slice(match.offsetCodeUnits).startsWith("#")) {
+    throw new Error("Offset lokasi tidak cocok dengan teks sumber; kutipan dibatalkan.");
+  }
+  const sameLocus = entry =>
+    entry.part === match.part &&
+    normalizeTafsirSurah(entry.surahLabel) === normalizeTafsirSurah(match.surahLabel) &&
+    entry.ayahStart === match.ayahStart && entry.ayahEnd === match.ayahEnd;
+  const next = index.entries
+    .filter(entry => entry.part === match.part && entry.offsetCodeUnits > match.offsetCodeUnits && !sameLocus(entry))
+    .sort((a,b)=>a.offsetCodeUnits-b.offsetCodeUnits)[0];
+  const end = next ? next.offsetCodeUnits : sourceText.length;
+  const passage = sourceText.slice(match.offsetCodeUnits, Math.min(end, match.offsetCodeUnits+maxCharacters)).trim();
+  const pageMarkers = [...sourceText.slice(0,match.offsetCodeUnits).matchAll(/PageV\\d+P\\d+/gu)];
+  const actualPage = pageMarkers.length ? pageMarkers.at(-1)[0] : null;
+  return {
+    sourceId: match.sourceId,
+    sourcePart: match.part,
+    sourceLocator: { line: match.line, pageMarker: actualPage },
+    surahLabel: match.surahLabel,
+    ayahRange: { start: match.ayahStart, end: match.ayahEnd },
+    excerpt: passage,
+    truncated: match.offsetCodeUnits+maxCharacters < end,
+    verification: "explicit-source-heading; quotation-and-semantic-match-review-required"
+  };
+}
