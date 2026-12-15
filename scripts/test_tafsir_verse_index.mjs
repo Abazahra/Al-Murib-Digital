@@ -13,11 +13,12 @@ const sample = [
   "# > الآيات ms1897 (الأعراف 181) <",
   "# > الآيات (التوبة 113 : 114 ms2161 ) <",
   "# > الآيات (البقرة ms0659 44) <",
+  "# | الأنعام : ( 55 - 59 ) وكذلك نفصل الآيات . . . . .",
   "# > الآيات (نص غير lengkap)",
   ""
 ].join("\n");
 const parsed = parseTafsirAnchors(sample, "part-01.mARkdown");
-assert.equal(parsed.entries.length, 9);
+assert.equal(parsed.entries.length, 10);
 assert.equal(parsed.entries[0].surahLabel, "البقره");
 assert.equal(parsed.entries[0].ayahStart, 97);
 assert.equal(parsed.entries[0].ayahEnd, 98);
