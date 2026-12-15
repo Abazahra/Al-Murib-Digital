@@ -1,4 +1,4 @@
-import { validateSurahMetadata, validateAyahEditionResponse, buildAyahContext, validateTafsirVerseIndex, findTafsirAyahInIndex, extractTafsirPassage, validateQurtubiVerseIndex, findQurtubiAyahInIndex, extractQurtubiPassage } from "./core.mjs";
+import { validateSurahMetadata, validateAyahEditionResponse, buildAyahContext, validateTafsirVerseIndex, findTafsirAyahInIndex, extractTafsirPassage, validateQurtubiVerseIndex, findQurtubiAyahInIndex, extractQurtubiPassage, validateTabariVerseIndex, findTabariAyahInIndex, extractTabariPassage } from "./core.mjs";
 
 const $ = id => document.getElementById(id);
 const state = { surahs: [], ayahs: [], selectedSurah: null };
@@ -8,10 +8,12 @@ const TAFSIR_INDEX_URL = "../library/index/tafsir/ibn-kathir/verse-index.json";
 const TAFSIR_SOURCE_BASE = "../library/tafsir/ibn-kathir/";
 const QURTUBI_INDEX_URL = "../library/index/tafsir/al-qurtubi/verse-index.json";
 const QURTUBI_SOURCE_BASE = "../library/tafsir/al-qurtubi/";
+const TABARI_INDEX_URL = "../library/index/tafsir/al-tabari/verse-index.json";
+const TABARI_SOURCE_BASE = "../library/tafsir/al-tabari/";
 let tafsirIndexPromise = null;
-let qurtubiIndexPromise = null;
+let qurtubiIndexPromise = null;\nlet tabariIndexPromise = null;
 const tafsirPartCache = new Map();
-const qurtubiPartCache = new Map();
+const qurtubiPartCache = new Map();\nconst tabariPartCache = new Map();
 
 function setMessage(message, isError = false) {
   $("formMessage").textContent = message;
@@ -114,6 +116,76 @@ async function loadQurtubiPart(part) {
   }
   return qurtubiPartCache.get(part);
 }
+async function loadTabariIndex() {
+  if (!tabariIndexPromise) {
+    tabariIndexPromise = fetch(TABARI_INDEX_URL, { cache: "no-cache" }).then(async response => {
+      if (!response.ok) throw new Error(`Indeks al-Tabari gagal dimuat (HTTP ${response.status}).`);
+      return validateTabariVerseIndex(await response.json());
+    }).catch(error => { tabariIndexPromise = null; throw error; });
+  }
+  return tabariIndexPromise;
+}
+async function loadTabariPart(part) {
+  if (!/^part-\\d{2}\\.mARkdown$/.test(part)) throw new Error("Nama bagian al-Tabari tidak valid.");
+  if (!tabariPartCache.has(part)) {
+    const promise = fetch(TABARI_SOURCE_BASE + part, { cache: "force-cache" }).then(async response => {
+      if (!response.ok) throw new Error(`Berkas al-Tabari ${part} gagal dimuat (HTTP ${response.status}).`);
+      return response.text();
+    }).catch(error => { tabariPartCache.delete(part); throw error; });
+    tabariPartCache.set(part, promise);
+  }
+  return tabariPartCache.get(part);
+}
+function renderTabariCard(passage, matchCount) {
+  const root = $("tabariResults");
+  const card = document.createElement("article");
+  card.className = "tafsir-card";
+  const title = document.createElement("h3");
+  title.textContent = `QS ${passage.surahNumber} · ayat ${passage.ayahRange.start}${passage.ayahRange.end !== passage.ayahRange.start ? "–" + passage.ayahRange.end : ""}`;
+  const locator = document.createElement("p");
+  locator.className = "tafsir-locator";
+  locator.textContent = `Sumber: Al-Tabari · ${passage.sourcePart} · baris ${passage.sourceLocator.line} · tanpa penanda halaman · ${matchCount > 1 ? matchCount + " lokasi eksplisit ditemukan; menampilkan satu lokasi pertama." : "lokasi eksplisit"}`;
+  const excerpt = document.createElement("pre");
+  excerpt.className = "tafsir-arabic"; excerpt.lang = "ar"; excerpt.dir = "rtl"; excerpt.textContent = passage.excerpt;
+  const verification = document.createElement("p");
+  verification.className = "tafsir-verification";
+  verification.textContent = "Status sumber: OpenITI menandai versi ini tidak lengkap dan hanya memuat bagian komentar; edisi cetak tidak diidentifikasi dan nomor halaman tidak tersedia. Verifikasi ilmiah tetap diperlukan.";
+  card.append(title, locator, excerpt);
+  if (passage.truncated) {
+    const clipped = document.createElement("p");
+    clipped.className = "tafsir-verification";
+    clipped.textContent = "Kutipan dipotong pada batas tampilan 16.000 karakter.";
+    card.append(clipped);
+  }
+  card.append(verification); root.append(card);
+}
+async function showTabariForAyah(surah, ayahNumber) {
+  const stateNode = $("tabariState"), results = $("tabariResults");
+  stateNode.textContent = "Mencari lokasi sumber…"; stateNode.className = "status status-wait";
+  results.replaceChildren();
+  try {
+    const index = await loadTabariIndex();
+    const found = findTabariAyahInIndex(index, { surahNumber: surah.number, ayahNumber });
+    if (!found.matches.length) {
+      stateNode.textContent = "Belum ada heading ayat eksplisit";
+      const message = document.createElement("p"); message.className = "message";
+      message.textContent = "Indeks al-Tabari belum memiliki heading eksplisit untuk ayat ini. Sistem tidak menebak lokasi dari kutipan ayat di dalam paragraf.";
+      results.append(message); return;
+    }
+    const match = found.matches[0];
+    const source = await loadTabariPart(match.part);
+    const passage = extractTabariPassage(index, match, source);
+    renderTabariCard(passage, found.matches.length);
+    stateNode.textContent = found.matches.length > 1 ? `${found.matches.length} lokasi ditemukan` : "Lokasi sumber ditemukan";
+    stateNode.className = "status status-ok";
+  } catch (error) {
+    stateNode.textContent = "Sumber al-Tabari belum dapat dimuat";
+    const message = document.createElement("p"); message.className = "message error";
+    message.textContent = error.message || "Terjadi kesalahan saat mengambil sumber al-Tabari.";
+    results.append(message);
+  }
+}
+
 function renderQurtubiCard(passage, matchCount) {
   const root = $("qurtubiResults");
   const card = document.createElement("article");
