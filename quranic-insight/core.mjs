@@ -54,12 +54,12 @@ export function buildAyahContext(ayahs, focusNumber, radius) {
 function normalizeTafsirSurah(value) {
   return String(value ?? "")
     .normalize("NFC")
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/gu, "")
+    .replace(/[\u064B-\u065F\u0670\u0640]/gu, "")
     .replace(/[أإآٱ]/gu, "ا")
     .replace(/ؤ/gu, "و")
     .replace(/ئ/gu, "ي")
     .replace(/ة/gu, "ه")
-    .replace(/\\s+/gu, " ")
+    .replace(/\s+/gu, " ")
     .trim();
 }
 
@@ -73,7 +73,7 @@ export function validateTafsirVerseIndex(index) {
     throw new Error("Indeks tafsir belum mencakup seluruh bagian atau masih memiliki penanda belum terpetakan.");
   }
   for (const entry of index.entries) {
-    if (!/^part-\\d{2}\\.mARkdown$/.test(entry.part) ||
+    if (!/^part-\d{2}\.mARkdown$/.test(entry.part) ||
         !Number.isInteger(entry.offsetCodeUnits) || entry.offsetCodeUnits < 0 ||
         !Number.isInteger(entry.line) || entry.line < 1 ||
         !Number.isInteger(entry.ayahStart) || !Number.isInteger(entry.ayahEnd) ||
@@ -126,7 +126,7 @@ export function extractTafsirPassage(index, match, sourceText, { maxCharacters =
     .sort((a,b)=>a.offsetCodeUnits-b.offsetCodeUnits)[0];
   const end = next ? next.offsetCodeUnits : sourceText.length;
   const passage = sourceText.slice(match.offsetCodeUnits, Math.min(end, match.offsetCodeUnits+maxCharacters)).trim();
-  const pageMarkers = [...sourceText.slice(0,match.offsetCodeUnits).matchAll(/PageV\\d+P\\d+/gu)];
+  const pageMarkers = [...sourceText.slice(0,match.offsetCodeUnits).matchAll(/PageV\d+P\d+/gu)];
   const actualPage = pageMarkers.length ? pageMarkers.at(-1)[0] : null;
   return {
     sourceId: match.sourceId,
