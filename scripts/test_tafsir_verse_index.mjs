@@ -20,6 +20,7 @@ const sample = [
 const parsed = parseTafsirAnchors(sample, "part-01.mARkdown");
 assert.equal(parsed.entries.length, 10);
 assert.equal(parsed.entries[0].surahLabel, "البقره");
+assert.equal(parsed.entries[0].anchorType, "explicit-ayat-heading");
 assert.equal(parsed.entries[0].ayahStart, 97);
 assert.equal(parsed.entries[0].ayahEnd, 98);
 assert.equal(parsed.entries[0].pageMarker, "PageV01P003");
