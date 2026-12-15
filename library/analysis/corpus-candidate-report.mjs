@@ -1,6 +1,6 @@
 import { normalizeArabicToken, lookupArabicToken } from "./arabic-lexicon.mjs";
 
-const ARABIC_SURFACE = /[\\u0621-\\u064A\\u064B-\\u065F\\u0670\\u0640\\u066E-\\u06D3]+/gu;
+const ARABIC_SURFACE = /[\u0621-\u064A\u064B-\u065F\u0670\u0640\u066E-\u06D3]+/gu;
 
 /**
  * Build a corpus-grounded review queue for unknown Arabic forms.
@@ -47,7 +47,7 @@ export function buildCorpusCandidateReport(sourceRecords, lexiconIndex, {
         const end = Math.min(record.text.length, match.index + surface.length + contextRadius);
         source.examples.push({
           surface,
-          context: record.text.slice(start, end).replace(/\\s+/gu, " ").trim()
+          context: record.text.slice(start, end).replace(/\s+/gu, " ").trim()
         });
       }
     }
