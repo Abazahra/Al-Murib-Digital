@@ -84,7 +84,7 @@ async function loadTafsirIndex() {
   return tafsirIndexPromise;
 }
 async function loadTafsirPart(part) {
-  if (!/^part-\\d{2}\\.mARkdown$/.test(part)) throw new Error("Nama bagian sumber tidak valid.");
+  if (!/^part-\d{2}\.mARkdown$/.test(part)) throw new Error("Nama bagian sumber tidak valid.");
   if (!tafsirPartCache.has(part)) {
     const promise = fetch(TAFSIR_SOURCE_BASE + part, { cache: "force-cache" }).then(async response => {
       if (!response.ok) throw new Error(`Berkas sumber ${part} gagal dimuat (HTTP ${response.status}).`);
@@ -104,7 +104,7 @@ async function loadQurtubiIndex() {
   return qurtubiIndexPromise;
 }
 async function loadQurtubiPart(part) {
-  if (!/^part-\\d{2}\\.mARkdown$/.test(part)) throw new Error("Nama bagian al-Qurtubi tidak valid.");
+  if (!/^part-\d{2}\.mARkdown$/.test(part)) throw new Error("Nama bagian al-Qurtubi tidak valid.");
   if (!qurtubiPartCache.has(part)) {
     const promise = fetch(QURTUBI_SOURCE_BASE + part, { cache: "force-cache" }).then(async response => {
       if (!response.ok) throw new Error(`Berkas al-Qurtubi ${part} gagal dimuat (HTTP ${response.status}).`);
