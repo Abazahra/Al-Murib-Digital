@@ -224,7 +224,7 @@
             </div>
 
             <!-- Result Section -->
-            <div id="resultSection" class="hidden space-y-4">
+            <div id="resultSection" class="hidden space-y-4"><section class="bg-white border rounded-xl p-3"><label for="resultLearningMode" class="font-bold text-sm">Perspektif pembelajaran — tanpa analisis ulang</label><select id="resultLearningMode" class="w-full border rounded-lg p-2 mt-2"><option value="terpadu">Terpadu</option><option value="murib">Al-Mu’rib</option><option value="bayan">Al-Bayān</option></select><p id="perspectiveNote" class="text-xs mt-2"></p></section>
 
                 <!-- 1. Hasil Tasykil Lengkap & Terjemahan -->
                 <section class="bg-gradient-to-br from-emerald-900 to-emerald-950 text-white rounded-2xl p-4 shadow-md border border-emerald-800">
@@ -1169,9 +1169,9 @@
             // Teks harus sama persis agar analisis untuk susunan kata berbeda tidak tertukar.
             try {
                 const savedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-                const cached = savedHistory.find(item => item.rawText === rawText && item.data && item.data.learningVersion === 3 && item.data.learningMode === document.getElementById("learningMode").value && Array.isArray(item.data.words) && item.data.words.length >= countArabicWords(rawText) && (!Array.isArray(item.data.retrievedSources) || item.data.retrievedSources.length === 0 || (Array.isArray(item.data.retrievedSourceExplanations) && item.data.retrievedSourceExplanations.length >= item.data.retrievedSources.length)) && (!Array.isArray(item.data.tafsirReferences) || item.data.tafsirReferences.length === 0 || (Array.isArray(item.data.tafsirExplanations) && item.data.tafsirExplanations.length >= item.data.tafsirReferences.length)));
+                const cached = savedHistory.find(item => item.rawText === rawText && item.data && item.data.learningVersion === 4 && item.data.sharedComplete === true && Array.isArray(item.data.words) && item.data.words.length >= countArabicWords(rawText) && (!Array.isArray(item.data.retrievedSources) || item.data.retrievedSources.length === 0 || (Array.isArray(item.data.retrievedSourceExplanations) && item.data.retrievedSourceExplanations.length >= item.data.retrievedSources.length)) && (!Array.isArray(item.data.tafsirReferences) || item.data.tafsirReferences.length === 0 || (Array.isArray(item.data.tafsirExplanations) && item.data.tafsirExplanations.length >= item.data.tafsirReferences.length)));
                 if (cached) {
-                    analysisData = cached.data;
+                    analysisData = cached.data; analysisData.inputText=rawText;
                     selectedWordIndex = 0;
                     hideMessage();
                     renderResults();
@@ -1237,7 +1237,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
      * Maksud dan kandungan makna kata tersebut menurut para ulama ahli Tafsir (misal: Ibnu Katsir, Al-Qurthubi, Al-Jalalain) dan syarah Hadis (misal: Fathul Bari, Syarah An-Nawawi), beserta kutipan ayat Al-Qur'an atau potongan Hadis berharakat lengkap yang menggunakan kata/akar kata serupa jika relevan.
      * Peristiwa yang berkaitan (Asbabun Nuzul, Asbabul Wurud, atau kisah Sirah Nabawiyah/sejarah Islam) jika lafaz atau kalimat tersebut merujuk pada suatu peristiwa bersejarah. Jika merupakan lafaz umum tanpa peristiwa khusus, jelaskan konteks historis penggunaannya secara ringkas.
 5. Susun NARASI KESELURUHAN yang membahas kalimat sebagai satu kesatuan, bukan mengulang analisis kata satu per satu. Hubungkan terjemahan dan pesan kalimat, jenis serta susunan jumlah, hubungan unsur Nahwu dan I'rab, pola Sharaf kata-kata penting, sisi Balaghah, serta konteks Tafsir/Hadis bila relevan. Uraikan alur pemahaman secara runtut dan mudah dipahami. Jangan mengada-adakan dalil, sebab nuzul, hadis, atau rujukan; nyatakan jika tidak ada konteks khusus yang dapat dipastikan.\n\nJika blok RUJUKAN KITAB FIKIH HASIL PENCARIAN disediakan, nilai relevansi setiap kutipan terhadap pertanyaan secara substantif, bukan hanya karena ada kata yang sama. Gunakan hanya kutipan yang benar-benar membahas masalah yang ditanyakan; jika hubungannya lemah atau hanya menyebut istilah, katakan bahwa kutipan belum cukup untuk menjawab. Sajikan setiap kitab dan mazhab secara terpisah; jangan menyatukan pendapat atau menyimpulkan adanya perbedaan mazhab tanpa bukti dari kutipan yang tersedia. Kutipan sumber harus dipisahkan dari penjelasan Anda. Jangan menyebut kitab sebagai rujukan jika tidak ada kutipan yang ditemukan. Hasil pencarian bukan fatwa atau tarjih. Untuk Nahwu, Sharaf, Balaghah, Tafsir, dan Hadis, jangan membuat kutipan Arab, nomor bait, bab, halaman, atau atribusi kitab seolah-olah telah diperiksa jika sumber aslinya tidak disediakan dalam konteks. Nyatakan bahwa rujukan teks belum tersedia untuk diverifikasi.\n\nPENTING UNTUK PEMBACA AWAM: Untuk SETIAP kutipan dalam blok RUJUKAN KITAB FIKIH HASIL PENCARIAN, berikan (1) terjemahan bahasa Indonesia yang setia pada seluruh kutipan, (2) penjelasan sederhana tentang maksud kutipan dalam konteks masalah, dan (3) hubungan atau batas relevansinya terhadap pertanyaan. Jangan hanya menampilkan Arab. Jangan meringkas terjemahan sampai kehilangan maksud. Jika kutipan terlalu panjang, terjemahkan per paragraf secara berurutan. Jangan menambahkan isi yang tidak terdapat dalam kutipan. Bedakan tegas: teks Arab adalah sumber asli; terjemahan dan penjelasan adalah bantuan AI, bukan perkataan pengarang. Jika tidak mampu menerjemahkan dengan yakin, nyatakan bagian yang belum jelas dan jangan mengarang.\n\nPENTING UNTUK PEMBACA AWAM — RUJUKAN TAFSIR TERAMBIL: Untuk SETIAP kutipan pada blok RUJUKAN TAFSIR TERAMBIL, berikan (1) terjemahan Bahasa Indonesia yang setia pada isi kutipan, (2) penjelasan dengan bahasa sehari-hari yang menerangkan apa yang sedang dijelaskan oleh mufasir terkait, (3) hubungan kutipan dengan ayat atau teks yang sedang dianalisis, dan (4) batas kesimpulan jika kutipan hanya cocok pada beberapa istilah atau tidak langsung membahas ayat yang sama. Jangan hanya menampilkan teks Arab. Terjemahkan isi kutipan secara berurutan; jangan menghilangkan bagian penting. Jangan mengarang asbabun nuzul, hadis, nama tokoh, atau kesimpulan yang tidak ada dalam kutipan. Jika kutipan tidak cukup jelas atau terlalu rusak untuk diterjemahkan, nyatakan bagian yang belum jelas. Tegaskan bahwa teks Arab adalah sumber asli, sedangkan terjemahan dan penjelasan merupakan bantuan AI, bukan kata-kata asli mufasir.\n\nTambahkan properti retrievedSourceExplanations berupa daftar objek untuk setiap rujukan fikih yang diberikan, dengan sourceIndex (indeks mulai 0 sesuai urutan kutipan), translation (terjemahan Indonesia lengkap), plainExplanation (penjelasan awam), dan relevance (seberapa jauh kutipan menjawab pertanyaan). Tambahkan pula properti retrievedTafsirExplanations berupa daftar objek untuk setiap kutipan tafsir yang diberikan dengan bentuk yang sama: sourceIndex, translation, plainExplanation, relevance.`;
-            const selectedLearningMode = document.getElementById('learningMode').value;
+            const selectedLearningMode = 'terpadu';
             const alBayanInstruction = `METODE AL-BAYAN: Untuk teks yang dapat diidentifikasi sebagai ayat Al-Qur'an, susun pembahasan terpadu dalam overallNarrative dengan urutan: intisari maksud; identifikasi surah dan ayat (nyatakan ketidakpastian); munasabah ayat sebelum dan sesudah; munasabah surah jika relevan; i'jaz lughawi dan alasan pemilihan lafaz dibanding alternatif yang masuk akal; hubungan Nahwu, Sharaf, Ma'ani, Bayan dan Badi'; konteks historis yang dapat dipastikan; tafsir komparatif berdasarkan kutipan yang tersedia; kontekstualisasi dan tadabbur; terakhir narasi sintesis. Bedakan fakta sumber, inferensi linguistik dan refleksi. Jangan mengarang konteks, kutipan atau atribusi. Untuk teks non-Qur'an pertahankan analisis lama dan jangan memaksakan munasabah atau asbabun nuzul. Pada kelompok kata terakhir, susun narasi untuk seluruh konteks, bukan hanya kelompok terakhir.`;
             const payload = {
                 contents: [{
@@ -1372,7 +1372,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                     overallNarrative: segmentResults.map(item => item.overallNarrative || '').filter(Boolean).join('\n\n') || 'Narasi belum tersedia.',
                     words: segmentResults.flatMap(item => Array.isArray(item.words) ? item.words : [])
                 };
-                analysisData.learningVersion=3; analysisData.learningMode=selectedLearningMode;
+                analysisData.learningVersion=4; analysisData.learningMode=selectedLearningMode; analysisData.inputText=rawText; analysisData.languageNarrative=analysisData.overallNarrative; analysisData.verseStatus=verseIdentity.status;
                 if (analysisData.learningMode !== 'murib' && ['exact','partial'].includes(verseIdentity.status)) {
                     document.querySelector('#loadingState h3').textContent = 'Menyusun pembahasan Al-Bayān...';
                     try {
@@ -1406,6 +1406,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                 analysisData.tafsirRetrievalSearched = Boolean(tafsirRetrieval.searched);
                 analysisData.tafsirRetrievalNote = tafsirRetrieval.note || '';
                 selectedWordIndex = 0;
+                analysisData.sharedComplete=analysisData.bayanComplete===true || verseIdentity.status==='not-found';
                 saveToHistory(rawText, analysisData);
                 renderResults();
 
@@ -1427,14 +1428,31 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
         }
 
         // Render Hasil Keseluruhan
+        function changePerspective(mode) {
+            document.getElementById('learningMode').value=mode;
+            document.getElementById('resultLearningMode').value=mode;
+            if(analysisInProgress || !analysisData || document.getElementById('resultSection').classList.contains('hidden'))return;
+            if(analysisData.inputText && analysisData.inputText!==document.getElementById('arabicInput').value.trim())return;
+            renderResults();
+        }
+        document.getElementById('learningMode').addEventListener('change',e=>changePerspective(e.target.value));
+        document.getElementById('resultLearningMode').addEventListener('change',e=>changePerspective(e.target.value));
         function renderResults() {
             if (!analysisData || !analysisData.words || analysisData.words.length === 0) return;
 
+            const mode=document.getElementById('learningMode').value;
+            document.getElementById('resultLearningMode').value=mode;
+            const complete=analysisData.bayanComplete && Array.isArray(analysisData.bayanSections);
+            const focusBayan=mode==='bayan' && complete;
+            document.getElementById('wordDetailPanel').classList.toggle('hidden',focusBayan);
+            document.getElementById('summaryMobileList').closest('section').classList.toggle('hidden',focusBayan);
+            document.getElementById('perspectiveNote').textContent=complete?'Hasil bersama tersedia. Berpindah metode tidak memakai kuota AI.':mode==='murib'?'Analisis kebahasaan tersedia.':'Kajian Al-Bayān lengkap belum tersedia untuk hasil ini; tidak ada permintaan AI otomatis.';
+            document.querySelector('#overallNarrativePanel h3').textContent=mode==='murib'?'Kesimpulan kebahasaan':'Narasi Keseluruhan — Al-Bayān';
             // 1. Terjemahan & Struktur Kalimat
             document.getElementById('translationText').textContent = analysisData.translation;
             document.getElementById('sentenceTypeText').textContent = analysisData.sentenceType;
-            const narrativePanel=document.getElementById('overallNarrativeText'); narrativePanel.textContent=analysisData.overallNarrative || 'Narasi keseluruhan belum tersedia pada hasil analisis ini.';
-            if(analysisData.bayanComplete && Array.isArray(analysisData.bayanSections)){narrativePanel.replaceChildren(); for(const part of analysisData.bayanSections){const section=document.createElement('section');section.className='border rounded-xl p-3 mb-3 bg-white';const h=document.createElement('h4');h.className='font-bold text-emerald-900 mb-2';h.textContent=part.title;const p=document.createElement('p');p.textContent=part.text;section.append(h,p);narrativePanel.append(section);}}
+            const narrativePanel=document.getElementById('overallNarrativeText'); narrativePanel.textContent=(mode==='murib' ? (analysisData.languageNarrative || (complete?'Kesimpulan kebahasaan terpisah belum tersedia pada riwayat lama.':analysisData.overallNarrative)) : analysisData.overallNarrative) || 'Narasi keseluruhan belum tersedia pada hasil analisis ini.';
+            if(mode!=='murib' && complete){narrativePanel.replaceChildren(); for(const part of analysisData.bayanSections){if(focusBayan && part.title.startsWith('Nahwu,'))continue;const section=document.createElement('section');section.className='border rounded-xl p-3 mb-3 bg-white';const h=document.createElement('h4');h.className='font-bold text-emerald-900 mb-2';h.textContent=part.title;const p=document.createElement('p');p.textContent=part.text;section.append(h,p);narrativePanel.append(section);}}
 
             // 2. Render Kata-Kata Interaktif
             const wordsContainer = document.getElementById('interactiveWordsContainer');
