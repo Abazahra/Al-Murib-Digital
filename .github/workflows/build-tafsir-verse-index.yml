@@ -1,0 +1,58 @@
+name: Build and audit Tafsir Ibn Kathir verse index
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fiqh-import-preparation
+    paths:
+      - 'library/tafsir/ibn-kathir/**'
+      - 'library/analysis/tafsir-verse-index.mjs'
+      - 'library/analysis/tafsir-search.mjs'
+      - 'scripts/audit_tafsir_source.mjs'
+      - 'scripts/audit_tafsir_verse_index.mjs'
+      - 'scripts/test_tafsir_verse_index.mjs'
+      - '.github/workflows/build-tafsir-verse-index.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tafsir-verse-index-preparation
+  cancel-in-progress: false
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preparation branch only
+        uses: actions/checkout@v4
+        with:
+          ref: fiqh-import-preparation
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Audit source files and UTF-8 integrity
+        run: node scripts/audit_tafsir_source.mjs
+
+      - name: Test explicit source-heading parser
+        run: node scripts/test_tafsir_verse_index.mjs
+
+      - name: Build verse locator index
+        run: node library/analysis/tafsir-verse-index.mjs
+
+      - name: Audit verse locators against Quran metadata
+        run: node scripts/audit_tafsir_verse_index.mjs
+
+      - name: Upload review artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tafsir-ibn-kathir-verse-index-review
+          path: library/index/tafsir/ibn-kathir/verse-index.json
+          if-no-files-found: warn
+          retention-days: 14
