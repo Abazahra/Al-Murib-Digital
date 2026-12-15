@@ -1,15 +1,15 @@
 name: Live Al-Bayan browser test
 on:
   push:
-    branches: [feat/al-bayan-unified, feat/v2-learning-experience, feat/deeper-bayan-method, feat/shared-study-perspectives]
-    paths: ['.github/workflows/live-al-bayan.yml']
+    branches: [feat/al-bayan-unified, feat/v2-learning-experience, feat/deeper-bayan-method, feat/shared-study-perspectives, feat/adaptive-bayan-text-study]
+    paths: ['.github/workflows/live-al-bayan.yml', 'index.html']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,7 +25,7 @@ jobs:
           import assert from 'node:assert/strict';
           const browser=await chromium.launch({headless:true});
           try {
-            const page=await browser.newPage({viewport:{width:390,height:844}});
+            const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
             page.on('console',m=>console.log('BROWSER',m.type(),m.text().slice(0,500)));
             page.on('requestfailed',r=>console.log('REQUEST FAILED',r.url().split('?')[0],r.failure()?.errorText));
             page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
@@ -41,6 +41,7 @@ jobs:
             await page.goto('https://abazahra.github.io/Al-Murib-Digital/index.html',{waitUntil:'domcontentloaded'});
             assert.ok((await page.locator('header').innerText()).includes('Created by: Q-Yuz'));
             assert.ok((await page.locator('header').innerText()).includes('Version 2.0'));
+            assert.ok((await page.locator('#learningMode').innerText()).includes('Kajian Makna & Hikmah'));
             await page.evaluate(()=>switchAppTab('quran'));
             await page.waitForFunction(()=>document.querySelector('#quranSurahSelect')?.options.length===114);
             await page.locator('#quranSurahSelect').selectOption('6');
@@ -69,6 +70,26 @@ jobs:
             assert.ok(!(await page.locator('#wordDetailPanel').isVisible()));
             assert.equal(aiRequests,before,'Switching perspectives must not call AI');
             assert.ok(!narrative.includes('Sintesis Al-Bayān belum berhasil'));
+            for(const [kind,input] of [['hadis','إنما الأعمال بالنيات'],['qaul','اليقين لا يزول بالشك']]){
+              const prior=synthesisCalls;
+              await page.goto('https://abazahra.github.io/Al-Murib-Digital/index.html?adaptive='+kind,{waitUntil:'domcontentloaded'});
+              assert.ok((await page.locator('#learningMode').innerText()).includes('Kajian Makna & Hikmah'), 'Branch HTML must remain active for '+kind);
+              await page.evaluate(()=>switchAppTab('analyze'));
+              await page.locator('#arabicInput').fill(input);
+              await page.locator('#learningMode').selectOption('bayan');
+              await page.evaluate(()=>{analyzeText();});
+              await page.waitForFunction(()=>!document.querySelector('#resultSection').classList.contains('hidden') || document.body.innerText.includes('Gagal memproses melalui server AI:'),{},{timeout:300000});
+              assert.ok(await page.locator('#resultSection').isVisible(),kind);
+              assert.equal(synthesisCalls,prior+1,kind+' synthesis');
+              const result=await page.locator('#overallNarrativeText').innerText();
+              for(const title of ['Maksud utama teks','Konteks historis dan status atribusi','Kajian syarah, sumber dan argumentasi','Hikmah dan dasar penarikan hikmah'])assert.ok(result.includes(title),kind+' '+title);
+              assert.ok(!result.includes('Munasabah ayat dan surah'));
+              console.log('ADAPTIVE '+kind,result);
+              const requests=aiRequests;
+              await page.locator('#resultLearningMode').selectOption('terpadu');
+              assert.equal(await page.locator('#overallNarrativeText section').count(),13);
+              assert.equal(aiRequests,requests);
+            }
             await page.screenshot({path:'/tmp/al-bayan-live.png',fullPage:true});
           } finally {
             const p=browser.contexts()[0]?.pages()[0];
