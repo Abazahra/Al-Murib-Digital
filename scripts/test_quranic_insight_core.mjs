@@ -57,7 +57,7 @@ for (const entry of realIndex.entries) {
   const sourceText = realSources.get(entry.part);
   assert.ok(sourceText, `Missing source part: ${entry.part}`);
   assert.ok(sourceText.slice(entry.offsetCodeUnits).startsWith("#"), `Invalid source offset: ${entry.part} line ${entry.line}`);
-  assert.equal(sourceText.slice(0, entry.offsetCodeUnits).split("\\n").length, entry.line,
+  assert.equal(sourceText.slice(0, entry.offsetCodeUnits).split("\n").length, entry.line,
     `Source line mismatch: ${entry.part} line ${entry.line}`);
 }
 for (const [surahNumber, ayahNumber] of [[1,1],[1,7],[2,1],[2,255],[112,1],[114,1],[114,6]]) {
