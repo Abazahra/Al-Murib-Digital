@@ -21,3 +21,17 @@ assert.equal(context[0].isFocus,true);
 assert.equal(context[1].isFocus,false);
 assert.throws(()=>buildAyahContext(ayahs,9,1),/tidak ditemukan/);
 console.log("Qur'anic Insight core tests passed.");
+
+import { validateTafsirVerseIndex, findTafsirAyahInIndex, extractTafsirPassage } from "../quranic-insight/core.mjs";
+const source = "# > الآيات (الفاتحة 1) <\\nتفسير البسملة\\nPageV01P002\\n# > الآيات (الفاتحة 2) <\\nتفسير الحمد";
+const entry1 = {sourceId:"0774IbnKathir.TafsirQuran.JK000161-ara2",part:"part-01.mARkdown",line:1,offsetCodeUnits:0,pageMarker:"PageV01P001",surahLabel:"الفاتحة",ayahStart:1,ayahEnd:1,anchorType:"explicit-ayat-heading",verification:"explicit-source-heading"};
+const entry2 = {...entry1,line:4,offsetCodeUnits:source.indexOf("# > الآيات (الفاتحة 2) <"),ayahStart:2};
+const mockIndex = {schemaVersion:1,source:{id:"0774IbnKathir.TafsirQuran.JK000161-ara2"},parts:Array.from({length:18},(_,i)=>({name:`part-${String(i+1).padStart(2,"0")}.mARkdown`})),coverage:{parts:18,unresolvedAnchorCandidates:0},entries:[entry1,entry2]};
+assert.equal(validateTafsirVerseIndex(mockIndex),mockIndex);
+assert.equal(findTafsirAyahInIndex(mockIndex,{surahArabicName:"الفَاتِحَة",ayahNumber:1}).matches.length,1);
+assert.equal(findTafsirAyahInIndex(mockIndex,{surahArabicName:"الفاتحة",ayahNumber:3}).status,"not-indexed");
+const passage=extractTafsirPassage(mockIndex,entry1,source);
+assert.match(passage.excerpt,/تفسير البسملة/);
+assert.equal(passage.ayahRange.start,1);
+assert.throws(()=>extractTafsirPassage(mockIndex,entry1,"teks lain"),/Offset lokasi/);
+console.log("Qur'anic Insight Tafsir bridge tests passed.");
