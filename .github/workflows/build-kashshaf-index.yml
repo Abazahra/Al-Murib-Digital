@@ -38,6 +38,26 @@ jobs:
           cp /tmp/kashshaf/source.mARkdown library/tafsir/al-kashshaf/source.mARkdown
           curl --fail --location --retry 3 --retry-delay 2 "$BASE.yml" --output library/tafsir/al-kashshaf/source-version.yml
 
+      - name: Validate verified source metadata and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          p = Path("library/tafsir/al-kashshaf/source.mARkdown")
+          raw = p.read_bytes()
+          digest = hashlib.sha256(raw).hexdigest()
+          yml = Path("library/tafsir/al-kashshaf/source-version.yml").read_text(encoding="utf-8")
+          registry = json.loads(Path("library/sources.json").read_text(encoding="utf-8"))
+          entry = next(x for x in registry["sources"] if x.get("id") == "tafsir-al-kashshaf-openiti-jk001496-ara1")
+          assert entry["verification_status"] == "verified_open"
+          assert entry["redistribution_allowed"] is True and entry["commercial_use_allowed"] is False
+          assert digest == entry["text_checksum_sha256"], "Source checksum does not match verified registry"
+          assert "0538JarAllahZamakhshari.Kashshaf.JK001496-ara1" in yml
+          print(f"VERIFIED source bytes={len(raw)} SHA-256={digest}")
+          PY
+
       - name: Build Al-Kashshaf index
         run: python3 scripts/build_kashshaf_index.py
 
