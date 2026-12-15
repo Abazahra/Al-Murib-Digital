@@ -60,7 +60,7 @@ jobs:
           assert.equal(r.ayah,2);
           assert.equal(r.previous.number,1);
           assert.equal(r.next.number,3);
-          const exact=identifyVerseIn(data,data.surahs[102].ayahs[1].text);
+          const exact=identifyVerseIn(data,'إن الإنسان لفي خسر'); console.log('IMLAI',exact);
           assert.equal(exact.surah,103);
           assert.equal(exact.ayah,2);
           assert.equal(identifyVerseIn(data,'ضرب زيد عمرا').status,'not-found');
