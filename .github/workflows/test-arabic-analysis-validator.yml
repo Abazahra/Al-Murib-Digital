@@ -24,6 +24,8 @@ on:
       - 'library/analysis/arabic-weak-mood-observer.mjs'
       - 'library/analysis/arabic-lexicon.mjs'
       - 'library/analysis/arabic-function-words.mjs'
+      - 'library/analysis/arabic-corpus-lexemes.mjs'
+      - 'scripts/test_arabic_corpus_lexemes.mjs'
       - 'scripts/test_arabic_function_words.mjs'
       - 'library/analysis/arabic-candidate-miner.mjs'
       - 'library/analysis/corpus-candidate-report.mjs'
@@ -97,6 +99,8 @@ jobs:
         run: node scripts/test_arabic_candidate_miner.mjs
       - name: Validate curated Arabic function-word inventory
         run: node scripts/test_arabic_function_words.mjs
+      - name: Validate corpus-observed Arabic surface lexemes
+        run: node scripts/test_arabic_corpus_lexemes.mjs
       - name: Validate source-context corpus candidate report
         run: node scripts/test_corpus_candidate_report.mjs
       - name: Validate source-grounded tafsir evidence schema
