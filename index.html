@@ -1752,8 +1752,24 @@ async function indexedFind(text,query,manifest){
  }catch(e){indexLoading=null;return {hits:find(text,query),mode:'teks lengkap (cadangan)'};}
 }
 let indexLoading;
+async function searchWithFragments(text,query,manifest){
+ const exact=await indexedFind(text,query,manifest);
+ if(exact.hits.length)return exact;
+ const words=norm(query);
+ if(words.length<4)return exact;
+ const fragments=[];
+ for(let i=0;i+3<=words.length;i+=2)fragments.push(words.slice(i,i+3).join(' '));
+ const hits=[];
+ for(const fragment of fragments.slice(0,8)){
+  for(const h of find(text,fragment).slice(0,3)){
+   if(!hits.some(x=>Math.abs(x.start-h.start)<180))hits.push({...h,fragment});
+  }
+  if(hits.length>=20)break;
+ }
+ return {hits:hits.slice(0,20),mode:hits.length?'kecocokan potongan ayat (bukan verifikasi tafsir ayat)':'tidak ditemukan'};
+}
 const form=document.querySelector('#kashshafSearch'),status=document.querySelector('#kashshafStatus'),results=document.querySelector('#kashshafResults');
-form.addEventListener('submit',async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;results.replaceChildren();status.textContent='Memuat dan memeriksa sumber…';try{const {text,manifest}=await (loading??=load());const t=performance.now(),{hits,mode}=await indexedFind(text,document.querySelector('#kashshafQuery').value,manifest);status.textContent=hits.length+' hasil (maksimum 20) · '+Math.round(performance.now()-t)+' ms · '+mode;const pages=[...text.matchAll(/PageV\d+P\d+/g)];for(const h of hits){const article=document.createElement('article'),quote=document.createElement('blockquote'),meta=document.createElement('small');quote.dir='rtl';quote.textContent=text.slice(Math.max(0,h.start-180),h.end+180);const before=pages.findLast(p=>p.index+p[0].length<=h.start),after=pages.find(p=>p.index>=h.start);meta.textContent='Penanda sumber sebelum/sesudah: '+(before?.[0]??'—')+' / '+(after?.[0]??'—')+' · '+manifest.source_uri;article.append(quote,meta);results.append(article)}}catch(err){loading=null;status.textContent='Gagal: '+err.message}finally{button.disabled=false}});
+form.addEventListener('submit',async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;results.replaceChildren();status.textContent='Memuat dan memeriksa sumber…';try{const {text,manifest}=await (loading??=load());const t=performance.now(),{hits,mode}=await searchWithFragments(text,document.querySelector('#kashshafQuery').value,manifest);status.textContent=hits.length+' hasil (maksimum 20) · '+Math.round(performance.now()-t)+' ms · '+mode;const pages=[...text.matchAll(/PageV\d+P\d+/g)];for(const h of hits){const article=document.createElement('article'),quote=document.createElement('blockquote'),meta=document.createElement('small');quote.dir='rtl';quote.textContent=text.slice(Math.max(0,h.start-180),h.end+180);const before=pages.findLast(p=>p.index+p[0].length<=h.start),after=pages.find(p=>p.index>=h.start);meta.textContent=(h.fragment?'Potongan cocok: '+h.fragment+' · ':'')+'Penanda sumber sebelum/sesudah: '+(before?.[0]??'—')+' / '+(after?.[0]??'—')+' · '+manifest.source_uri;article.append(quote,meta);results.append(article)}}catch(err){loading=null;status.textContent='Gagal: '+err.message}finally{button.disabled=false}});
 
 </script>
 </body>
