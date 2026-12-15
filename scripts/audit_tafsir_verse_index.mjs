@@ -7,6 +7,9 @@ function normalizeSurah(value) {
     .replace(/ms\d+/gu, "")
     .replace(/[\u064B-\u065F\u0670\u0640]/gu, "")
     .replace(/[أإآٱ]/gu, "ا")
+    .replace(/ؤ/gu, "و")
+    .replace(/ئ/gu, "ي")
+    .replace(/المنافقين/gu, "المنافقون")
     .replace(/ة/gu, "ه")
     .replace(/\s+/gu, " ")
     .trim();
@@ -57,6 +60,8 @@ for (const [key, entries] of groups) {
   pairedMarkers++;
   if (entries[0].anchorType === entries[1].anchorType) repeatedSameType++;
 }
+if (labels.size !== 114) throw new Error("Label surah ternormalisasi bukan 114: " + labels.size);
+
 const report = {
   sourceId: index.source?.id,
   sourceParts: index.parts.length,
