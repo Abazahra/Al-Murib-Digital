@@ -31,7 +31,7 @@ try {
   assert.equal(found.matches[0].anchorType, "explicit-ayat-heading");
   const passage = readTafsirPassage(index, found.matches[0], folder);
   assert.match(passage.excerpt, /هذا نَصُّ التَّفْسِيرِ الأول/);
-  assert.match(passage.excerpt, /# \\| البقرة : \\( 97 - 98 \\)/);
+  assert.ok(passage.excerpt.includes("# | البقرة : ( 97 - 98 )"));
   assert.doesNotMatch(passage.excerpt, /هذا نص التفسير الثاني/);
   assert.equal(passage.sourceLocator.pageMarker, "PageV01P003");
   const phraseHits = searchTafsirPhrase(folder, "نص التفسير الأول");
