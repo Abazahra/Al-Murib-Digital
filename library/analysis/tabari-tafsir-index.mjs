@@ -3,13 +3,13 @@ import path from "node:path";
 
 // Index only explicit verse-range headings. Never infer locations from quoted ayat.
 const SOURCE_ID = "0310Tabari.JamicBayan.Tafsir01001-ara1";
-const PART_PATTERN = /^part-(\\d{2})\\.mARkdown$/u;
-const HEADING_PATTERN = /^### \\|\\| \\[(?<surah>\\d+)\\.(?<start>\\d+)(?:-(?<end>\\d+))?\\](?:\\s+ms\\d+)?$/u;
+const PART_PATTERN = /^part-(\d{2})\.mARkdown$/u;
+const HEADING_PATTERN = /^### \|\| \[(?<surah>\d+)\.(?<start>\d+)(?:-(?<end>\d+))?\](?:\s+ms\d+)?$/u;
 
 export function parseTabariPart(text, part) {
   const entries = [], unresolved = [];
   let offset = 0, line = 0;
-  for (const row of text.split("\\n")) {
+  for (const row of text.split("\n")) {
     line++;
     if (row.startsWith("### ||")) {
       const match = row.match(HEADING_PATTERN);
