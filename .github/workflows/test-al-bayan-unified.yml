@@ -1,7 +1,7 @@
 name: Test unified Al-Bayan
 on:
   push:
-    branches: [feat/al-bayan-unified, feat/v2-learning-experience]
+    branches: [feat/al-bayan-unified, feat/v2-learning-experience, fix/quran-basmalah-all-surahs]
   workflow_dispatch:
 permissions:
   contents: read
@@ -54,6 +54,20 @@ jobs:
           import {loadQuran} from './library/quran/reader.mjs';
           import {identifyVerseIn,normalizeVerse} from './library/quran/identify.mjs';
           const data=await loadQuran();
+          const raw=await (await fetch('https://cdn.jsdelivr.net/gh/mjmirza/quran-dataset@main/data/quran.json')).json();
+          const {removeTashkeel}=await import('./library/quran/reader.mjs');
+          const prefix=/^بسم\s+[اٱ]لله\s+[اٱ]لرحم[ا]?ن\s+[اٱ]لرحيم(?:\s+|$)/u;
+          for(const surah of data.surahs){
+            const original=raw.surahs.find(s=>s.number===surah.number);
+            assert.equal(surah.ayahs.length,original.ayahs.length);
+            for(const [i,a] of surah.ayahs.entries()){
+              const before=removeTashkeel(original.ayahs[i].text);
+              assert.equal(a.number,original.ayahs[i].number);
+              assert.equal(a.text,i===0&&surah.number!==1&&surah.number!==9?before.replace(prefix,''):before);
+              if(i===0&&surah.number!==1&&surah.number!==9)assert.ok(!prefix.test(a.text),'Duplicate basmalah surah '+surah.number);
+            }
+          }
+          console.log('All 114 surahs and 6236 verses checked');
           const {verseDisplayText}=await import('./library/quran/reader.mjs');
           assert.equal(verseDisplayText('بسم الله الرحمن الرحيم الحمد لله',6,1),'الحمد لله');
           assert.equal(verseDisplayText('بسم الله الرحمن الرحيم',1,1),'بسم الله الرحمن الرحيم');

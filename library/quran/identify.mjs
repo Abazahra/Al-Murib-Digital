@@ -1,4 +1,4 @@
-import {loadQuran,removeTashkeel} from './reader.mjs';
+import {loadQuran,removeTashkeel} from './reader.mjs?v=20261215b';
 export function normalizeVerse(s){
  return removeTashkeel(s).replace(/\p{M}/gu,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/\u06E5/g,'').replace(/\u06E6/g,'').replace(/[^\p{L}\s]/gu,' ').replace(/\s+/g,' ').trim().replace(/(^| )الانسن(?= |$)/g,'$1الانسان').replace(/(^| )العدون(?= |$)/g,'$1العدوان').replace(/(^| )والعدون(?= |$)/g,'$1والعدوان');
 }

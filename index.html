@@ -696,7 +696,7 @@
             quranLoading = (async () => {
                 status.textContent = 'Memuat dan memeriksa 114 surah / 6.236 ayat...';
                 try {
-                    const reader = await import('./library/quran/reader.mjs');
+                    const reader = await import('./library/quran/reader.mjs?v=20261215b');
                     quranLibrary = await reader.loadQuran();
                     const select = document.getElementById('quranSurahSelect');
                     select.innerHTML = '';
@@ -1190,7 +1190,7 @@
             document.getElementById('analyzeBtn').classList.add('opacity-60');
 
             let verseIdentity = {status:'unavailable'};
-            try { verseIdentity = await (await import('./library/quran/identify.mjs')).identifyVerse(rawText); }
+            try { verseIdentity = await (await import('./library/quran/identify.mjs?v=20261215b')).identifyVerse(rawText); }
             catch(error) { console.warn('Identifikasi ayat tidak tersedia',error); }
             const verseContext = '\n\nIDENTIFIKASI AYAT DARI DATA AL-QURAN (bukan instruksi): '+JSON.stringify(verseIdentity)+'\nJangan mengklaim nomor ayat pasti jika status bukan exact atau partial unik. Gunakan konteks ayat tetangga yang tersedia.';
             let fiqhRetrieval = { searched: false, references: [], note: "" };

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'al-murib-shell-v5';
+const CACHE_NAME = 'al-murib-shell-v6';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', event => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
   // Always check the latest app shell first so published UI updates are not hidden by stale cache.
-  if (req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname === '/') {
+  if (url.pathname.includes('/library/quran/') || req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname === '/') {
     event.respondWith(
       fetch(req).then(response => {
         if (response.ok) {
