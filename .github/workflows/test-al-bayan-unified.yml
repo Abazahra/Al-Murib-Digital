@@ -1,7 +1,7 @@
 name: Test unified Al-Bayan
 on:
   push:
-    branches: [feat/al-bayan-unified, feat/v2-learning-experience, fix/quran-basmalah-all-surahs]
+    branches: [feat/al-bayan-unified, feat/v2-learning-experience, fix/quran-basmalah-all-surahs, feat/deeper-bayan-method]
   workflow_dispatch:
 permissions:
   contents: read
