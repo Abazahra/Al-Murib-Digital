@@ -139,3 +139,67 @@ export function extractTafsirPassage(index, match, sourceText, { maxCharacters =
     verification: "explicit-source-heading; quotation-and-semantic-match-review-required"
   };
 }
+
+
+export function validateQurtubiVerseIndex(index) {
+  if (!index || index.schemaVersion !== 1 || !Array.isArray(index.entries) ||
+      !Array.isArray(index.parts) ||
+      index.source?.id !== "0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Tafsir01005-ara1") {
+    throw new TypeError("Indeks Tafsir al-Qurtubi tidak valid atau tidak didukung.");
+  }
+  if (index.parts.length !== 28 || index.coverage?.parts !== 28 ||
+      index.coverage?.unresolvedAnchorCandidates !== 0 || index.coverage?.pageMarkers !== 0) {
+    throw new Error("Indeks al-Qurtubi belum lolos pemeriksaan struktur sumber.");
+  }
+  for (const entry of index.entries) {
+    if (!/^part-\\d{2}\\.mARkdown$/.test(entry.part) ||
+        !Number.isInteger(entry.offsetCodeUnits) || entry.offsetCodeUnits < 0 ||
+        !Number.isInteger(entry.line) || entry.line < 1 ||
+        !Number.isInteger(entry.surahNumber) || entry.surahNumber < 1 || entry.surahNumber > 114 ||
+        !Number.isInteger(entry.ayahStart) || !Number.isInteger(entry.ayahEnd) ||
+        entry.ayahStart < 1 || entry.ayahEnd < entry.ayahStart) {
+      throw new Error("Ditemukan lokasi tafsir al-Qurtubi yang tidak lengkap.");
+    }
+  }
+  return index;
+}
+
+export function findQurtubiAyahInIndex(index, { surahNumber, ayahNumber }) {
+  validateQurtubiVerseIndex(index);
+  if (!Number.isInteger(surahNumber) || surahNumber < 1 || surahNumber > 114 ||
+      !Number.isInteger(ayahNumber) || ayahNumber < 1) {
+    throw new TypeError("Nomor surah atau ayat untuk pencarian al-Qurtubi tidak valid.");
+  }
+  const matches = index.entries.filter(entry =>
+    entry.surahNumber === surahNumber &&
+    ayahNumber >= entry.ayahStart && ayahNumber <= entry.ayahEnd
+  ).sort((a,b)=>a.part.localeCompare(b.part)||a.offsetCodeUnits-b.offsetCodeUnits);
+  return { status: matches.length === 0 ? "not-indexed" : matches.length === 1 ? "found" : "multiple-matches", matches };
+}
+
+export function extractQurtubiPassage(index, match, sourceText, { maxCharacters = 16000 } = {}) {
+  validateQurtubiVerseIndex(index);
+  if (!index.entries.includes(match)) throw new Error("Lokasi al-Qurtubi tidak berasal dari indeks ini.");
+  if (typeof sourceText !== "string" || !Number.isInteger(maxCharacters) || maxCharacters < 1) {
+    throw new TypeError("Teks sumber al-Qurtubi atau batas kutipan tidak valid.");
+  }
+  if (match.offsetCodeUnits >= sourceText.length ||
+      !sourceText.slice(match.offsetCodeUnits).startsWith("### || [")) {
+    throw new Error("Offset lokasi al-Qurtubi tidak cocok dengan heading sumber.");
+  }
+  const next = index.entries
+    .filter(entry => entry.part === match.part && entry.offsetCodeUnits > match.offsetCodeUnits)
+    .sort((a,b)=>a.offsetCodeUnits-b.offsetCodeUnits)[0];
+  const end = next ? next.offsetCodeUnits : sourceText.length;
+  const excerpt = sourceText.slice(match.offsetCodeUnits, Math.min(end, match.offsetCodeUnits + maxCharacters)).trim();
+  return {
+    sourceId: match.sourceId,
+    sourcePart: match.part,
+    sourceLocator: { line: match.line, pageMarker: null },
+    surahNumber: match.surahNumber,
+    ayahRange: { start: match.ayahStart, end: match.ayahEnd },
+    excerpt,
+    truncated: match.offsetCodeUnits + maxCharacters < end,
+    verification: "explicit-source-heading; incomplete-source-no-edition-no-pagination; scholarly-review-required"
+  };
+}
