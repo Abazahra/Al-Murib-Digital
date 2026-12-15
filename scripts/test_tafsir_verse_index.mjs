@@ -12,6 +12,7 @@ const sample = [
   "# | البقرة : ( 172 ms0447 - 173 ) يا أيها الناس",
   "# > الآيات ms1897 (الأعراف 181) <",
   "# > الآيات (التوبة 113 : 114 ms2161 ) <",
+  "# > الآيات (البقرة ms0659 44) <",
   "# > الآيات (نص غير lengkap)",
   ""
 ].join("\n");
@@ -35,6 +36,8 @@ assert.equal(parsed.entries[6].surahLabel, "الأعراف");
 assert.equal(parsed.entries[6].ayahStart, 181);
 assert.equal(parsed.entries[7].ayahStart, 113);
 assert.equal(parsed.entries[7].ayahEnd, 114);
+assert.equal(parsed.entries[8].surahLabel, "البقرة");
+assert.equal(parsed.entries[8].ayahStart, 44);
 assert.equal(parsed.unresolved.length, 1);
 assert.equal(parsed.unresolved[0].reason, "unrecognized-anchor-format");
 assert.equal(parsed.entries[0].verification, "explicit-source-heading");
