@@ -1,0 +1,30 @@
+name: Test Qur'anic Insight isolated foundation
+on:
+  push:
+    branches:
+      - fiqh-import-preparation
+    paths:
+      - 'quranic-insight/**'
+      - 'scripts/test_quranic_insight_core.mjs'
+      - '.github/workflows/test-quranic-insight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preparation branch only
+        uses: actions/checkout@v4
+        with:
+          ref: fiqh-import-preparation
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test Qur'anic Insight data validation and context logic
+        run: node scripts/test_quranic_insight_core.mjs
+      - name: Check browser module syntax
+        run: |
+          node --check quranic-insight/core.mjs
+          node --check quranic-insight/app.mjs
