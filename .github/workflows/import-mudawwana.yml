@@ -1,0 +1,37 @@
+name: Import verified Mudawwana
+on:
+  push:
+    branches: [feat/v3-fiqh-study]
+    paths: ['.github/workflows/import-mudawwana.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,hashlib,json,pathlib
+          revision='f696aad3d7ebc3c4fcaf0ef9f8fd6d17df736797'
+          uri='0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1'
+          url='https://raw.githubusercontent.com/OpenITI/0250AH/'+revision+'/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/'+uri
+          raw=urllib.request.urlopen(url,timeout=90).read()
+          yml=urllib.request.urlopen(url+'.yml',timeout=90).read()
+          assert len(raw)==8417766
+          assert hashlib.sha256(raw).hexdigest()=='9fdddece724afa6f40aa232f4a3e7ffc3cc8a3c47621ab653ce76e8835830309'
+          assert hashlib.sha1(b'blob '+str(len(yml)).encode()+b'\0'+yml).hexdigest()=='12c7bfb34f25035b0d82343ac99f17cf646d7460'
+          raw.decode('utf-8')
+          folder=pathlib.Path('library/fiqh/al-mudawwana')
+          folder.mkdir(parents=True,exist_ok=True)
+          (folder/'source.mARkdown').write_bytes(raw)
+          (folder/'source-version.yml').write_bytes(yml)
+          (folder/'audit.json').write_text(json.dumps(dict(source_uri=uri,source_url=url,revision=revision,sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw),official_character_count=3581017,official_word_count=937964,diagnostic_body_letters=3580992,diagnostic_body_tokens=937945,edition='Dar Sadir, Beirut; year unknown',attribution='Sahnun; transmission from Ibn al-Qasim of Maliki doctrine',license='CC BY-NC-SA 4.0',notice='Digital source byte integrity verified; printed pagination and count method not yet reconciled.'),ensure_ascii=False,indent=2)+'\n')
+          (folder/'README.md').write_text('# Al-Mudawwanah al-Kubra\n\nOpenITI '+uri+'; CC BY-NC-SA 4.0. Original bytes preserved. See audit.json for provenance and limitations. Not yet indexed.\n')
+          PY
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add library/fiqh/al-mudawwana
+          git diff --cached --quiet || git commit -m 'Import verified original Maliki source with provenance'
+          git push origin HEAD:feat/v3-fiqh-study
