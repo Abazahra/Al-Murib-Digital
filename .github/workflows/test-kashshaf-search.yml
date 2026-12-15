@@ -1,0 +1,45 @@
+name: Test Al-Kashshaf phrase reader
+on:
+  push:
+    branches: [feat/tafsir-al-kashshaf-import]
+    paths:
+      - 'scripts/search_kashshaf.py'
+      - '.github/workflows/test-kashshaf-search.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate existing index
+        run: python3 scripts/test_kashshaf_index.py
+      - name: Test normalized phrases and source references
+        run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          from search_kashshaf import search
+          s = 'قبل PageV01P001\n# إِيَّاكَ نَعْبُدُ\n~~ وإياك نستعين PageV01P002 بعد'
+          r = search(s, 'اياك نعبد واياك نستعين')
+          assert len(r) == 1, r
+          assert r[0]['previous_source_page_marker'] == 'PageV01P001'
+          assert r[0]['next_source_page_marker'] == 'PageV01P002'
+          assert s[r[0]['start_char']:r[0]['end_char']] == r[0]['quote_raw']
+          assert not search(s, 'نعبد اياك')
+          assert not search(s, '')
+          assert not search(s, 'نعبد', 0)
+          print('Synthetic phrase and source-marker tests passed')
+          PY
+      - name: Test full corpus and exact byte offsets
+        run: |
+          python3 scripts/search_kashshaf.py 'فإن قلت' --limit 5 > /tmp/results.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          raw = Path('library/tafsir/al-kashshaf/source.mARkdown').read_bytes()
+          obj = json.loads(Path('/tmp/results.json').read_text())
+          assert len(obj['results']) == 5
+          for r in obj['results']:
+              assert raw[r['start_byte']:r['end_byte']].decode() == r['quote_raw']
+          print('Full corpus phrase and byte-offset checks passed')
+          PY
