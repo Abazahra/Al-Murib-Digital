@@ -52,10 +52,10 @@ jobs:
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import {loadQuran} from './library/quran/reader.mjs';
-          import {identifyVerseIn} from './library/quran/identify.mjs';
+          import {identifyVerseIn,normalizeVerse} from './library/quran/identify.mjs';
           const data=await loadQuran();
           const r=identifyVerseIn(data,'وتعاونوا على البر والتقوى ولا تعاونوا على الإثم والعدوان واتقوا الله إن الله شديد العقاب');
-          console.log(r);
+          console.log(r); console.log('SOURCE',JSON.stringify(data.surahs[4].ayahs[1])); console.log('NORMALIZED',normalizeVerse(data.surahs[4].ayahs[1].text));
           assert.equal(r.surah,5);
           assert.equal(r.ayah,2);
           assert.equal(r.previous.number,1);
