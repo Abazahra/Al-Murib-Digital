@@ -1,6 +1,6 @@
 # Al-Murib Qur'anic Insight — v.2
 
-**Karya / Created by:** karaya Q-Yuz  
+**Karya / Created by:** Q-Yuz  
 **Version:** v.2
 
 Modul kajian ayat yang berdiri sendiri. Pada tahap awal, modul ini hanya memuat teks Al-Qur'an, terjemahan, dan konteks ayat; bagian kajian yang belum memiliki sumber tidak diisi dengan jawaban buatan.
