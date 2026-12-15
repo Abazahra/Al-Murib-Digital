@@ -1351,13 +1351,19 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                         await new Promise(resolve => setTimeout(resolve, waitMs));
                     }
                     if (!response?.ok) throw new Error('Bagian ' + (segmentIndex + 1) + ': ' + (result?.error?.message || 'Kode HTTP ' + response?.status));
-                    const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!rawJsonText) throw new Error('Respon AI kosong pada bagian ' + (segmentIndex + 1) + '.');
-                    const parsedSegment = JSON.parse(rawJsonText);
                     const expectedWordCount = countArabicWords(segment);
-                    const returnedWordCount = Array.isArray(parsedSegment.words) ? parsedSegment.words.length : 0;
-                    if (returnedWordCount !== expectedWordCount) {
-                        throw new Error('Kelompok kata ' + (segmentIndex + 1) + ' belum lengkap: seharusnya ada ' + expectedWordCount + ' analisis kata, tetapi AI mengembalikan ' + returnedWordCount + '. Hasil tidak akan ditampilkan sebagai analisis selesai.');
+                    let parsedSegment;
+                    let returnedWordCount=0;
+                    for(let correction=0;correction<3;correction++){
+                        try {
+                            parsedSegment=JSON.parse(result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+                        } catch { parsedSegment={}; }
+                        returnedWordCount=Array.isArray(parsedSegment.words)?parsedSegment.words.length:0;
+                        if(returnedWordCount===expectedWordCount)break;
+                        if(correction===2)throw new Error('Kelompok kata '+(segmentIndex+1)+' belum lengkap: diperlukan '+expectedWordCount+' analisis, diterima '+returnedWordCount+'.');
+                        const corrected={...segmentPayload,contents:[{parts:[{text:segmentPayload.contents[0].parts[0].text+'\\n\\nKOREKSI WAJIB: hanya '+expectedWordCount+' objek words, tepat satu per kata tertulis yang dipisahkan spasi. Jangan pisahkan prefiks atau sufiks menjadi objek tersendiri; jelaskan unsur tersebut di dalam objek kata. Kelompok: '+segment}]}]};
+                        response=await fetch(apiUrl,{method:'POST',headers:requestHeaders,body:JSON.stringify(corrected)});
+                        result=await response.json().catch(()=>({}));
                     }
                     segmentResults.push(parsedSegment);
                 }
