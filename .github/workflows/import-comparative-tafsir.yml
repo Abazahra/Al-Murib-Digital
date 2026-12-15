@@ -1,0 +1,83 @@
+name: Import Tafsir al-Baghawi and al-Jalalayn (preparation)
+on:
+  push:
+    branches: [fiqh-import-preparation]
+    paths: ['library/analysis/comparative-tafsir-index.mjs']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: comparative-tafsir-import
+  cancel-in-progress: true
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fiqh-import-preparation
+      - name: Download pinned OpenITI sources and verify Git blob IDs
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sources
+          curl -fL --retry 3 'https://raw.githubusercontent.com/OpenITI/0525AH/master/data/0510IbnMascudBaghawi/0510IbnMascudBaghawi.Tafsir/0510IbnMascudBaghawi.Tafsir.Shamela0000041-ara1.completed' -o /tmp/sources/baghawi.mARkdown
+          curl -fL --retry 3 'https://raw.githubusercontent.com/OpenITI/0925AH/master/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.Tafsir01008-ara1' -o /tmp/sources/jalalayn.mARkdown
+          test "$(git hash-object /tmp/sources/baghawi.mARkdown)" = '0c35743c3414b30c50e3e3fb1aaa1e8741b0eaa8'
+          test "$(git hash-object /tmp/sources/jalalayn.mARkdown)" = 'fccaf63db5faa80adc46beb6b2725f038e4b17f5'
+          wc -c -l /tmp/sources/*.mARkdown
+      - name: Split at source headings
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          function split(input,folder){
+            const text=fs.readFileSync(input,'utf8'), starts=[];let p=0;
+            while((p=text.indexOf('### |',p))!==-1){starts.push(p);p+=5;}
+            const bounds=[0,...starts.filter(x=>x>0),text.length],chunks=[];let current='';
+            for(let i=0;i<bounds.length-1;i++){
+              const section=text.slice(bounds[i],bounds[i+1]);
+              if(current&&current.length+section.length>400000){chunks.push(current);current=section;}else current+=section;
+            }
+            if(current)chunks.push(current);
+            fs.mkdirSync(folder,{recursive:true});
+            chunks.forEach((part,i)=>fs.writeFileSync(folder+'/part-'+String(i+1).padStart(2,'0')+'.mARkdown',part));
+            return {parts:chunks.length,characters:text.length};
+          }
+          console.log(JSON.stringify({
+            baghawi:split('/tmp/sources/baghawi.mARkdown','library/tafsir/al-baghawi'),
+            jalalayn:split('/tmp/sources/jalalayn.mARkdown','library/tafsir/al-jalalayn')
+          },null,2));
+          NODE
+      - name: Build verse and chapter indices
+        run: node library/analysis/comparative-tafsir-index.mjs
+      - name: Validate offsets and source structure
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          for(const [dir,indexPath,marker] of [
+            ['library/tafsir/al-jalalayn','library/index/tafsir/al-jalalayn/verse-index.json','### || ['],
+            ['library/tafsir/al-baghawi','library/index/tafsir/al-baghawi/chapter-index.json','### | سورة']
+          ]){
+            const index=JSON.parse(fs.readFileSync(indexPath,'utf8'));
+            if(!index.parts.length||!index.entries.length)throw new Error('Empty source/index: '+dir);
+            for(const part of index.parts){
+              const source=fs.readFileSync(dir+'/'+part.name,'utf8');
+              if(source.length!==part.characters)throw new Error('Length mismatch '+part.name);
+              for(const entry of index.entries.filter(x=>x.part===part.name)){
+                if(!source.slice(entry.offsetCodeUnits).startsWith(marker))throw new Error('Offset mismatch '+part.name+':'+entry.line);
+                if(source.slice(0,entry.offsetCodeUnits).split('\n').length!==entry.line)throw new Error('Line mismatch '+part.name+':'+entry.line);
+              }
+            }
+            console.log(dir,JSON.stringify({parts:index.parts.length,entries:index.entries.length}));
+          }
+          const b=JSON.parse(fs.readFileSync('library/index/tafsir/al-baghawi/chapter-index.json','utf8'));
+          if(b.entries.length!==114)throw new Error('Baghawi surah heading count is not 114; do not assume ordered chapter mapping.');
+          const j=JSON.parse(fs.readFileSync('library/index/tafsir/al-jalalayn/verse-index.json','utf8'));
+          if(new Set(j.entries.map(x=>x.surahNumber)).size!==114)throw new Error('Jalalayn lacks explicit headings for one or more surahs.');
+          NODE
+      - name: Commit to preparation branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add library/tafsir/al-baghawi library/tafsir/al-jalalayn library/index/tafsir/al-baghawi library/index/tafsir/al-jalalayn
+          git commit -m 'data: import al-Baghawi and al-Jalalayn tafsir sources'
+          git push origin HEAD:fiqh-import-preparation
