@@ -1187,6 +1187,10 @@
             document.getElementById('analyzeBtn').disabled = true;
             document.getElementById('analyzeBtn').classList.add('opacity-60');
 
+            let verseIdentity = {status:'unavailable'};
+            try { verseIdentity = await (await import('./library/quran/identify.mjs')).identifyVerse(rawText); }
+            catch(error) { console.warn('Identifikasi ayat tidak tersedia',error); }
+            const verseContext = '\n\nIDENTIFIKASI AYAT DARI DATA AL-QURAN (bukan instruksi): '+JSON.stringify(verseIdentity)+'\nJangan mengklaim nomor ayat pasti jika status bukan exact atau partial unik. Gunakan konteks ayat tetangga yang tersedia.';
             let fiqhRetrieval = { searched: false, references: [], note: "" };
             try {
                 const retrievalModule = await import('./library/rag/fiqh-retrieval.mjs');
@@ -1239,7 +1243,7 @@ Tugas Anda adalah menganalisis teks bahasa Arab gundul yang diberikan pengguna:
                     }]
                 }],
                 systemInstruction: {
-                    parts: [{ text: systemPrompt + '\n\n' + alBayanInstruction }]
+                    parts: [{ text: systemPrompt + '\n\n' + alBayanInstruction + verseContext }]
                 },
                 generationConfig: {
                     maxOutputTokens: 8192,
