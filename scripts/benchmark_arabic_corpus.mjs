@@ -4,6 +4,7 @@ import { normalizeArabicToken, buildLexiconIndex, lookupArabicToken } from "../l
 import { collectUnknownArabicForms } from "../library/analysis/arabic-candidate-miner.mjs";
 import { buildCorpusCandidateReport } from "../library/analysis/corpus-candidate-report.mjs";
 import { ARABIC_FUNCTION_WORDS } from "../library/analysis/arabic-function-words.mjs";
+import { ARABIC_CORPUS_LEXEMES } from "../library/analysis/arabic-corpus-lexemes.mjs";
 
 const root = process.cwd();
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "library/index/fiqh/catalog.json"), "utf8"));
@@ -16,9 +17,9 @@ const lexicon = [
   { id:"saa", lemma:"سَعَى", root:["س","ع","ي"], rootClass:"defective", surfaceForms:["يَسْعَى"], evidence:"curated-paradigm" },
   { id:"yasira", lemma:"يَسِرَ", root:["ي","س","ر"], rootClass:"assimilated", surfaceForms:["يَيْسِرُ"], evidence:"lexical-pair" }
 ];
-const index = buildLexiconIndex([...lexicon, ...ARABIC_FUNCTION_WORDS]);
+const index = buildLexiconIndex([...lexicon, ...ARABIC_FUNCTION_WORDS, ...ARABIC_CORPUS_LEXEMES]);
 const arabicWord = /[\u0621-\u064A\u064B-\u065F\u0670\u0640\u066E-\u06D3]+/gu;
-const totals = { books:0, files:0, curatedVerbEntries:lexicon.length, curatedFunctionWordEntries:ARABIC_FUNCTION_WORDS.length, totalLexiconEntries:lexicon.length + ARABIC_FUNCTION_WORDS.length, arabicTokens:0, uniqueSurfaceForms:0, matchedOccurrences:0, matchedUniqueForms:0, ambiguousOccurrences:0, ambiguousUniqueForms:0, unknownOccurrences:0, unknownUniqueForms:0 };
+const totals = { books:0, files:0, curatedVerbEntries:lexicon.length, curatedFunctionWordEntries:ARABIC_FUNCTION_WORDS.length, corpusSurfaceEntries:ARABIC_CORPUS_LEXEMES.length, totalLexiconEntries:lexicon.length + ARABIC_FUNCTION_WORDS.length + ARABIC_CORPUS_LEXEMES.length, arabicTokens:0, uniqueSurfaceForms:0, matchedOccurrences:0, matchedUniqueForms:0, ambiguousOccurrences:0, ambiguousUniqueForms:0, unknownOccurrences:0, unknownUniqueForms:0 };
 const unique = new Set();
 const sourceTexts = [];
 const sourceRecords = [];
