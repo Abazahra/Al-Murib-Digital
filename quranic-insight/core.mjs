@@ -152,7 +152,7 @@ export function validateQurtubiVerseIndex(index) {
     throw new Error("Indeks al-Qurtubi belum lolos pemeriksaan struktur sumber.");
   }
   for (const entry of index.entries) {
-    if (!/^part-\\d{2}\\.mARkdown$/.test(entry.part) ||
+    if (!/^part-\d{2}\.mARkdown$/.test(entry.part) ||
         !Number.isInteger(entry.offsetCodeUnits) || entry.offsetCodeUnits < 0 ||
         !Number.isInteger(entry.line) || entry.line < 1 ||
         !Number.isInteger(entry.surahNumber) || entry.surahNumber < 1 || entry.surahNumber > 114 ||
