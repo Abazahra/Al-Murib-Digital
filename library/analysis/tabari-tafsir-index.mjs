@@ -62,3 +62,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   fs.writeFileSync(output, JSON.stringify(index));
   console.log(JSON.stringify({ ...index.coverage, output, unresolvedExamples: index.unresolved.slice(0, 20), firstEntries: index.entries.slice(0, 10), lastEntries: index.entries.slice(-10) }, null, 2));
 }
+
+// Import workflow trigger: parser source pinned and provenance reviewed.
