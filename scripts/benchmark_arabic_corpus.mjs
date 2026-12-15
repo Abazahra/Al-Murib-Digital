@@ -17,10 +17,12 @@ const lexicon = [
 ];
 const index = buildLexiconIndex([...lexicon, ...ARABIC_FUNCTION_WORDS]);
 const arabicWord = /[\u0621-\u064A\u064B-\u065F\u0670\u0640\u066E-\u06D3]+/gu;
-const totals = { books:0, files:0, curatedVerbEntries:lexicon.length, curatedFunctionWordEntries:ARABIC_FUNCTION_WORDS.length, totalLexiconEntries:lexicon.length + ARABIC_FUNCTION_WORDS.length, arabicTokens:0, uniqueSurfaceForms:0, matchedOccurrences:0, matchedUniqueForms:0, unknownOccurrences:0 };
+const totals = { books:0, files:0, curatedVerbEntries:lexicon.length, curatedFunctionWordEntries:ARABIC_FUNCTION_WORDS.length, totalLexiconEntries:lexicon.length + ARABIC_FUNCTION_WORDS.length, arabicTokens:0, uniqueSurfaceForms:0, matchedOccurrences:0, matchedUniqueForms:0, ambiguousOccurrences:0, ambiguousUniqueForms:0, unknownOccurrences:0, unknownUniqueForms:0 };
 const unique = new Set();
 const sourceTexts = [];
 const matched = new Set();
+const ambiguous = new Set();
+const unknown = new Set();
 
 for (const book of catalog.books) {
   totals.books++;
@@ -40,16 +42,23 @@ for (const book of catalog.books) {
       if (result.status === "matched") {
         totals.matchedOccurrences++;
         matched.add(key);
-      } else {
+      } else if (result.status === "ambiguous") {
+        totals.ambiguousOccurrences++;
+        ambiguous.add(key);
+      } else if (result.status === "unknown") {
         totals.unknownOccurrences++;
+        unknown.add(key);
       }
     }
   }
 }
 totals.uniqueSurfaceForms = unique.size;
 totals.matchedUniqueForms = matched.size;
+totals.ambiguousUniqueForms = ambiguous.size;
+totals.unknownUniqueForms = unknown.size;
 totals.matchRateByOccurrence = totals.arabicTokens ? Number((totals.matchedOccurrences / totals.arabicTokens * 100).toFixed(4)) : 0;
 totals.matchRateByUniqueForm = totals.uniqueSurfaceForms ? Number((totals.matchedUniqueForms / totals.uniqueSurfaceForms * 100).toFixed(4)) : 0;
+totals.ambiguousRateByOccurrence = totals.arabicTokens ? Number((totals.ambiguousOccurrences / totals.arabicTokens * 100).toFixed(4)) : 0;
 totals.topUnknownForms = collectUnknownArabicForms(sourceTexts, index, { limit: 100 });
 console.log("CORPUS COVERAGE BASELINE (curated seed lexicon; not linguistic accuracy)");
 console.log(JSON.stringify(totals, null, 2));
