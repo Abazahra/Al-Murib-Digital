@@ -17,16 +17,20 @@ try {
   fs.writeFileSync(path.join(folder, "part-01.mARkdown"), source);
   fs.writeFileSync(path.join(folder, "part-02.mARkdown"), "PageV02P010\\nنَصُّ التَّفْسِيرِ الأول.");
   const entries = [
-    { sourceId: "source", part: "part-01.mARkdown", line: 2, offsetCodeUnits: source.indexOf("# >"), pageMarker: "PageV01P003", surahLabel: "البقره", ayahStart: 97, ayahEnd: 98 },
-    { sourceId: "source", part: "part-01.mARkdown", line: 4, offsetCodeUnits: source.indexOf("# |"), pageMarker: "PageV01P003", surahLabel: "البقرة", ayahStart: 99, ayahEnd: 100 }
+    { sourceId: "source", part: "part-01.mARkdown", line: 2, offsetCodeUnits: source.indexOf("# >"), pageMarker: "PageV01P003", surahLabel: "البقره", ayahStart: 97, ayahEnd: 98, anchorType: "explicit-ayat-heading" },
+    { sourceId: "source", part: "part-01.mARkdown", line: 3, offsetCodeUnits: source.indexOf("# |"), pageMarker: "PageV01P003", surahLabel: "البقرة", ayahStart: 97, ayahEnd: 98, anchorType: "explicit-surah-range-heading" },
+    { sourceId: "source", part: "part-01.mARkdown", line: 5, offsetCodeUnits: source.lastIndexOf("# |"), pageMarker: "PageV01P003", surahLabel: "البقرة", ayahStart: 99, ayahEnd: 100 }
   ];
   const index = { schemaVersion: 1, entries };
   const found = findTafsirAyah(index, { surah: "البقرة", ayah: 98 });
   assert.equal(found.status, "found");
   assert.equal(found.matches.length, 1);
+  assert.equal(found.duplicateSourceMarkersCollapsed, 1);
+  assert.equal(found.matches[0].anchorType, "explicit-ayat-heading");
   const passage = readTafsirPassage(index, found.matches[0], folder);
   assert.match(passage.excerpt, /هذا نَصُّ التَّفْسِيرِ الأول/);
   assert.doesNotMatch(passage.excerpt, /هذا نص التفسير الثاني/);
+  assert.match(passage.excerpt, /# \\| البقرة : \\( 97 - 98 \\)/);
   assert.equal(passage.sourceLocator.pageMarker, "PageV01P003");
   const phraseHits = searchTafsirPhrase(folder, "نص التفسير الأول");
   assert.equal(phraseHits.resultCount, 2);
