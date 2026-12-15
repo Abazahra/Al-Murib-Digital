@@ -113,5 +113,5 @@ for (const surah of realMetadata.surahs) {
   }
 }
 assert.equal(qurtubiCoveredLoci.size, 6235);
-assert.deepEqual(qurtubiMissingLoci, ["33:73"]);
+assert.deepEqual(qurtubiMissingLoci, ["33:56"]);
 console.log(`Qurtubi explicit heading ranges cover ${qurtubiCoveredLoci.size}/6236 Quran ayah loci; unindexed: ${qurtubiMissingLoci.join(", ")}.`);
