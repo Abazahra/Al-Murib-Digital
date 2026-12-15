@@ -1,0 +1,47 @@
+name: Test Kashshaf browser reader
+on:
+  push:
+    branches: [feat/tafsir-al-kashshaf-import]
+    paths: ['kashshaf-reader.html', '.github/workflows/test-kashshaf-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test desktop and mobile viewport
+        run: |
+          python3 -m http.server 8765 >/tmp/kashshaf-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch();
+          try {
+            for(const viewport of [{width:1280,height:800},{width:360,height:800}]){
+              const page=await browser.newPage({viewport});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              await page.goto('http://localhost:8765/kashshaf-reader.html');
+              await page.locator('#q').fill('فإن قلت');
+              await page.locator('button').click();
+              await page.waitForFunction(()=>document.querySelector('#results article') || document.querySelector('#status').textContent.startsWith('Gagal:'),{},{timeout:60000});
+              assert.ok(await page.locator('#results article').count(),await page.locator('#status').textContent());
+              assert.equal(await page.locator('blockquote').first().getAttribute('dir'),'rtl');
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+              await page.locator('#q').fill('كلمةغيرموجودة');
+              await page.locator('button').click();
+              await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('0 hasil'),{},{timeout:60000});
+              assert.equal(await page.locator('#results article').count(),0);
+              assert.deepEqual(errors,[]);
+              console.log('PASS viewport',viewport);
+              await page.close();
+            }
+          } finally {await browser.close()}
+          JS
