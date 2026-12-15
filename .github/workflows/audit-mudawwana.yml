@@ -1,0 +1,35 @@
+name: Audit Mudawwana source
+on:
+  push:
+    branches: [feat/v3-fiqh-study]
+    paths: ['.github/workflows/audit-mudawwana.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,json,hashlib,re
+          repo='OpenITI/0250AH'
+          path='data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1'
+          def get(url): return urllib.request.urlopen(url,timeout=90).read()
+          commit=json.loads(get('https://api.github.com/repos/'+repo+'/commits/master'))['sha']
+          base='https://raw.githubusercontent.com/'+repo+'/'+commit+'/'
+          raw=get(base+path)
+          yml=get(base+path+'.yml')
+          assert len(raw)==8417766
+          assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='1c95dae727be8cedf410119c7768fad25c50a94b'
+          assert hashlib.sha1(b'blob '+str(len(yml)).encode()+b'\0'+yml).hexdigest()=='12c7bfb34f25035b0d82343ac99f17cf646d7460'
+          text=raw.decode('utf-8')
+          header,body=text.split('#META#Header#End#',1)
+          print('Pinned commit:',commit)
+          print('SHA256:',hashlib.sha256(raw).hexdigest())
+          print('Header:',header)
+          print('Metadata:',yml.decode())
+          print('Arabic letter count:',len(re.findall(r'[ء-غف-ي]',body)))
+          print('Arabic token count:',len(re.findall(r'[ء-غف-ي]+',body)))
+          print('Page markers:',len(re.findall(r'PageV\d+P\d+',body)))
+          print('Source URL:',base+path)
+          PY
