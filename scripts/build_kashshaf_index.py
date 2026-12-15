@@ -54,7 +54,7 @@ def main():
     raw = SOURCE.read_bytes()
     raw.decode("utf-8", errors="strict")
     yml = YML.read_text(encoding="utf-8")
-        yml_uri = next((line.split(":", 1)[1].strip() for line in yml.splitlines() if line.startswith("00#VERS#URI######:")), None)
+    yml_uri = next((line.split(":", 1)[1].strip() for line in yml.splitlines() if line.startswith("00#VERS#URI######:")), None)
     if not yml_uri or yml_uri != URI:
         raise ValueError("YML URI does not match pinned source")
     if "PRIMARY_VERSION" not in yml or "CLEANED_VERSION" not in yml:
