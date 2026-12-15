@@ -14,10 +14,10 @@ Modul kajian ayat yang berdiri sendiri. Pada tahap awal, modul ini hanya memuat 
 ## Sumber data
 - Metadata surah lokal: `library/analysis/data/tanzil-surah-metadata-v1.json` (atribusi dan lisensi tercatat pada metadata).
 - Teks Arab dan terjemahan Indonesia: endpoint AlQuran Cloud API, edisi `quran-uthmani` dan `id.indonesian`. Modul memeriksa bentuk respons dan pasangan nomor ayat sebelum ditampilkan.
-- Tafsir Ibn Kathir: korpus 18 bagian sudah ada di `library/tafsir/ibn-kathir`, tetapi indeks ayat yang ada saat ini dibangun sebagai artefak workflow, belum tersedia sebagai aset browser statis. Karena itu, bagian tafsir belum menampilkan kutipan otomatis.
+- Tafsir Ibn Kathir: korpus 18 bagian ada di `library/tafsir/ibn-kathir`. Indeks browser statis tersedia di `library/index/tafsir/ibn-kathir/verse-index.json` dan memuat 3.810 penanda heading eksplisit. Modul mencari rentang ayat berdasarkan nama surah Arab metadata, lalu mengambil hanya bagian sumber yang terkait dari berkas OpenITI.\n- Kutipan menampilkan bagian sumber, nomor baris, dan penanda halaman bila tersedia. Pencarian hanya memakai heading eksplisit; tidak menebak lokasi dari ayat yang kebetulan dikutip di dalam paragraf. Jika tidak ada heading, modul menyatakan belum ditemukan.\n- Teks sumber diambil per bagian (bukan mengunduh seluruh 18 bagian sekaligus). Indeks dan berkas sumber tetap memerlukan hosting statis yang mempertahankan struktur folder repositori.
 
 ## Batas tahap awal
-- Belum ada panggilan AI dan tidak ada API key yang disimpan di browser.
+- Belum ada panggilan AI dan tidak ada API key yang disimpan di browser.\n- Penanda ayat yang ditemukan membuktikan lokasi heading dalam transkripsi, bukan otomatis membuktikan kecocokan semantik seluruh isi tafsir dengan ayat. Verifikasi kutipan terhadap edisi cetak tetap diperlukan.
 - Belum ada inferensi i'rab, akar kata, asbabun nuzul, atau munasabah otomatis.
 - Belum terhubung ke menu utama; `index.html` aplikasi utama tidak diubah.
 - Belum dideploy dan belum menjadi bagian produksi.
@@ -29,4 +29,4 @@ node scripts/test_quranic_insight_core.mjs
 node --check quranic-insight/app.mjs
 node --check quranic-insight/core.mjs
 ```
-Workflow GitHub Actions khusus menjalankan pemeriksaan tersebut pada cabang persiapan.
+Workflow GitHub Actions khusus menjalankan pemeriksaan tersebut pada cabang persiapan. Uji bridge juga mencakup normalisasi nama surah, pencarian rentang, ekstraksi kutipan, dan validasi offset terhadap teks sumber.
