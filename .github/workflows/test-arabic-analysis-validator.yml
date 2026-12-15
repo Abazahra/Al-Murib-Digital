@@ -99,6 +99,9 @@ jobs:
         run: node scripts/test_tafsir_verse_index.mjs
       - name: Test Tafsir ayah lookup and source passage retrieval
         run: node scripts/test_tafsir_search.mjs
+      - name: Test Tafsir lookup against real Ibn Kathir source samples
+        run: node scripts/test_tafsir_real_samples.mjs
+
       - name: Build conservative Tafsir verse index
         run: node library/analysis/tafsir-verse-index.mjs
       - name: Audit Tafsir verse index structure
