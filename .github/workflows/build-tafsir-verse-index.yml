@@ -15,7 +15,7 @@ on:
       - '.github/workflows/build-tafsir-verse-index.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: tafsir-verse-index-preparation
@@ -47,6 +47,20 @@ jobs:
 
       - name: Audit verse locators against Quran metadata
         run: node scripts/audit_tafsir_verse_index.mjs
+
+      - name: Publish audited static index on preparation branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add library/index/tafsir/ibn-kathir/verse-index.json
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo 'Tafsir index is already current.'
+            exit 0
+          fi
+          git commit -m "Build audited Ibn Kathir verse locator index"
+          git push origin HEAD:fiqh-import-preparation
 
       - name: Upload review artifact
         if: always()
