@@ -3,7 +3,11 @@ import { validateSurahMetadata, validateAyahEditionResponse, buildAyahContext, v
 const $ = id => document.getElementById(id);
 const state = { surahs: [], ayahs: [], selectedSurah: null };
 const SURAH_META_URL = "../library/analysis/data/tanzil-surah-metadata-v1.json";
-const QURAN_API = "https://api.alquran.cloud/v1";\nconst TAFSIR_INDEX_URL = "../library/index/tafsir/ibn-kathir/verse-index.json";\nconst TAFSIR_SOURCE_BASE = "../library/tafsir/ibn-kathir/";\nlet tafsirIndexPromise = null;\nconst tafsirPartCache = new Map();
+const QURAN_API = "https://api.alquran.cloud/v1";
+const TAFSIR_INDEX_URL = "../library/index/tafsir/ibn-kathir/verse-index.json";
+const TAFSIR_SOURCE_BASE = "../library/tafsir/ibn-kathir/";
+let tafsirIndexPromise = null;
+const tafsirPartCache = new Map();
 
 function setMessage(message, isError = false) {
   $("formMessage").textContent = message;
@@ -149,7 +153,8 @@ async function showTafsirForAyah(surah, ayahNumber) {
     results.append(message);
   }
 }
-\nasync function loadMetadata() {
+
+async function loadMetadata() {
   const response = await fetch(SURAH_META_URL, { cache: "no-cache" });
   if (!response.ok) throw new Error("Metadata surah lokal tidak dapat dimuat.");
   const metadata = await response.json();
