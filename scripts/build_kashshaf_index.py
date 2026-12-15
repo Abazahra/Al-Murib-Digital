@@ -54,8 +54,15 @@ def main():
     raw = SOURCE.read_bytes()
     raw.decode("utf-8", errors="strict")
     yml = YML.read_text(encoding="utf-8")
-    if URI not in yml or PINNED_COMMIT not in yml and "00#VERS#URI######: " + URI not in yml:
+    yml_uri = re.search(r"^00#VERS#URI######:\\s*(\\S+)", yml, re.M)
+    if not yml_uri or yml_uri.group(1) != URI:
         raise ValueError("YML URI does not match pinned source")
+    if "PRIMARY_VERSION" not in yml or "CLEANED_VERSION" not in yml:
+        raise ValueError("OpenITI version status is not approved")
+    if "OpenITI Clean operation, 2023" not in yml:
+        raise ValueError("OpenITI clean provenance missing")
+    if sha(raw) != entry.get("text_checksum_sha256"):
+        raise ValueError("Source checksum does not match verification registry")
     if int(re.search(r"^00#VERS#CLENGTH##:\s*(\d+)", yml, re.M).group(1)) != 3298678:
         raise ValueError("OpenITI CLENGTH changed; re-verify before indexing")
     if int(re.search(r"^00#VERS#LENGTH###:\s*(\d+)", yml, re.M).group(1)) != 785826:
