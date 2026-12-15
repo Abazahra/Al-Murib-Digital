@@ -34,7 +34,9 @@ if (index.unresolved?.length) throw new Error("Masih ada kandidat heading yang b
 const surahByLabel = new Map(metadata.surahs.map(s => [normalizeSurah(s.arabicName), s]));
 if (surahByLabel.size !== 114) throw new Error("Nama surah metadata tidak unik setelah normalisasi.");
 const groups = new Map();
+const sourceCache = new Map();
 const labels = new Set();
+const locatorMismatches = [];
 const unknownLabels = new Map();
 const invalidRanges = [];
 let missingPageMarkers = 0;
@@ -43,6 +45,15 @@ const standaloneExamples = [];
 for (const entry of index.entries) {
   if (!entry.part || !Number.isInteger(entry.line) || !Number.isInteger(entry.offsetCodeUnits)) {
     throw new Error("Locator sumber tidak lengkap.");
+  }
+  if (!sourceCache.has(entry.part)) {
+    sourceCache.set(entry.part, fs.readFileSync(path.join(root, "library/tafsir/ibn-kathir", entry.part), "utf8"));
+  }
+  const sourceText = sourceCache.get(entry.part);
+  const actualLine = sourceText.split("\\n")[entry.line - 1];
+  const actualOffset = sourceText.split("\\n").slice(0, entry.line - 1).reduce((sum, line) => sum + line.length + 1, 0);
+  if (actualOffset !== entry.offsetCodeUnits || !actualLine || !actualLine.startsWith("#")) {
+    locatorMismatches.push({ part: entry.part, line: entry.line, indexedOffset: entry.offsetCodeUnits, actualOffset, actualLine });
   }
   if (!entry.surahLabel || /ms\d+/u.test(entry.surahLabel)) {
     throw new Error("Label surah kosong atau masih tercampur locator manuskrip: " + entry.surahLabel);
@@ -111,6 +122,7 @@ const report = {
   standaloneAnchors,
   duplicateGroupsNeedingReview: duplicateGroups,
   invalidAyahRanges: invalidRanges,
+  locatorMismatches,
   missingPageMarkers,
   missingPageExamples,
   standaloneExamples,
@@ -120,6 +132,6 @@ const report = {
 };
 console.log("TAFSIR INDEX RANGE AUDIT AGAINST TANZIL SURAH METADATA");
 console.log(JSON.stringify(report, null, 2));
-if (unknownLabels.size || invalidRanges.length || duplicateGroups.length) {
+if (unknownLabels.size || invalidRanges.length || duplicateGroups.length || locatorMismatches.length) {
   throw new Error("Terdapat label surah, rentang ayat, atau kelompok penanda yang perlu diperiksa.");
 }
