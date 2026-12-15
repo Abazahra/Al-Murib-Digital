@@ -41,6 +41,7 @@ jobs:
             await page.goto('https://abazahra.github.io/Al-Murib-Digital/index.html',{waitUntil:'domcontentloaded'});
             assert.ok((await page.locator('header').innerText()).includes('Created by: Q-Yuz'));
             assert.ok((await page.locator('header').innerText()).includes('Version 2.0'));
+            assert.ok((await page.locator('#learningMode').innerText()).includes('Kajian Makna & Hikmah'));
             await page.evaluate(()=>switchAppTab('quran'));
             await page.waitForFunction(()=>document.querySelector('#quranSurahSelect')?.options.length===114);
             await page.locator('#quranSurahSelect').selectOption('6');
@@ -71,7 +72,7 @@ jobs:
             assert.ok(!narrative.includes('Sintesis Al-Bayān belum berhasil'));
             for(const [kind,input] of [['hadis','إنما الأعمال بالنيات'],['qaul','اليقين لا يزول بالشك']]){
               const prior=synthesisCalls;
-              await page.reload({waitUntil:'domcontentloaded'});
+              await page.goto('https://abazahra.github.io/Al-Murib-Digital/index.html?adaptive='+kind,{waitUntil:'domcontentloaded'});
               await page.evaluate(()=>switchAppTab('analyze'));
               await page.locator('#arabicInput').fill(input);
               await page.locator('#learningMode').selectOption('bayan');
