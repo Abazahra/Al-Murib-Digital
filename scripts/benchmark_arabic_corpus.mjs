@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { normalizeArabicToken, buildLexiconIndex, lookupArabicToken } from "../library/analysis/arabic-lexicon.mjs";
-import { collectUnknownArabicForms } from "../library/analysis/arabic-candidate-miner.mjs";\nimport { ARABIC_FUNCTION_WORDS } from "../library/analysis/arabic-function-words.mjs";
+import { collectUnknownArabicForms } from "../library/analysis/arabic-candidate-miner.mjs";
+import { ARABIC_FUNCTION_WORDS } from "../library/analysis/arabic-function-words.mjs";
 
 const root = process.cwd();
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "library/index/fiqh/catalog.json"), "utf8"));
