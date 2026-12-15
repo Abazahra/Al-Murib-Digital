@@ -1,7 +1,7 @@
 name: Live Al-Bayan browser test
 on:
   push:
-    branches: [feat/al-bayan-unified, feat/v2-learning-experience]
+    branches: [feat/al-bayan-unified, feat/v2-learning-experience, feat/deeper-bayan-method]
     paths: ['.github/workflows/live-al-bayan.yml']
   workflow_dispatch:
 permissions:
@@ -55,7 +55,9 @@ jobs:
             console.log('LIVE NARRATIVE:',narrative);
             assert.equal(synthesisCalls,1,'Dedicated synthesis must actually succeed');
             assert.ok(narrative.length>300);
-            assert.ok(await page.locator('#overallNarrativeText section').count()===8,'Eight structured learning cards required');
+            for(const title of ['Maksud utama ayat','Hikmah ayat dan dasar penarikan hikmah','Nilai pendidikan dan pembentukan karakter','Penerapan konkret dalam kehidupan']) assert.ok(narrative.includes(title),title);
+            assert.ok(await page.locator('#learningMode option[value=terpadu]').count());
+            assert.ok(await page.locator('#overallNarrativeText section').count()===13,'Thirteen structured learning cards required');
             assert.ok(!narrative.includes('Sintesis Al-Bayān belum berhasil'));
             await page.screenshot({path:'/tmp/al-bayan-live.png',fullPage:true});
           } finally {
