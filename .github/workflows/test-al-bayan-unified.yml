@@ -46,3 +46,24 @@ jobs:
           const raw=await readFile('library/tafsir/al-kashshaf/source.mARkdown');
           for(const ref of r.references)assert.equal(raw.subarray(ref.startByte,ref.endByte).toString('utf8'),ref.quote);
           JS
+
+      - name: Quran identity and munasabah
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {loadQuran} from './library/quran/reader.mjs';
+          import {identifyVerseIn} from './library/quran/identify.mjs';
+          const data=await loadQuran();
+          const r=identifyVerseIn(data,'وتعاونوا على البر والتقوى ولا تعاونوا على الإثم والعدوان واتقوا الله إن الله شديد العقاب');
+          console.log(r);
+          assert.equal(r.surah,5);
+          assert.equal(r.ayah,2);
+          assert.equal(r.previous.number,1);
+          assert.equal(r.next.number,3);
+          const exact=identifyVerseIn(data,data.surahs[102].ayahs[1].text);
+          assert.equal(exact.surah,103);
+          assert.equal(exact.ayah,2);
+          assert.equal(identifyVerseIn(data,'ضرب زيد عمرا').status,'not-found');
+          const fixture={surahs:[{number:1,ayahs:[{number:1,text:'الحمد لله'},{number:2,text:'الحمد لله'}]}]};
+          assert.equal(identifyVerseIn(fixture,'الحمد لله').status,'ambiguous');
+          JS
