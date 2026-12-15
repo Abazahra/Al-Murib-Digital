@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#073b32">
+  <meta name="description" content="Kajian ayat Al-Qur'an berbasis teks sumber, tafsir, analisis bahasa, dan tadabbur yang dapat ditelusuri.">
+  <title>Al-Murib Qur'anic Insight</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="Al-Murib Qur'anic Insight">
+      <span class="brand-mark">م</span>
+      <span><strong>Al-Murib Qur'anic Insight</strong><small>Tafsir · Tadabbur · Munasabah · Analisis Bahasa</small></span>
+    </a>
+    <span class="mode-tag">Modul mandiri · Tahap awal</span>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">LABORATORIUM KAJIAN AL-QUR'AN</p>
+      <h1>Mengkaji ayat dengan <em>konteks dan rujukan</em></h1>
+      <p class="lead">Mulai dari teks ayat dan siyaq-nya. Setiap penjelasan harus dibedakan antara sumber kitab, analisis bahasa, dan refleksi tadabbur.</p>
+    </section>
+    <section class="panel search-panel" aria-labelledby="search-title">
+      <div class="panel-heading"><div><p class="eyebrow">LANGKAH 01</p><h2 id="search-title">Pilih ayat yang dikaji</h2></div><span id="connectionState" class="status status-wait">Memeriksa sumber…</span></div>
+      <form id="ayahForm" class="form-grid">
+        <label class="field field-surah"><span>Surah</span><select id="surahSelect" required disabled><option>Memuat metadata surah…</option></select></label>
+        <label class="field"><span>Nomor ayat</span><input id="ayahNumber" type="number" min="1" value="1" required></label>
+        <label class="field field-range"><span>Konteks tambahan</span><select id="contextRange"><option value="1">1 ayat sebelum dan sesudah</option><option value="3" selected>3 ayat sebelum dan sesudah</option><option value="5">5 ayat sebelum dan sesudah</option></select></label>
+        <button id="loadButton" class="primary-button" type="submit" disabled>Tampilkan konteks ayat</button>
+      </form>
+      <p id="formMessage" class="message" role="status" aria-live="polite">Memuat daftar surah dari metadata lokal Al-Murib.</p>
+    </section>
+    <section id="contextSection" class="context-section hidden" aria-labelledby="contextTitle">
+      <div class="section-heading"><div><p class="eyebrow">LANGKAH 02</p><h2 id="contextTitle">Siyaq al-ayat</h2></div><span id="surahMeta" class="meta-chip"></span></div>
+      <div id="ayahContext" class="ayah-list"></div>
+      <p class="source-note" id="quranSource"></p>
+    </section>
+    <section class="section-heading analysis-heading"><div><p class="eyebrow">LANGKAH 03</p><h2>Ruang kajian dan analisis</h2></div><span class="status status-info">Sumber-first</span></section>
+    <section class="analysis-grid">
+      <article class="analysis-card featured"><span class="card-number">01</span><div><h3>Tafsir berbasis kitab</h3><p>Menampilkan penjelasan mufassir dari teks yang tersedia, dengan identitas kitab dan lokasi sumber.</p><span class="status status-wait">Indeks tafsir browser belum dipasang</span></div></article>
+      <article class="analysis-card"><span class="card-number">02</span><div><h3>Munasabah ayat</h3><p>Relasi ayat sebelum dan sesudah. Analisis struktural akan dipisahkan dari nukilan ulama.</p><span class="status status-info">Konteks ayat tersedia</span></div></article>
+      <article class="analysis-card"><span class="card-number">03</span><div><h3>Munasabah surah</h3><p>Kesinambungan tema antarbagian dan antarsurah hanya ditampilkan jika memiliki dasar yang dapat ditelusuri.</p><span class="status status-wait">Menunggu rujukan</span></div></article>
+      <article class="analysis-card"><span class="card-number">04</span><div><h3>Diksi dan medan makna</h3><p>Pemilihan lafaz, makna kontekstual, dan perbandingan kata yang didukung kamus atau tafsir.</p><span class="status status-wait">Menunggu sumber leksikal</span></div></article>
+      <article class="analysis-card"><span class="card-number">05</span><div><h3>Nahwu dan i'rab</h3><p>Struktur kalimat, kedudukan kata, 'amil, dan tanda i'rab; ketidakpastian tidak akan disembunyikan.</p><span class="status status-info">Mesin bahasa Al-Murib perlu adapter</span></div></article>
+      <article class="analysis-card"><span class="card-number">06</span><div><h3>Sharaf</h3><p>Akar kata, wazan, shighah, dan perubahan bentuk berdasarkan data leksikal yang tervalidasi.</p><span class="status status-info">Mesin bahasa Al-Murib perlu adapter</span></div></article>
+      <article class="analysis-card"><span class="card-number">07</span><div><h3>Balaghah: Ma'ani, Bayan, Badi'</h3><p>Uslub dan sisi retorika dengan alasan yang terkait langsung pada susunan ayat.</p><span class="status status-wait">Menunggu rujukan balaghah</span></div></article>
+      <article class="analysis-card"><span class="card-number">08</span><div><h3>Asbabun nuzul dan konteks sejarah</h3><p>Riwayat, sumber, dan status penilaian dibedakan. Kategori Makkiyah/Madaniyah bukan bukti sebab turun.</p><span class="status status-wait">Menunggu sumber riwayat</span></div></article>
+      <article class="analysis-card"><span class="card-number">09</span><div><h3>Tadabbur dan relevansi</h3><p>Refleksi kontemporer disajikan sebagai tadabbur, bukan diklaim sebagai tafsir riwayat.</p><span class="status status-info">Kerangka tersedia</span></div></article>
+    </section>
+    <section class="notice">
+      <strong>Prinsip mutu ilmiah</strong>
+      <p>Bagian yang belum memiliki sumber tidak akan diisi dengan jawaban generik. Teks ayat, kutipan kitab, analisis terverifikasi, sintesis AI, dan refleksi tadabbur akan memiliki label yang berbeda.</p>
+    </section>
+    <footer><span>Al-Murib Digital · Qur'anic Insight</span><span>Belum terhubung ke menu utama atau produksi.</span></footer>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
