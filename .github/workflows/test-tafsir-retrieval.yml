@@ -1,0 +1,21 @@
+name: Test Tafsir retrieval integration
+on:
+  pull_request:
+    paths:
+      - "library/index/tafsir/**"
+      - "library/rag/tafsir-retrieval.mjs"
+      - "scripts/test_tafsir_retrieval.mjs"
+      - ".github/workflows/test-tafsir-retrieval.yml"
+  push:
+    branches: ["feat/tafsir-retrieval-integration"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check library/index/tafsir/reader.mjs
+      - run: node --check library/rag/tafsir-retrieval.mjs
+      - run: node --test scripts/test_tafsir_retrieval.mjs

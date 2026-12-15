@@ -1,0 +1,25 @@
+name: Test Al-Quran reader
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'library/quran/**'
+      - 'scripts/test_quran_reader.mjs'
+      - '.github/workflows/test-quran-reader.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'library/quran/**'
+      - 'scripts/test_quran_reader.mjs'
+      - '.github/workflows/test-quran-reader.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check library/quran/reader.mjs
+      - run: node --test scripts/test_quran_reader.mjs
