@@ -66,3 +66,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
 // Import workflow trigger: parser source pinned and provenance reviewed.
 
 // Rebuild trigger after heading-boundary chunking fix.
+
+// Rebuild trigger after safe section-boundary scanning update.
