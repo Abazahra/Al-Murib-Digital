@@ -50,8 +50,8 @@ for (const entry of index.entries) {
     sourceCache.set(entry.part, fs.readFileSync(path.join(root, "library/tafsir/ibn-kathir", entry.part), "utf8"));
   }
   const sourceText = sourceCache.get(entry.part);
-  const actualLine = sourceText.split("\\n")[entry.line - 1];
-  const actualOffset = sourceText.split("\\n").slice(0, entry.line - 1).reduce((sum, line) => sum + line.length + 1, 0);
+  const actualLine = sourceText.split("\n")[entry.line - 1];
+  const actualOffset = sourceText.split("\n").slice(0, entry.line - 1).reduce((sum, line) => sum + line.length + 1, 0);
   if (actualOffset !== entry.offsetCodeUnits || !actualLine || !actualLine.startsWith("#")) {
     locatorMismatches.push({ part: entry.part, line: entry.line, indexedOffset: entry.offsetCodeUnits, actualOffset, actualLine });
   }
