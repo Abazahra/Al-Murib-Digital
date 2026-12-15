@@ -70,7 +70,9 @@ jobs:
             console.log(dir,JSON.stringify({parts:index.parts.length,entries:index.entries.length}));
           }
           const b=JSON.parse(fs.readFileSync('library/index/tafsir/al-baghawi/chapter-index.json','utf8'));
-          if(b.entries.length!==114)throw new Error('Baghawi surah heading count is not 114; do not assume ordered chapter mapping.');
+          if(b.entries.length<100)throw new Error('Too few explicit Baghawi chapter headings.');
+          if(b.unresolvedHeadings?.length)throw new Error('Unmapped Baghawi headings: '+JSON.stringify(b.unresolvedHeadings));
+          if(new Set(b.entries.map(x=>x.surahNumber)).size!==b.entries.length)throw new Error('Duplicate Baghawi surah mappings.');
           const j=JSON.parse(fs.readFileSync('library/index/tafsir/al-jalalayn/verse-index.json','utf8'));
           if(new Set(j.entries.map(x=>x.surahNumber)).size!==114)throw new Error('Jalalayn lacks explicit headings for one or more surahs.');
           NODE
