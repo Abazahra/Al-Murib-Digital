@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Al-Mu'rib — Pembaca Hadis (Uji)</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#17372d;font:16px system-ui}main{max-width:760px;margin:auto;padding:20px}header,section{background:white;border:1px solid #d9e1db;border-radius:14px;padding:18px;margin-bottom:14px}h1{font-size:24px;margin:0}label{display:block;margin:12px 0 5px}select,input,button{font:inherit;padding:12px;border:1px solid #aabbb0;border-radius:8px;width:100%}button{background:#175b45;color:white;margin-top:10px}button:disabled{background:#777}small{color:#53645c}#arabic{font-size:26px;line-height:2;white-space:pre-wrap}footer{text-align:center;font-size:12px}
+</style></head><body><main><header><h1>Perpustakaan Hadis</h1><p lang="ar" dir="rtl">المكتبة الحديثية</p><small>Prototipe pengembangan — bukan koleksi terbit</small></header><section><label for="book">Pilih kitab</label><select id="book"></select><p id="status" role="status"></p><label for="query">Cari teks Arab (contoh uji)</label><input id="query" dir="auto" placeholder="الصلاة"><button id="search">Cari pada contoh uji</button><p id="result" aria-live="polite"></p></section><section><h2>Pratinjau pembaca</h2><p>Contoh teks buatan untuk pengujian tampilan, bukan kutipan hadis.</p><div id="arabic" lang="ar" dir="rtl"></div></section><footer>Created by: Q-Yuz. Version 4.2 — prototipe</footer></main><script type="module">
+import {tokens,search} from './reader.mjs';
+const names=['Shahih Bukhari','Shahih Muslim','Sunan Abu Dawud','Sunan Tirmidzi','Sunan Nasa’i','Sunan Ibnu Majah','Musnad Ahmad','Al-Muwaththa Malik','Sunan Ad-Darimi'];
+const book=document.getElementById('book'),status=document.getElementById('status');
+for(const name of names){const option=document.createElement('option');option.textContent=name;book.append(option)}
+function update(){status.textContent=book.value+': teks belum disetujui untuk publikasi.'}
+book.addEventListener('change',update);update();
+const sample='هذا نص تجريبي عن الصلاة والعلم';
+document.getElementById('arabic').textContent=sample;
+const postings=Object.fromEntries(tokens(sample).map(t=>[t,[1]]));
+document.getElementById('search').addEventListener('click',()=>{const hits=search(postings,document.getElementById('query').value);document.getElementById('result').textContent=hits.length?'Ditemukan pada contoh uji.':'Tidak ditemukan pada contoh uji.'});
+</script></body></html>
