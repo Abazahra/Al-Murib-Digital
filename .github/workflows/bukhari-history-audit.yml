@@ -1,0 +1,42 @@
+name: Bukhari historical source audit
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/bukhari-history-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install openiti==0.1.6
+      - run: |
+          python - <<'PY'
+          import urllib.request, hashlib, json, re
+          from openiti.helper.ara import ar_ch_cnt, ar_tok_cnt
+          from pathlib import Path
+          base='https://raw.githubusercontent.com/OpenITI/0275AH/'
+          path='/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1'
+          rows=[]
+          for rev in ['47dfd28db9e158c7101c7df1162d4dc99bb70303','317e2dba74d05825fc2a588bf65270fd667d7747','0e6f8a4fd69f932670f872d207bae037d2727332']:
+              try:
+                  raw=urllib.request.urlopen(base+rev+path+'.completed',timeout=90).read()
+                  meta=urllib.request.urlopen(base+rev+path+'.yml',timeout=90).read().decode('utf8')
+                  body=raw.decode('utf8').split('#META#Header#End#',1)[1]
+                  c,t=ar_ch_cnt(body),ar_tok_cnt(body)
+                  mc=int(re.search(r'CLENGTH[^:]*:\s*(\d+)',meta)[1])
+                  mt=int(re.search(r'(?m)^.*?\bLENGTH[^:]*:\s*(\d+)',meta)[1])
+                  row=dict(revision=rev,sha256=hashlib.sha256(raw).hexdigest(),characters=c,tokens=t,metadata_characters=mc,metadata_tokens=mt,match=(c,t)==(mc,mt),publication_approved=False)
+              except Exception as e:
+                  row=dict(revision=rev,error=str(e),publication_approved=False)
+              rows.append(row)
+              print(json.dumps(row))
+          Path('history-report.json').write_text(json.dumps(rows,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bukhari-history-report
+          path: history-report.json
