@@ -1,0 +1,43 @@
+name: Turats integrated linguistic test
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['library/turats/**','.github/workflows/turats-integrated-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {retrieveIntegrated,buildIntegratedPrompt} from './library/turats/integrated.mjs';
+          globalThis.fetch=async url=>new Response(await readFile(url));
+          const queries={nahwu:['الفاعل','الإعراب'],sharaf:['التصريف','الحرف'],balagha:['المعنى','الكلام']};
+          const result=await retrieveIntegrated(queries);
+          assert.deepEqual(result.coverage.map(c=>c.loaded),[6,3,2]);
+          for(const c of result.coverage){
+            assert(c.matched>0,c.discipline);
+            assert.equal(c.failed.length,0);
+            assert(result.references.some(r=>r.discipline===c.discipline));
+            assert(result.references.filter(r=>r.discipline===c.discipline).length<=3);
+          }
+          assert(result.references.length<=9);
+          const prompt=buildIntegratedPrompt('Kajian bahasa Arab',result);
+          const payload=JSON.parse(prompt.contents[0].parts[0].text);
+          assert.equal(payload.evidence.length,result.references.length);
+          payload.evidence.forEach((e,i)=>assert.equal(e.quote,result.references[i].quote));
+          globalThis.fetch=async url=>String(url).includes('/sharaf/munsif/')?new Response('corrupted'):new Response(await readFile(url));
+          const partial=await retrieveIntegrated(queries);
+          assert.deepEqual(partial.coverage.map(c=>c.loaded),[6,2,2]);
+          assert.deepEqual(partial.coverage[1].failed,['munsif']);
+          assert(partial.references.every(r=>r.bookId!=='munsif'));
+          console.log(JSON.stringify({coverage:result.coverage,partial:partial.coverage,references:result.references.length}));
+          JS

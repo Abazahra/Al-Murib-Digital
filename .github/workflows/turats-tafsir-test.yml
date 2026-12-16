@@ -1,0 +1,48 @@
+name: Turats Tafsir retrieval test
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['library/turats/tafsir.mjs','.github/workflows/turats-tafsir-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {searchTafsir} from './library/turats/tafsir.mjs';
+          globalThis.fetch=async url=>new Response(await readFile(url));
+          for(const [id,total] of [['al-kashshaf',1],['ibn-kathir',18]]){
+            for(const query of ['الحمد لله','الرحمن الرحيم','قل هو الله أحد']){
+              const r=await searchTafsir(id,query);
+              assert.equal(r.loaded,total);
+              assert.equal(r.failed.length,0);
+              assert(r.references.length>0 && r.references.length<=3,id+' '+query);
+              for(const ref of r.references){
+                const raw=await readFile('library/tafsir/'+id+'/'+ref.sourceFile,'utf8');
+                assert.equal(raw.slice(ref.startOffset,ref.endOffset),ref.quote);
+                assert.equal(ref.matchType,'text-search-not-verse-verification');
+                assert.equal(ref.relevance.exactPhrase,true,id+' '+query+' must prioritize exact phrase');
+              }
+              assert(r.references.every((x,i)=>i===0||r.references[i-1].score>=x.score));
+              console.log(id,query,r.references.map(x=>({score:x.score,relevance:x.relevance,pages:x.pageMarkers})));
+            }
+          }
+          assert.equal((await searchTafsir('ibn-kathir','')).references.length,0);
+          globalThis.fetch=async url=>String(url).endsWith('/part-01.mARkdown')?new Response('corrupt'):new Response(await readFile(url));
+          const partial=await searchTafsir('ibn-kathir','الله');
+          assert.equal(partial.loaded,17);
+          assert.equal(partial.failed.length,1);
+          assert.match(partial.failed[0].error,/checksum/);
+          assert(partial.references.length>0);
+          assert(partial.references.every(r=>r.sourceFile!=='part-01.mARkdown'));
+          console.log('Partial source failure handled');
+          JS

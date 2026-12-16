@@ -1,0 +1,48 @@
+name: Turats Jurjani import
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-jurjani-import.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/v4-turats-library
+      - run: |
+          python - <<'PY'
+          import urllib.request,hashlib,json,pathlib,re
+          author='0471CabdQahirJurjani'
+          commit='261c51d1e97ba6c02a35d6aeea88e91e9349f8c6'
+          sources=[
+          ('dalail-icjaz','DalailIcjaz','JK001019-ara1',914468,'c83bf87124935d36b002433be45454af74c8dcefcfa496d8b636ba422e93248a'),
+          ('asrar-balagha','AsrarBalagha','JK006906-ara1',691651,'d5d02a4079fc907b1b567246f72eb44bb72575fea603454968c338d121bd2d8b')]
+          def get(url):
+              with urllib.request.urlopen(url) as r:return r.read()
+          for slug,title,version,size,sha in sources:
+              work=author+'.'+title
+              uri=work+'.'+version
+              url=f'https://raw.githubusercontent.com/OpenITI/0475AH/{commit}/data/{author}/{work}/{uri}'
+              raw=get(url);meta=get(url+'.yml')
+              assert len(raw)==size and hashlib.sha256(raw).hexdigest()==sha
+              assert uri in meta.decode() and 'PRIMARY_VERSION' in meta.decode() and 'CLEANED_VERSION' in meta.decode()
+              header,body=raw.decode('utf8').split('#META#Header#End#',1)
+              dest=pathlib.Path('library/balagha')/slug
+              dest.mkdir(parents=True,exist_ok=True)
+              (dest/'source.mARkdown').write_bytes(raw)
+              (dest/'source-version.yml').write_bytes(meta)
+              (dest/'manifest.json').write_text(json.dumps(dict(source_uri=uri,source_url=url,source_repository_commit=commit,source_sha256=sha,source_bytes=size,license='CC BY-NC-SA 4.0',page_markers=len(re.findall(r'PageV\d+P\d+',body)),headings=len(re.findall(r'^###',body,re.M)),printed_pages_verified=False,metadata_counts_verified=False),indent=2)+'\n')
+              (dest/'README.md').write_text('# '+title+'\n\nOpenITI: '+uri+'\n\nSource: '+url+'\n\nCC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Original bytes preserved. Printed pages and metadata counts not independently reconciled.\n')
+              print('Verified',slug,size,sha)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add library/balagha/dalail-icjaz library/balagha/asrar-balagha
+          if ! git diff --cached --quiet; then
+            git commit -m "Import two verified Jurjani texts"
+            git push origin HEAD:feat/v4-turats-library
+          fi

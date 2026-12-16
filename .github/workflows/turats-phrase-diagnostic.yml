@@ -1,0 +1,27 @@
+name: Turats phrase diagnostic
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-phrase-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --input-type=module <<'JS'
+          import {readFile} from 'node:fs/promises';
+          import {tokenizeArabic} from './library/index/fiqh/reader.mjs';
+          const raw=await readFile('library/tafsir/al-kashshaf/source.mARkdown','utf8');
+          const q=tokenizeArabic('قل هو الله أحد');
+          console.log('query tokens',q);
+          const lines=raw.split('\n');
+          for(let i=0;i<lines.length;i++){
+            const t=tokenizeArabic(lines[i]);
+            if(t.includes('قل')&&t.includes('هو')&&(t.includes('الله')||t.includes('احد')))console.log(i,lines[i].slice(0,700));
+          }
+          const tokens=tokenizeArabic(raw);
+          console.log('Exact whole source occurrences',tokens.filter((_,i)=>q.every((v,j)=>tokens[i+j]===v)).length);
+          JS

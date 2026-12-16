@@ -1,0 +1,57 @@
+name: Turats live AI validation — final candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-live-ai.yml']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {retrieveLinguisticTafsir,buildLinguisticTafsirPrompt} from './library/turats/linguistic-tafsir.mjs';
+          import {validateRuleStudy} from './library/turats/rules.mjs';
+          const remote=globalThis.fetch;
+          globalThis.fetch=async url=>new Response(await readFile(url));
+          const reviews=[];
+          for(const q of [
+            {nahwu:['المبتدأ','الخبر'],sharaf:['المصدر','حمد'],balagha:['التعريف','الجنس'],tafsir:'الحمد لله'},
+            {nahwu:['النعت','الصفة'],sharaf:['فعيل','فعلان'],balagha:['المبالغة','التكرار'],tafsir:'الرحمن الرحيم'},
+            {nahwu:['ضمير الشأن','المبتدأ'],sharaf:['أحد','واحد'],balagha:['التوحيد','الإيجاز'],tafsir:'قل هو الله أحد'}
+          ]){
+          const r=await retrieveLinguisticTafsir(q);
+          assert(r.coverage.every(c=>!c.failed.length));
+          assert(r.references.some(x=>x.discipline==='tafsir'));
+          const payload=buildLinguisticTafsirPrompt('Jelaskan struktur '+q.tafsir+' dan bedakan kajian bahasa dari kecocokan teks Tafsir.',r);
+          const html=await readFile('index.html','utf8');
+          const block=html.slice(html.indexOf('const callFiqhAI ='),html.indexOf('function updateFiqhMode'));
+          const authorization=block.match(/'Authorization':\s*'([^']+)'/)?.[1];
+          const apikey=block.match(/'apikey':\s*'([^']+)'/)?.[1];
+          assert(authorization && apikey,'Existing client authentication not found');
+          assert(apikey.startsWith('sb_publishable_'),'Expected public client key');
+          const claims=JSON.parse(Buffer.from(authorization.split('.')[1],'base64url').toString());
+          assert.equal(claims.role,'anon','Only public anon JWT allowed');
+          const response=await remote('https://afszdqbsyclgsutviuoy.supabase.co/functions/v1/analyze',{method:'POST',headers:{'Content-Type':'application/json',Authorization:authorization,apikey},body:JSON.stringify(payload),signal:AbortSignal.timeout(180000)});
+          assert(response.ok,'Live endpoint HTTP '+response.status);
+          const data=await response.json();
+          const answer=validateRuleStudy(JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text||'{}'),r.references);
+          reviews.push({query:q,coverage:r.coverage,references:r.references,answer});
+          console.log('Live response schema and reference IDs passed; semantic review still required.');
+          console.log('Tafsir relevance:',JSON.stringify(r.references.filter(x=>x.discipline==='tafsir').map(x=>({bookId:x.bookId,relevance:x.relevance,pageMarkers:x.pageMarkers}))));
+          }
+          await import('node:fs/promises').then(fs=>fs.writeFile('turats-live-review.json',JSON.stringify(reviews,null,2)));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turats-live-review
+          path: turats-live-review.json

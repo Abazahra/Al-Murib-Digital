@@ -1,0 +1,41 @@
+name: Turats V4 engine regression
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['library/turats/**','.github/workflows/turats-engine-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {parseAjurrumiyyah,searchAjurrumiyyah} from './library/turats/ajurrumiyyah.mjs';
+          import {ruleSections,buildRulePrompt,validateRuleStudy} from './library/turats/rules.mjs';
+          const raw=readFileSync('library/nahwu/ajurrumiyyah-openiti.txt','utf8');
+          const chapters=parseAjurrumiyyah(raw);
+          assert(chapters.length>5);
+          for(const c of chapters)for(const line of c.quote.split('\n'))assert(raw.includes(line));
+          for(const q of ['الإعراب','الفاعل','المبتدأ']){
+            const hits=searchAjurrumiyyah(chapters,q);
+            assert(hits.length>0,q);
+            console.log(q,hits.length,hits[0].heading);
+          }
+          const refs=searchAjurrumiyyah(chapters,'الإعراب').slice(0,2).map(r=>({...r,title:'Al-Ajurrumiyyah'}));
+          assert(buildRulePrompt('Jelaskan irab',refs).generationConfig.responseSchema);
+          const answer={sections:Object.fromEntries(ruleSections.map(k=>[k,'fixture'])),referenceIds:['R1']};
+          validateRuleStudy(answer,refs);
+          assert.throws(()=>validateRuleStudy({...answer,referenceIds:['R999']},refs));
+          assert.throws(()=>validateRuleStudy({...answer,sections:{}},refs));
+          assert.throws(()=>buildRulePrompt('test',[]));
+          console.log('Chapter count:',chapters.length,'Rule schema tests passed');
+          JS
+          node --check library/turats/catalog.mjs

@@ -1,0 +1,48 @@
+name: Turats Nahwu source import
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-nahwu-import.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/v4-turats-library
+      - run: |
+          python - <<'PY'
+          import urllib.request,hashlib,json,pathlib,re
+          def get(url):
+              with urllib.request.urlopen(url) as r:return r.read()
+          sources=[
+          ('ibn-aqil','0775AH','6abbc68e11b268171fdcd86b571ee6e262edce4c','0769IbnCaqilBahaDinMisri','0769IbnCaqilBahaDinMisri.SharhCalaAlfiyya','JK001328-ara1',971338,'fa0ffe20ef7529a74122fad6de70c063c19879e8','e1ff360de168d989d4d048ea12b7e9816ab12140324059ebdb8a9ed0ddfadbe1'),
+          ('alfiyya','0675AH','8224be4f76e930bc40b76365473366f5b20c4608','0672IbnMalik','0672IbnMalik.Alfiyya','Shamela0008522-ara1',97798,'6e5b9fb177c8f4b477c0f848a93409578187bb00',None)]
+          for slug,repo,commit,author,work,version,size,blob,expected in sources:
+              uri=work+'.'+version
+              url=f'https://raw.githubusercontent.com/OpenITI/{repo}/{commit}/data/{author}/{work}/{uri}'
+              raw=get(url); meta=get(url+'.yml')
+              assert len(raw)==size
+              assert hashlib.sha1(b'blob '+str(size).encode()+b'\0'+raw).hexdigest()==blob
+              sha=hashlib.sha256(raw).hexdigest()
+              if expected:assert sha==expected
+              header,body=raw.decode('utf8').split('#META#Header#End#',1)
+              print(slug,sha,header,meta.decode(),sep='\n')
+              assert uri in meta.decode() and 'PRIMARY_VERSION' in meta.decode() and 'CLEANED_VERSION' in meta.decode()
+              dest=pathlib.Path('library/nahwu')/slug
+              dest.mkdir(parents=True,exist_ok=True)
+              (dest/'source.mARkdown').write_bytes(raw)
+              (dest/'source-version.yml').write_bytes(meta)
+              (dest/'manifest.json').write_text(json.dumps({'source_uri':uri,'source_url':url,'source_repository_commit':commit,'source_sha256':sha,'source_bytes':size,'license':'CC BY-NC-SA 4.0','page_markers':len(re.findall(r'PageV\d+P\d+',body)),'printed_pages_verified':False,'metadata_counts_verified':False},indent=2)+'\n')
+              (dest/'README.md').write_text('# '+slug+'\n\nOpenITI digital source: '+uri+'\n\nLicense: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Original bytes preserved. Digital page markers not collated against print. Metadata counts not independently reconciled.\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add library/nahwu/ibn-aqil library/nahwu/alfiyya
+          if ! git diff --cached --quiet; then
+            git commit -m "Import pinned OpenITI Nahwu sources with attribution"
+            git push origin HEAD:feat/v4-turats-library
+          fi

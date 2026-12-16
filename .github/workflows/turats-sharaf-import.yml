@@ -1,0 +1,47 @@
+name: Turats Sharaf import
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-sharaf-import.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/v4-turats-library
+      - run: |
+          python - <<'PY'
+          import urllib.request,hashlib,json,pathlib,re
+          sources=[
+          ("munsif","0400AH","dd614f4faa317f66cec1d29ccba85c3ba3024726","0392IbnJinniMawsili","Munsif","Shamela0010545-ara1",585095,"2f4dc9e5e89245835805aa832c8fd10d24bd1cfe0b136dce4d48542470c96849"),
+          ("shafiya","0650AH","5bb0f1f2827da43da64a2b8d6b05180bf722fca0","0646IbnCumarIbnHajibKurdi","ShafiyaFiCilmTasrif","JK001223-ara1",103531,"1709d24a23a2c1a435fb4ce4cb9289abccce14ba908aae6eaab4ede37cb3f1bc"),
+          ("mumti","0675AH","8224be4f76e930bc40b76365473366f5b20c4608","0669IbnCusfurHadramiIshbili","MumticKabirFiTasrif","Shamela0008667-ara1",800533,"1e6b0bc46c0fb3161aa9477c5a484322dbefed94bab59404d428174b3c9be1f4")]
+          def get(url):
+              with urllib.request.urlopen(url) as r:return r.read()
+          for slug,repo,commit,author,title,version,size,sha in sources:
+              work=author+'.'+title
+              uri=work+'.'+version
+              url=f'https://raw.githubusercontent.com/OpenITI/{repo}/{commit}/data/{author}/{work}/{uri}'
+              raw=get(url);meta=get(url+'.yml')
+              assert len(raw)==size and hashlib.sha256(raw).hexdigest()==sha
+              assert uri in meta.decode() and 'PRIMARY_VERSION' in meta.decode() and 'CLEANED_VERSION' in meta.decode()
+              header,body=raw.decode('utf8').split('#META#Header#End#',1)
+              dest=pathlib.Path('library/sharaf')/slug
+              dest.mkdir(parents=True,exist_ok=True)
+              (dest/'source.mARkdown').write_bytes(raw)
+              (dest/'source-version.yml').write_bytes(meta)
+              (dest/'manifest.json').write_text(json.dumps(dict(source_uri=uri,source_url=url,source_repository_commit=commit,source_sha256=sha,source_bytes=size,license='CC BY-NC-SA 4.0',page_markers=len(re.findall(r'PageV\d+P\d+',body)),headings=len(re.findall(r'^###',body,re.M)),printed_pages_verified=False,metadata_counts_verified=False),indent=2)+'\n')
+              (dest/'README.md').write_text('# '+title+'\n\nOpenITI: '+uri+'\n\nSource: '+url+'\n\nCC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Original bytes preserved. Printed pages and metadata counts not independently reconciled.\n')
+              print('Verified',slug,size,sha)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add library/sharaf/munsif library/sharaf/shafiya library/sharaf/mumti
+          if ! git diff --cached --quiet; then
+            git commit -m "Import three verified Sharaf texts"
+            git push origin HEAD:feat/v4-turats-library
+          fi

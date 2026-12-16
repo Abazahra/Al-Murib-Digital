@@ -1,0 +1,45 @@
+name: Turats Nahwu engine test
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['library/turats/nahwu.mjs','library/nahwu/**','.github/workflows/turats-nahwu-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {books,loadNahwu,searchNahwu,searchAllNahwu} from './library/turats/nahwu.mjs';
+          globalThis.fetch=async url=>new Response(await readFile(url));
+          for(const b of books){
+            const passages=await loadNahwu(b.id);
+            assert(passages.length>5,b.id);
+            assert(passages.every(p=>p.bookId===b.id&&p.quote.trim()));
+            for(const q of ['الفاعل','المبتدأ','الإعراب']){
+              const hits=searchNahwu(passages,q);
+              console.log(b.id,q,hits.length);
+              assert(hits.length>0,b.id+' '+q);
+            }
+            assert.equal(searchNahwu(passages,'').length,0);
+          }
+          const all=await searchAllNahwu('الفاعل',5);
+          assert.equal(all.length,6);
+          assert.deepEqual(all.map(b=>b.bookId).sort(),['ajurrumiyyah','alfiyya','ibn-aqil','qatr-nada','sharh-qatr-nada','mughni-labib'].sort());
+          assert(all.every(b=>!b.error&&b.hits.length>0&&b.hits.length<=5));
+          const original=globalThis.fetch;
+          globalThis.fetch=async url=>String(url).includes('/alfiyya/')?new Response('corrupt'):original(url);
+          await assert.rejects(loadNahwu('alfiyya'),/checksum/);
+          const partial=await searchAllNahwu('الفاعل');
+          assert(partial.find(b=>b.bookId==='alfiyya').error);
+          assert(partial.filter(b=>b.bookId!=='alfiyya').every(b=>b.hits.length>0));
+          console.log('Nahwu retrieval and isolation tests passed');
+          JS
