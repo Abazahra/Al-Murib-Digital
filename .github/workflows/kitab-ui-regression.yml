@@ -23,7 +23,7 @@ jobs:
           const browser=await chromium.launch();
           try {
             for(const width of [360,768,1366]){
-              const page=await browser.newPage({viewport:{width,height:900}});
+              const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:'block'});
               await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
               await page.waitForFunction(()=>document.querySelectorAll('#kitabCategories button').length===6);
               await page.evaluate(()=>switchAppTab('kitab'));
@@ -93,10 +93,11 @@ jobs:
               const split=Buffer.byteLength('نص تجريبي أول\n');
               const chunks=[[0,split],[split,fixture.length]].map(([start_byte,end_byte],i)=>({path:'library/hadith/test-only.txt',start_byte,end_byte,heading:'Bagian uji '+(i+1),sha256:createHash('sha256').update(fixture.subarray(start_byte,end_byte)).digest('hex')}));
               let approved=false;
-              await page.route('**/library/hadith/reader-index/sahih-muslim.json',route=>route.fulfill({json:{title_id:'Data uji — bukan Hadis',source_uri:'synthetic-test',publication_approved:approved,redistribution_allowed:approved,chunks}}));
-              await page.route('**/library/hadith/test-only.txt',route=>route.fulfill({body:fixture,contentType:'text/plain; charset=utf-8'}));
+              await page.route(url=>url.pathname.endsWith('/library/hadith/reader-index/sahih-muslim.json'),route=>route.fulfill({json:{title_id:'Data uji — bukan Hadis',source_uri:'synthetic-test',publication_approved:approved,redistribution_allowed:approved,chunks}}));
+              await page.route(url=>url.pathname.endsWith('/library/hadith/test-only.txt'),route=>route.fulfill({body:fixture,contentType:'text/plain; charset=utf-8'}));
               await cards.nth(5).click();
               await page.evaluate(()=>{
+                document.querySelector('[data-turats-task="search"]').click();
                 const book=document.getElementById('turatsBook');
                 const o=new Option('Data uji — bukan Hadis','sahih-muslim');o.dataset.arabicTitle='نص تجريبي';book.add(o);
                 const mode=document.getElementById('turatsMode');
