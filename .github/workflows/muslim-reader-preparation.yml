@@ -1,0 +1,56 @@
+name: Muslim reader preparation
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/muslim-reader-preparation.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import json,hashlib,re,urllib.request
+          from pathlib import Path
+          s=next(s for s in json.loads(Path('library/hadith/source-audit.json').read_text())['sources'] if s['title']=='Sahih Muslim')
+          base='https://raw.githubusercontent.com/OpenITI/'+s['openiti_repo']+'/'+s['pinned_commit']+'/'
+          raw=urllib.request.urlopen(base+s['source_path'],timeout=90).read()
+          assert hashlib.sha256(raw).hexdigest()==s['source_sha256']
+          raw.decode('utf-8')
+          meta=urllib.request.urlopen(base+s['metadata_path'],timeout=90).read().decode()
+          assert 'CLEANED_VERSION' in meta and 'PRIMARY_VERSION' in meta
+          marker=b'#META#Header#End#'
+          assert marker in raw
+          start=raw.index(marker)+len(marker)
+          chunks=[]
+          pos=start
+          heading=''
+          for line in raw[start:].splitlines(keepends=True):
+              if re.match(rb'^###\s+[|$]+',line):
+                  heading=line.decode().strip()
+              end=pos+len(line)
+              while pos<end:
+                  stop=min(pos+12000,end)
+                  while stop<end and raw[stop]&192==128: stop-=1
+                  if chunks and chunks[-1]['end']==pos and stop-chunks[-1]['start']<=12000 and chunks[-1]['heading']==heading:
+                      chunks[-1]['end']=stop
+                  else:
+                      chunks.append(dict(start=pos,end=stop,heading=heading))
+                  pos=stop
+          assert pos==len(raw)
+          assert b''.join(raw[c['start']:c['end']] for c in chunks)==raw[start:]
+          for c in chunks:
+              b=raw[c['start']:c['end']]
+              b.decode('utf-8')
+              c['sha256']=hashlib.sha256(b).hexdigest()
+          out=Path('muslim-preparation');out.mkdir()
+          (out/'reader-index.json').write_text(json.dumps(dict(source_uri='0261Muslim.Sahih.Shamela0001727-ara1',source_sha256=s['source_sha256'],body_start=start,publication_approved=False,kind='navigation_segment',printed_pagination_verified=False,chunks=chunks),ensure_ascii=False))
+          (out/'review.json').write_text(json.dumps(dict(release_record=17767721,release_byte_match_run=49932948249,metadata=meta,segments=len(chunks),max_bytes=max(c['end']-c['start'] for c in chunks),reconstruction_verified=True,publication_approved=False),ensure_ascii=False,indent=2))
+          print('Prepared',len(chunks),'segments; exact reconstruction verified; publication remains blocked')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muslim-reader-preparation
+          path: muslim-preparation/
