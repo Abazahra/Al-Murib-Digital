@@ -35,7 +35,7 @@ jobs:
             await page.locator('#turatsForm button').click();
             await page.locator('#turatsResults details').first().waitFor();
             const ids=['ajurrumiyyah','alfiyya','ibn-aqil','qatr-nada','sharh-qatr-nada','mughni-labib'];
-            assert.deepEqual(await page.locator('#turatsBook option').evaluateAll(opts=>opts.map(o=>o.value)),[...ids,'all','dalail-icjaz','asrar-balagha','all-balagha']);
+            assert.deepEqual(await page.locator('#turatsBook option').evaluateAll(opts=>opts.map(o=>o.value)),[...ids,'all','dalail-icjaz','asrar-balagha','all-balagha','munsif','shafiya','mumti','all-sharaf']);
             for(const id of ids){
               await page.locator('#turatsBook').selectOption(id);
               await page.locator('#turatsForm button').click();
@@ -55,6 +55,20 @@ jobs:
               if(id!=='asrar-balagha')assert(summaries.some(s=>s.includes('دلائل الإعجاز')));
               if(id!=='dalail-icjaz')assert(summaries.some(s=>s.includes('أسرار البلاغة')));
               console.log('Browser Balagha search',id);
+            }
+            await page.locator('#turatsQuery').fill('التصريف');
+            for(const id of ['munsif','shafiya','mumti','all-sharaf']){
+              await page.locator('#turatsBook').selectOption(id);
+              await page.locator('#turatsForm button').click();
+              await page.locator('#turatsResults details').first().waitFor();
+              const summaries=await page.locator('#turatsResults summary').allTextContents();
+              const expected={munsif:'المنصف',shafiya:'الشافية',mumti:'الممتع'};
+              if(id==='all-sharaf'){
+                while(await page.getByRole('button',{name:/Tampilkan 20 bagian berikutnya/}).count())await page.getByRole('button',{name:/Tampilkan 20 bagian berikutnya/}).click();
+                const all=await page.locator('#turatsResults summary').allTextContents();
+                for(const title of Object.values(expected))assert(all.some(s=>s.includes(title)),title);
+              }else assert(summaries.some(s=>s.includes(expected[id])),id);
+              console.log('Browser Sharaf search',id);
             }
             const detail=page.locator('#turatsResults details').first();
             await detail.locator('summary').click();
