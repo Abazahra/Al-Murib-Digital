@@ -1,0 +1,20 @@
+name: Bukhari hierarchy
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/bukhari-hierarchy.yml','scripts/build_bukhari_hierarchy.py']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/build_bukhari_hierarchy.py --self-test
+      - run: |
+          curl -fLsS --retry 3 'https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed' -o /tmp/bukhari.txt
+          python scripts/build_bukhari_hierarchy.py /tmp/bukhari.txt 69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7 hierarchy.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-hierarchy
+          path: hierarchy.json
