@@ -1,0 +1,12 @@
+{
+  "run": 49925742206,
+  "candidate_tokens": 593471,
+  "alternate_tokens": 603614,
+  "candidate_headings": 4059,
+  "alternate_headings": 12744,
+  "shared_distinct_8grams": 414112,
+  "candidate_8gram_coverage": 0.8312113736769952,
+  "alternate_8gram_coverage": 0.8133542574650244,
+  "publication_approved": false,
+  "limitation": "Lexical overlap across editions is diagnostic only; not proof of canonical hadith completeness."
+}
