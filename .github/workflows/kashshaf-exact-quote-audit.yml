@@ -347,6 +347,14 @@ jobs:
             assert(r.byteOffset>=0&&r.byteOffset<raw.length);
             assert(r.line-1>=boundaries[r.surah-1]&&r.line-1<boundaries[r.surah]);
           }
+          const boundaryConflicts=[];
+          for(const r of old.ranges){
+            if(!(r.line-1>=boundaries[r.surah-1]&&r.line-1<boundaries[r.surah])){
+              boundaryConflicts.push({surah:r.surah,start:r.start,end:r.end,line:r.line,heading:r.heading,expectedStart:boundaries[r.surah-1]+1,expectedEnd:boundaries[r.surah],nearby:lines.slice(Math.max(0,r.line-4),r.line+3)});
+            }
+          }
+          console.log('Explicit boundary conflicts',JSON.stringify({count:boundaryConflicts.length,samples:boundaryConflicts.slice(0,12)}));
+          await writeFile('kashshaf-boundary-conflicts.json',JSON.stringify(boundaryConflicts,null,2));
           for(const r of old.ranges){
             verifyLocation(r);
             assert.equal(lines[r.line-1].trim(),r.heading);
@@ -383,6 +391,7 @@ jobs:
           await writeFile('kashshaf-exact-candidates.json',JSON.stringify({rows,newAyahs:[...added]},null,2));
           JS
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: kashshaf-exact-candidates
           path: |
@@ -399,4 +408,5 @@ jobs:
             kashshaf-unlocated.json
             kashshaf-context-review.json
             kashshaf-evidence-inventory.json
+            kashshaf-boundary-conflicts.json
             kashshaf-unresolved-dossier.json
