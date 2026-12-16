@@ -319,6 +319,20 @@ jobs:
           console.log('Internal fragment review',JSON.stringify({count:internalReview.length,totalReview:reviewIds.size,unlocated:gaps.size-added.size-reviewIds.size}));
           await writeFile('kashshaf-internal-review.json',JSON.stringify(internalReview,null,2));
           await writeFile('kashshaf-unlocated.json',JSON.stringify([...gaps].filter(k=>!added.has(k)&&!reviewIds.has(k)),null,2));
+          // Export contextual review windows for every unresolved ayah using explicit neighboring markers.
+          const contextReview=[];
+          for(const id of gaps){
+            if(added.has(id)||reviewIds.has(id))continue;
+            const [s,a]=id.split(':').map(Number);
+            const rr=old.ranges.filter(r=>r.surah===s);
+            const before=rr.filter(r=>r.end<a).sort((x,y)=>y.end-x.end)[0];
+            const after=rr.filter(r=>r.start>a).sort((x,y)=>x.start-y.start)[0];
+            const lo=before?before.line-1:boundaries[s-1];
+            const hi=after?after.line-1:boundaries[s]-1;
+            contextReview.push({surah:s,ayah:a,canonical:data.surahs[s-1].ayahs[a-1].text,file:path,sha256,before:before??null,after:after??null,window:lo<=hi?{startLine:lo+1,endLine:hi+1,startByte:byteOffsets[lo],endByte:byteOffsets[hi+1]}:null,status:'unresolved-context-only'});
+          }
+          console.log('Context review inventory',JSON.stringify({count:contextReview.length,ordered:contextReview.filter(r=>r.window).length}));
+          await writeFile('kashshaf-context-review.json',JSON.stringify(contextReview,null,2));
           const remaining=[...gaps].filter(k=>!added.has(k));
           const bySurah={};for(const k of remaining){const [s,a]=k.split(':').map(Number);(bySurah[s]??=[]).push(a);}
           console.log('Remaining by surah',JSON.stringify(bySurah));
@@ -341,4 +355,5 @@ jobs:
             kashshaf-fragment-review.json
             kashshaf-internal-review.json
             kashshaf-unlocated.json
+            kashshaf-context-review.json
             kashshaf-unresolved-dossier.json
