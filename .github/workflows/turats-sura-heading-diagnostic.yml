@@ -1,0 +1,26 @@
+name: Turats alternate surah headings
+on:
+  push:
+    branches: [feat/v4-stable]
+    paths: ['.github/workflows/turats-sura-heading-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import pathlib,re,collections
+          files=[pathlib.Path('library/tafsir/al-kashshaf/source.mARkdown'),*sorted(pathlib.Path('library/tafsir/ibn-kathir').glob('part-*.mARkdown'))]
+          for p in files:
+              print('FILE',p)
+              for n,line in enumerate(p.read_text(encoding='utf-8').splitlines(),1):
+                  if p.parent.name=='al-kashshaf':
+                      if re.match(r'^\s*#.*?سورة\s+',line) and (len(line)<90 or re.search(r'[<>]',line)):
+                          print(n,line[:180])
+                  elif re.search(r'سورة\s+(?:المائدة|الأعراف|الاعراف|التغابن|الماعون|أرأيت|ارايت)',line) and re.match(r'^\s*#',line):
+                      print(n,line[:180])
+          PY
