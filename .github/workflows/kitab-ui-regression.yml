@@ -49,6 +49,16 @@ jobs:
               for(const label of ['Terjemahkan','Jelaskan','Analisis ibarat']) assert.ok(await page.locator('#turatsResults').getByRole('button',{name:label,exact:true}).isVisible());
               await page.locator('#turatsBack').click();
               assert.ok(await page.locator('#kitabCategoryView').isVisible());
+              await page.locator('#kitabCategoryBack').click();
+              await page.locator('#kitabFilter').fill('الإعراب');
+              await page.getByRole('button',{name:'Telusuri isi kitab: الإعراب',exact:true}).click();
+              await page.waitForFunction(()=>!document.querySelector('#turatsForm button').disabled,{timeout:60000});
+              assert.equal(await page.locator('#turatsBook').inputValue(),'all-turats');
+              assert.ok(await page.locator('#turatsResults details').count()>0);
+              assert.ok(!(await page.locator('#turatsStatus').textContent()).includes('gagal dimuat'));
+              await page.locator('#turatsBack').click();
+              await page.locator('#kitabCategoryBack').click();
+              assert.ok(await page.locator('#kitabCategories').isVisible());
               console.log('PASS '+width);
               await page.close();
             }
