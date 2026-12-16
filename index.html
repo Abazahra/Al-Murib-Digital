@@ -482,22 +482,13 @@
                     <span>Perpustakaan Kitab Turats</span>
                 </h2>
                 <p class="text-xs text-slate-500 mt-0.5">Landasan keilmuan Nahwu, Sharaf, Balaghah & Tafsir aplikasi ini</p>
-                <div class="p-3 rounded-xl border border-emerald-200 bg-white space-y-3">
-<label for="turatsMode" class="text-xs font-bold">Metode perpustakaan</label>
-<select id="turatsMode" class="w-full border rounded-lg p-2"><option value="search">Penelusuran teks kitab</option><option value="read">Baca kitab</option><option value="study">Kajian ilmiah</option><option value="rules">Kajian kaidah</option><option value="integrated">Analisis bahasa Arab terpadu</option><option value="linguistic-tafsir">Analisis linguistik dan Tafsir</option></select>
-<label for="turatsBook" class="text-xs font-bold">Pilih kitab</label><select id="turatsBook" class="w-full border rounded-lg p-2"><option value="ajurrumiyyah">Al-Ajurrumiyyah</option><option value="alfiyya">Alfiyyah Ibnu Malik</option><option value="ibn-aqil">Syarah Ibnu Aqil</option><option value="qatr-nada">Matan Qathrun Nada</option><option value="sharh-qatr-nada">Syarah Qathrun Nada</option><option value="mughni-labib">Mughni Al-Labib</option><option value="all">Semua kitab Nahwu (6 kitab)</option><option value="dalail-icjaz">Dala’il Al-I’jaz</option><option value="asrar-balagha">Asrar Al-Balaghah</option><option value="all-balagha">Semua kitab Balaghah (2 kitab)</option><option value="munsif">Al-Munsif</option><option value="shafiya">Al-Shafiyah</option><option value="mumti">Al-Mumti’</option><option value="all-sharaf">Semua kitab Sharaf (3 kitab)</option></select><p class="text-xs">Penanda halaman digital belum dicocokkan dengan cetakan.</p>
+                <div id="turatsHome" class="space-y-3 mt-4"><div class="grid grid-cols-2 gap-2"><button type="button" data-turats-task="read" class="text-left p-3 rounded-xl border border-emerald-200 bg-white"><strong class="block text-emerald-900">Baca kitab</strong><span class="block text-xs text-slate-600 mt-1">Buka naskah asli dan bab kitab</span></button><button type="button" data-turats-task="search" class="text-left p-3 rounded-xl border border-emerald-200 bg-white"><strong class="block text-emerald-900">Telusuri kitab</strong><span class="block text-xs text-slate-600 mt-1">Cari kata atau pembahasan</span></button><button type="button" data-turats-task="study" class="text-left p-3 rounded-xl border border-emerald-200 bg-white"><strong class="block text-emerald-900">Kajian kitab</strong><span class="block text-xs text-slate-600 mt-1">Tanya berdasarkan sumber kitab</span></button><button type="button" data-turats-task="rules" class="text-left p-3 rounded-xl border border-emerald-200 bg-white"><strong class="block text-emerald-900">Pelajari kaidah</strong><span class="block text-xs text-slate-600 mt-1">Pahami aturan dan penerapannya</span></button></div><div class="rounded-xl border bg-white p-3"><h3 class="font-bold text-emerald-900">Koleksi siap dibaca</h3><p class="text-xs mt-1">11 kitab bahasa Arab · 6 Nahwu, 3 Sharaf, 2 Balaghah</p><div id="turatsCollection" class="space-y-2 mt-2"></div></div><details class="rounded-xl border p-3"><summary class="font-semibold">Kajian lanjutan</summary><button type="button" data-turats-task="integrated" class="block p-2 text-emerald-800">Analisis bahasa Arab terpadu</button><button type="button" data-turats-task="linguistic-tafsir" class="block p-2 text-emerald-800">Kajian bahasa Arab dan tafsir</button></details><button type="button" onclick="switchAppTab('quran')" class="w-full border rounded-xl p-3 text-left">Koleksi tafsir → Al-Qur'an</button><button type="button" onclick="switchAppTab('fiqh')" class="w-full border rounded-xl p-3 text-left">Koleksi fikih → Fikih</button></div><div id="turatsWorkspace" hidden class="p-3 rounded-xl border border-emerald-200 bg-white space-y-3">
+<button type="button" id="turatsBack" class="text-sm text-emerald-800">← Kembali ke perpustakaan</button><h3 id="turatsTaskTitle" class="font-bold text-emerald-900"></h3><label for="turatsMode" hidden>Metode perpustakaan</label>
+<select id="turatsMode" hidden class="w-full border rounded-lg p-2"><option value="search">Penelusuran teks kitab</option><option value="read">Baca kitab</option><option value="study">Kajian ilmiah</option><option value="rules">Kajian kaidah</option><option value="integrated">Analisis bahasa Arab terpadu</option><option value="linguistic-tafsir">Analisis linguistik dan Tafsir</option></select>
+<label for="turatsBook" class="text-xs font-bold">Pilih kitab</label><select id="turatsBook" class="w-full border rounded-lg p-2"><option value="ajurrumiyyah">Al-Ajurrumiyyah</option><option value="alfiyya">Alfiyyah Ibnu Malik</option><option value="ibn-aqil">Syarah Ibnu Aqil</option><option value="qatr-nada">Matan Qathrun Nada</option><option value="sharh-qatr-nada">Syarah Qathrun Nada</option><option value="mughni-labib">Mughni Al-Labib</option><option value="all">Semua kitab Nahwu (6 kitab)</option><option value="dalail-icjaz">Dala’il Al-I’jaz</option><option value="asrar-balagha">Asrar Al-Balaghah</option><option value="all-balagha">Semua kitab Balaghah (2 kitab)</option><option value="munsif">Al-Munsif</option><option value="shafiya">Al-Shafiyah</option><option value="mumti">Al-Mumti’</option><option value="all-sharaf">Semua kitab Sharaf (3 kitab)</option></select><p class="text-xs">Lokasi halaman cetak belum diverifikasi.</p>
 <form id="turatsForm" class="space-y-2"><input id="turatsQuery" dir="auto" aria-label="Kata atau pertanyaan" placeholder="Contoh: الإعراب / kaidah i'rab" class="w-full border rounded-lg p-2"><button class="bg-emerald-800 text-white rounded-lg p-2 w-full">Buka / Cari</button></form>
 <p id="turatsStatus" role="status" class="text-xs"></p><div id="turatsResults" class="space-y-3 break-words"></div>
-</div><details class="mt-3 p-3 rounded-xl border border-emerald-200 bg-white"><summary class="font-semibold cursor-pointer">Rujukan Tafsir berdasarkan nomor ayat</summary>
-<form id="ayahLocationForm" class="space-y-2 mt-3"><label for="ayahLocationQuery">Nomor surah:ayat</label><input id="ayahLocationQuery" required placeholder="Contoh: 2:255" class="w-full border rounded-lg p-2"><button class="bg-emerald-800 text-white rounded-lg p-2 w-full">Cari rujukan ayat</button></form><p id="ayahLocationStatus" role="status" class="text-xs"></p><div id="ayahLocationResults" class="space-y-2 break-words"></div></details><details class="mt-3 p-3 rounded-xl border border-emerald-200 bg-white">
-                    <summary class="font-semibold text-emerald-900 cursor-pointer">Pencarian teks asli (lanjutan) — Al-Kashshaf <span dir="rtl" lang="ar">الكشاف</span></summary>
-                    <form id="kashshafSearch" class="mt-3 flex gap-2"><input id="kashshafQuery" dir="auto" aria-label="Frasa Arab" placeholder="فإن قلت" required class="min-w-0 flex-1 border rounded-lg p-2"><button class="bg-emerald-800 text-white rounded-lg px-3">Cari</button></form>
-                    <p id="kashshafStatus" role="status" class="text-xs mt-2"></p><div id="kashshafResults" class="space-y-3 break-words"></div>
-                    <p class="text-xs mt-3">OpenITI · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · Penanda halaman digital belum diverifikasi terhadap edisi cetak.</p>
-                </details>
-            </div>
-
-            <div class="space-y-2.5 text-xs text-slate-600">
+</div></div><details class="text-xs"><summary>Catatan sumber dan rencana koleksi</summary><div class="space-y-2.5 text-xs text-slate-600">
                 <div class="p-3.5 rounded-2xl bg-white border border-parchment-200 shadow-2xs">
                     <h4 class="font-bold text-sm text-emerald-900">1. Matan Al-Ajurrumiyyah (متن الآجرومية)</h4>
                     <p class="mt-1 leading-relaxed">Karya Imam Abu Abdillah Muhammad bin Muhammad bin Dawud Ash-Shinhaji. Rujukan dasar pembagian kalam, tanda-tanda i'rab, marfu'at, manshubat, dan makhfudhat.</p>
@@ -526,7 +517,7 @@
                     <p class="mt-2 leading-relaxed"><strong>Standar penggunaan:</strong> aplikasi harus membedakan kutipan asli, terjemahan, dan uraian AI. Setiap kutipan wajib disertai identitas kitab dan lokasi teks yang dapat diperiksa. Jika sumber tidak ditemukan, aplikasi harus menyatakannya secara terbuka dan tidak boleh mengarang kutipan, halaman, atau atribusi kepada ulama.</p>
                 </div>
             </div>
-        </section>
+        </details></section>
 
         <!-- VIEW 5: PERPUSTAKAAN FIKIH -->
         <section id="view-fiqh" class="hidden flex-1 px-3.5 py-4 space-y-4">
@@ -581,7 +572,13 @@
         </section>
 
         <!-- VIEW: AL-QUR'AN -->
-        <section id="view-quran" class="hidden flex-1 px-3.5 py-4 space-y-4">
+        <section id="view-quran" class="hidden flex-1 px-3.5 py-4 space-y-4"><div class="space-y-2"><details class="mt-3 p-3 rounded-xl border border-emerald-200 bg-white"><summary class="font-semibold cursor-pointer">Rujukan Tafsir berdasarkan nomor ayat</summary>
+<form id="ayahLocationForm" class="space-y-2 mt-3"><label for="ayahLocationQuery">Nomor surah:ayat</label><input id="ayahLocationQuery" required placeholder="Contoh: 2:255" class="w-full border rounded-lg p-2"><button class="bg-emerald-800 text-white rounded-lg p-2 w-full">Cari rujukan ayat</button></form><p id="ayahLocationStatus" role="status" class="text-xs"></p><div id="ayahLocationResults" class="space-y-2 break-words"></div></details><details class="mt-3 p-3 rounded-xl border border-emerald-200 bg-white">
+                    <summary class="font-semibold text-emerald-900 cursor-pointer">Pencarian teks asli (lanjutan) — Al-Kashshaf <span dir="rtl" lang="ar">الكشاف</span></summary>
+                    <form id="kashshafSearch" class="mt-3 flex gap-2"><input id="kashshafQuery" dir="auto" aria-label="Frasa Arab" placeholder="فإن قلت" required class="min-w-0 flex-1 border rounded-lg p-2"><button class="bg-emerald-800 text-white rounded-lg px-3">Cari</button></form>
+                    <p id="kashshafStatus" role="status" class="text-xs mt-2"></p><div id="kashshafResults" class="space-y-3 break-words"></div>
+                    <p class="text-xs mt-3">OpenITI · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · Penanda halaman digital belum diverifikasi terhadap edisi cetak.</p>
+                </details></div>
             <div>
                 <h2 class="font-bold text-base text-emerald-950 flex items-center gap-2"><i data-lucide="book-open" class="w-5 h-5 text-emerald-700"></i><span>Al-Qur'an — Teks Arab Gundul</span></h2>
                 <p class="text-xs text-slate-500 mt-0.5">Baca dan salin teks Arab tanpa harakat, per ayat atau satu surah.</p>
@@ -2039,5 +2036,12 @@ form.addEventListener('submit',async e=>{
  }catch(err){status.textContent=err.message;}finally{button.disabled=false;}
 });
 </script>
-</body>
+<script type="module">
+const home=document.getElementById('turatsHome'),workspace=document.getElementById('turatsWorkspace'),mode=document.getElementById('turatsMode'),book=document.getElementById('turatsBook'),query=document.getElementById('turatsQuery');
+const tasks={read:['Baca kitab','Buka kitab',''],search:['Telusuri kitab','Cari dalam kitab','Contoh: الإعراب atau i’rab'],study:['Kajian kitab','Mulai kajian','Contoh: Apa syarat mubtada?'],rules:['Pelajari kaidah','Jelaskan kaidah','Contoh: Kaidah fa’il'],integrated:['Analisis bahasa Arab terpadu','Mulai analisis','Masukkan teks atau pertanyaan'], 'linguistic-tafsir':['Kajian bahasa Arab dan tafsir','Mulai kajian','Contoh: الحمد لله']};
+function openTask(id){const t=tasks[id];mode.value=id;mode.dispatchEvent(new Event('change'));home.hidden=true;workspace.hidden=false;document.getElementById('turatsTaskTitle').textContent=t[0];document.querySelector('#turatsForm button').textContent=t[1];query.placeholder=t[2];query.hidden=id==='read';query.required=id!=='read';document.getElementById('turatsStatus').textContent='';document.getElementById('turatsResults').replaceChildren();}
+for(const b of document.querySelectorAll('[data-turats-task]'))b.addEventListener('click',()=>openTask(b.dataset.turatsTask));
+document.getElementById('turatsBack').addEventListener('click',()=>{if(document.querySelector('#turatsForm button').disabled)return;workspace.hidden=true;home.hidden=false;});
+for(const opt of book.options){if(opt.value.startsWith('all'))continue;const b=document.createElement('button');b.type='button';b.className='block w-full text-left border-b py-2 text-sm text-emerald-900';b.textContent=opt.textContent;b.addEventListener('click',()=>{openTask('read');book.value=opt.value;});document.getElementById('turatsCollection').append(b);}
+</script></body>
 </html>
