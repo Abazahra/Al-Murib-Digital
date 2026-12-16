@@ -1,0 +1,41 @@
+name: Turats Sharaf source audit
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-sharaf-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,hashlib,json,re
+          sources=[
+          ("0400AH","dd614f4faa317f66cec1d29ccba85c3ba3024726","0392IbnJinniMawsili","Munsif","Shamela0010545-ara1",585095,"2b47864ea89f5e139f059f6989180b32a9d93c9b"),
+          ("0650AH","5bb0f1f2827da43da64a2b8d6b05180bf722fca0","0646IbnCumarIbnHajibKurdi","ShafiyaFiCilmTasrif","JK001223-ara1",103531,"1f8ddda8d621e96cfdec0b84aad2f1792807b890"),
+          ("0675AH","8224be4f76e930bc40b76365473366f5b20c4608","0669IbnCusfurHadramiIshbili","MumticKabirFiTasrif","Shamela0008667-ara1",800533,"eb0ce1a6aa9d52aea039a16dd6f8c36bed6933bd"),
+          ("0700AH","392e5507e87835ec4ecde5bb7845010074dea245","0686RadiDinAstarabadhi","SharhShafiyaIbnHajib","Shamela0021567-ara1",2637631,"74ee2fe258add6e595601437e054b87a7edd3431")]
+          def get(url):
+              with urllib.request.urlopen(url,timeout=60) as r:return r.read()
+          report=[]
+          for repo,commit,author,title,version,size,blob in sources:
+              work=author+'.'+title
+              uri=work+'.'+version
+              url=f'https://raw.githubusercontent.com/OpenITI/{repo}/{commit}/data/{author}/{work}/{uri}'
+              raw=get(url);meta=get(url+'.yml').decode()
+              assert len(raw)==size
+              assert hashlib.sha1(b'blob '+str(size).encode()+b'\0'+raw).hexdigest()==blob
+              assert uri in meta
+              header,body=raw.decode('utf8').split('#META#Header#End#',1)
+              item=dict(uri=uri,url=url,sha256=hashlib.sha256(raw).hexdigest(),bytes=size,header=header,metadata=meta,primary='PRIMARY_VERSION' in meta,cleaned='CLEANED_VERSION' in meta,page_markers=len(re.findall(r'PageV\d+P\d+',body)),headings=len(re.findall(r'^###',body,re.M)),license_review_pending=True,printed_pages_verified=False,metadata_counts_verified=False)
+              report.append(item)
+              print(json.dumps(item,ensure_ascii=False,indent=2))
+          with open('sharaf-audit.json','w') as f:json.dump(report,f,ensure_ascii=False,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sharaf-audit
+          path: sharaf-audit.json
