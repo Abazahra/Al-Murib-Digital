@@ -1,0 +1,46 @@
+name: Turats V4 source audit
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-audit.yml','library/turats/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify source assets
+        run: |
+          python - <<'PY'
+          import json, hashlib, pathlib, gzip
+          root=pathlib.Path('.')
+          def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          catalog=json.loads(pathlib.Path('library/index/fiqh/catalog.json').read_text())
+          report=[]
+          for b in catalog['books']:
+              h=hashlib.sha256()
+              for part in b['reader_source_parts']:
+                  p=root/part['path']
+                  assert p.stat().st_size==part['bytes'] and digest(p)==part['sha256'],str(p)
+                  h.update(p.read_bytes())
+              assert h.hexdigest()==b['source_checksum_sha256'],b['book_id']
+              for k in ('chunks_url','search_index_url'):
+                  with gzip.open(root/'library/index/fiqh'/b[k],'rt') as f: json.load(f)
+              report.append({'id':b['book_id'],'status':'source_and_index_checked','chunks':b['chunk_count']})
+          m=json.loads(pathlib.Path('library/index/tafsir/al-kashshaf/build-manifest.json').read_text())
+          assert digest(root/m['source_file'])==m['source_checksum_sha256']
+          for name in ('chunks.json.gz','search-index.json.gz'):
+              with gzip.open(root/'library/index/tafsir/al-kashshaf'/name,'rt') as f: json.load(f)
+          report.append({'id':m['book_id'],'status':'source_and_index_checked','chunks':m['chunk_count']})
+          for name,paths in [('ajurrumiyyah',[root/'library/nahwu/ajurrumiyyah-openiti.txt']),('ibn-kathir',[root/f'library/tafsir/ibn-kathir/part-{i:02d}.mARkdown' for i in range(1,19)])]:
+              assert all(p.is_file() and p.stat().st_size>0 for p in paths),name
+              report.append({'id':name,'status':'files_present_utf8_checked','parts':[{'path':str(p),'sha256':digest(p),'characters':len(p.read_text(encoding='utf-8'))} for p in paths]})
+          pathlib.Path('turats-audit.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turats-audit
+          path: turats-audit.json
