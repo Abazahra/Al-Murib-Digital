@@ -1,0 +1,49 @@
+name: Turats Ibn Hisham import
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-ibn-hisham-import.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/v4-turats-library
+      - run: |
+          python - <<'PY'
+          import urllib.request,hashlib,json,pathlib,re
+          author='0761JamalDinIbnHisham'
+          commit='6abbc68e11b268171fdcd86b571ee6e262edce4c'
+          sources=[
+          ('qatr-nada','MatnQatrNada','Shamela0011376-ara1',40168,'2d9241beca1b138187ace8f6782d5eed68f3864f402ec1d5fc90fdeb306ceb9d'),
+          ('sharh-qatr-nada','SharhQatrNada','JK000007-ara1',365360,'03d7e5452f3068179200329c6197fc2ad4e4eb288da00ec515ac877179069e19'),
+          ('mughni-labib','MughniLabib','JK001131-ara1',1496219,'57f5142f72a1d4a01a16c5ecdfda5ecb07b2a7a03ab2fc13b3e7202a6e7a686b')]
+          def get(url):
+              with urllib.request.urlopen(url) as r:return r.read()
+          for slug,title,version,size,sha in sources:
+              work=author+'.'+title
+              uri=work+'.'+version
+              url=f'https://raw.githubusercontent.com/OpenITI/0775AH/{commit}/data/{author}/{work}/{uri}'
+              raw=get(url);meta=get(url+'.yml')
+              assert len(raw)==size and hashlib.sha256(raw).hexdigest()==sha
+              assert uri in meta.decode() and 'PRIMARY_VERSION' in meta.decode() and 'CLEANED_VERSION' in meta.decode()
+              header,body=raw.decode('utf8').split('#META#Header#End#',1)
+              dest=pathlib.Path('library/nahwu')/slug
+              dest.mkdir(parents=True,exist_ok=True)
+              (dest/'source.mARkdown').write_bytes(raw)
+              (dest/'source-version.yml').write_bytes(meta)
+              (dest/'manifest.json').write_text(json.dumps(dict(source_uri=uri,source_url=url,source_repository_commit=commit,source_sha256=sha,source_bytes=size,license='CC BY-NC-SA 4.0',page_markers=len(re.findall(r'PageV\d+P\d+',body)),headings=len(re.findall(r'^###',body,re.M)),printed_pages_verified=False,metadata_counts_verified=False),indent=2)+'\n')
+              (dest/'README.md').write_text('# '+title+'\n\nOpenITI: '+uri+'\n\nSource: '+url+'\n\nCC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Original bytes preserved. Printed pages and metadata counts not independently reconciled.\n')
+              print('Verified',slug,size,sha)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add library/nahwu/qatr-nada library/nahwu/sharh-qatr-nada library/nahwu/mughni-labib
+          if ! git diff --cached --quiet; then
+            git commit -m "Import three verified Ibn Hisham texts"
+            git push origin HEAD:feat/v4-turats-library
+          fi
