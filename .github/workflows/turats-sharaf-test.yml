@@ -1,0 +1,37 @@
+name: Turats Sharaf engine test
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['library/turats/sharaf.mjs','.github/workflows/turats-sharaf-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {sharafBooks,loadSharaf,searchSharaf} from './library/turats/sharaf.mjs';
+          globalThis.fetch=async url=>new Response(await readFile(url));
+          for(const book of sharafBooks){
+            const passages=await loadSharaf(book.id);
+            assert(passages.length>10);
+            const raw=await readFile(new URL(book.path,new URL('./library/turats/sharaf.mjs',import.meta.url)),'utf8');
+            for(const p of passages)assert.equal(raw.slice(p.startOffset,p.endOffset),p.quote);
+            for(const query of ['التصريف','الحرف']){
+              const hits=searchSharaf(passages,query);
+              assert(hits.length>0,book.id+' '+query);
+              console.log(book.id,query,hits.length);
+            }
+            assert.equal(searchSharaf(passages,'').length,0);
+          }
+          globalThis.fetch=async()=>new Response('corrupted');
+          await assert.rejects(()=>loadSharaf('munsif'),/checksum/);
+          JS
