@@ -44,6 +44,7 @@ jobs:
           for(const mode of ['study','comparative']) {
           const {answer,incomplete}=await completeStudy(question,mode,evidence,call);
           console.log('Mode:',mode);
+          assert.equal(incomplete.length,0,'Incomplete explanations for '+question+' / '+mode);
           console.log('Topic:',question,'Missing explanations:',incomplete.length);
           console.log('Validated sections:',sections.length,'references:',answer.referenceExplanations.length);
           console.log('Comparative claims:',answer.aqwal);
