@@ -1,0 +1,40 @@
+name: Turats Balagha source audit
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-balagha-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,hashlib,json,re
+          sources=[
+          ('0475AH','261c51d1e97ba6c02a35d6aeea88e91e9349f8c6','0471CabdQahirJurjani','DalailIcjaz','JK001019-ara1',914468,'1af123716683f8e48e4b7f3a8d67542777838a50'),
+          ('0475AH','261c51d1e97ba6c02a35d6aeea88e91e9349f8c6','0471CabdQahirJurjani','AsrarBalagha','JK006906-ara1',691651,'e778c4c28f521798ffe7f66aac75971dcaec9e6b'),
+          ('1375AH','e31bfbd7eb7f1e4b8c7e7279719b2ce4fa19ede8','1362AhmadHashimi','JawahirBalagha','Hindawi085925824-ara1',640019,'77ef79e64cc46b00d353e1f0019e6e9774ed5f59')]
+          def get(url):
+              with urllib.request.urlopen(url,timeout=60) as r:return r.read()
+          report=[]
+          for repo,commit,author,title,version,size,blob in sources:
+              work=author+'.'+title
+              uri=work+'.'+version
+              url=f'https://raw.githubusercontent.com/OpenITI/{repo}/{commit}/data/{author}/{work}/{uri}'
+              raw=get(url);meta=get(url+'.yml').decode()
+              assert len(raw)==size
+              assert hashlib.sha1(b'blob '+str(size).encode()+b'\0'+raw).hexdigest()==blob
+              assert uri in meta
+              header,body=raw.decode('utf8').split('#META#Header#End#',1)
+              item=dict(uri=uri,url=url,sha256=hashlib.sha256(raw).hexdigest(),bytes=size,header=header,metadata=meta,primary='PRIMARY_VERSION' in meta,cleaned='CLEANED_VERSION' in meta,page_markers=len(re.findall(r'PageV\d+P\d+',body)),headings=len(re.findall(r'^###',body,re.M)),license_review_pending=True,printed_pages_verified=False,metadata_counts_verified=False)
+              report.append(item)
+              print(json.dumps(item,ensure_ascii=False,indent=2))
+          with open('balagha-audit.json','w') as f:json.dump(report,f,ensure_ascii=False,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: balagha-audit
+          path: balagha-audit.json
