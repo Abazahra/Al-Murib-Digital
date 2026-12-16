@@ -35,7 +35,7 @@ jobs:
             await page.locator('#turatsForm button').click();
             await page.locator('#turatsResults details').first().waitFor();
             const ids=['ajurrumiyyah','alfiyya','ibn-aqil','qatr-nada','sharh-qatr-nada','mughni-labib'];
-            assert.deepEqual(await page.locator('#turatsBook option').evaluateAll(opts=>opts.map(o=>o.value)),[...ids,'all']);
+            assert.deepEqual(await page.locator('#turatsBook option').evaluateAll(opts=>opts.map(o=>o.value)),[...ids,'all','dalail-icjaz','asrar-balagha','all-balagha']);
             for(const id of ids){
               await page.locator('#turatsBook').selectOption(id);
               await page.locator('#turatsForm button').click();
@@ -46,6 +46,16 @@ jobs:
             await page.locator('#turatsBook').selectOption('all');
             await page.locator('#turatsForm button').click();
             await page.locator('#turatsResults details').first().waitFor();
+            await page.locator('#turatsQuery').fill('المعنى');
+            for(const id of ['dalail-icjaz','asrar-balagha','all-balagha']){
+              await page.locator('#turatsBook').selectOption(id);
+              await page.locator('#turatsForm button').click();
+              await page.locator('#turatsResults details').first().waitFor();
+              const summaries=await page.locator('#turatsResults summary').allTextContents();
+              if(id!=='asrar-balagha')assert(summaries.some(s=>s.includes('دلائل الإعجاز')));
+              if(id!=='dalail-icjaz')assert(summaries.some(s=>s.includes('أسرار البلاغة')));
+              console.log('Browser Balagha search',id);
+            }
             const detail=page.locator('#turatsResults details').first();
             await detail.locator('summary').click();
             await detail.getByRole('button',{name:'Analisis ibarat'}).click();
