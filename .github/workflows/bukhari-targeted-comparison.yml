@@ -1,0 +1,84 @@
+name: Bukhari targeted ordered comparison
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/bukhari-targeted-comparison.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,re,hashlib,json,unicodedata
+          from pathlib import Path
+          base='https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.'
+          def load(name,sha):
+              raw=urllib.request.urlopen(base+name,timeout=90).read()
+              assert hashlib.sha256(raw).hexdigest()==sha
+              return raw.decode().split('#META#Header#End#',1)[1]
+          a=load('JK000110-ara1.completed','69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7')
+          b=load('Shamela0001681-ara1','16f95173b9ea1927b577ff85dc7e2a8351b8287e4ea9863782c4c5fc87ac8132')
+          strict=set(map(int,re.findall(r'(?m)^###\s*\|\s*(\d+)\s*[-–]\s*$',b)))
+          extra=set(map(int,re.findall(r'(?m)^[#~|$ ]*(\d+) *[-–—:]',b)))
+          missing=sorted(set(range(1,7564))-strict-extra)
+          raw=urllib.request.urlopen('https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-bukhari.json',timeout=90).read()
+          assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='72a64ea26134fb19e12c7eec4109a5bbc39ee62c'
+          ref=json.loads(raw)
+          def norm(s):
+              s=''.join(c for c in unicodedata.normalize('NFC',s) if unicodedata.category(c)!='Mn' and c!='ـ')
+              return re.findall(r'[\u0621-\u063a\u0641-\u064a]+',s.translate(str.maketrans('أإآٱى','ااااي')))
+          def grams(w,n=6): return {tuple(w[i:i+n]) for i in range(len(w)-n+1)}
+          aa,bb=grams(norm(a)),grams(norm(b))
+          index={}
+          for h in ref['hadiths']:
+              try:
+                  n=int(h['hadithnumber'])
+                  if float(h['hadithnumber'])!=n: continue
+              except (ValueError,TypeError): continue
+              index.setdefault(n,[]).append(h['text'])
+          rows=[]
+          for n in missing:
+              texts=index.get(n,[])
+              scores=[]
+              for t in texts:
+                  g=grams(norm(t))
+                  if g: scores.append(dict(candidate=len(g&aa)/len(g),alternate=len(g&bb)/len(g),reference_grams=len(g)))
+              rows.append(dict(number=n,reference_entries=len(texts),scores=scores))
+          report=dict(reference_blob='72a64ea26134fb19e12c7eec4109a5bbc39ee62c',unresolved_markers=len(missing),reference_entries_found=sum(bool(r['scores']) for r in rows),candidate_high_overlap=sum(any(s['candidate']>=.8 for s in r['scores']) for r in rows),alternate_high_overlap=sum(any(s['alternate']>=.8 for s in r['scores']) for r in rows),rows=rows,publication_approved=False,limitation='External reference provenance and edition equivalence not established; unordered six-word overlap is diagnostic, not proof of full hadith identity.')
+          # Compare ordered contiguous passages, not just unordered overlap.
+          from difflib import SequenceMatcher
+          aw,bw=norm(a),norm(b)
+          def positions(w):
+              d={}
+              for i in range(len(w)-5):
+                  d.setdefault(tuple(w[i:i+6]),[]).append(i)
+              return d
+          ap,bp=positions(aw),positions(bw)
+          def ordered(t,w,p):
+              q=norm(t)
+              if not q: return None
+              votes=__import__('collections').Counter()
+              for i in range(len(q)-5):
+                  for j in p.get(tuple(q[i:i+6]),[])[:200]:
+                      votes[j-i]+=1
+              best=0
+              for offset,_ in votes.most_common(8):
+                  lo=max(0,offset-30); hi=min(len(w),offset+len(q)+30)
+                  blocks=SequenceMatcher(None,q,w[lo:hi],autojunk=False).get_matching_blocks()
+                  best=max(best,sum(x.size for x in blocks)/len(q))
+              return round(best,4)
+          targeted=[]
+          for row in rows:
+              if any(s['candidate']>=.8 for s in row['scores']): continue
+              n=row['number']
+              targeted.append(dict(number=n,comparisons=[dict(candidate_ordered=ordered(t,aw,ap),alternate_ordered=ordered(t,bw,bp)) for t in index.get(n,[])]))
+          report['targeted']=targeted
+          print(json.dumps(dict(targeted=targeted,publication_approved=False)))
+          Path('reference-match.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-match
+          path: reference-match.json
