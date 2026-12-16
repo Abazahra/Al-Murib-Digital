@@ -1,0 +1,42 @@
+name: Turats Ibn Hisham source audit
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-ibn-hisham-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,hashlib,re,json
+          author='0761JamalDinIbnHisham'
+          commit='6abbc68e11b268171fdcd86b571ee6e262edce4c'
+          sources=[
+          ('MatnQatrNada','Shamela0011376-ara1',40168,'daccba5aea480c1b3676c17a86e5bde3231e3d4d'),
+          ('SharhQatrNada','JK000007-ara1',365360,'73d219dbff3e01f44e1ca983929e7fb3f29d1e2a'),
+          ('MughniLabib','JK001131-ara1',1496219,'d7197305150bd9861525d6e01db3a977c022cc29')]
+          def get(url):
+              with urllib.request.urlopen(url) as r:return r.read()
+          report=[]
+          for title,version,size,blob in sources:
+              work=author+'.'+title
+              uri=work+'.'+version
+              url=f'https://raw.githubusercontent.com/OpenITI/0775AH/{commit}/data/{author}/{work}/{uri}'
+              raw=get(url);meta=get(url+'.yml').decode()
+              assert len(raw)==size
+              assert hashlib.sha1(b'blob '+str(size).encode()+b'\0'+raw).hexdigest()==blob
+              assert uri in meta and 'PRIMARY_VERSION' in meta and 'CLEANED_VERSION' in meta
+              header,body=raw.decode('utf8').split('#META#Header#End#',1)
+              item=dict(uri=uri,url=url,sha256=hashlib.sha256(raw).hexdigest(),bytes=size,page_markers=len(re.findall(r'PageV\d+P\d+',body)),headings=len(re.findall(r'^###',body,re.M)),header=header,metadata=meta,printed_pages_verified=False,metadata_counts_verified=False)
+              report.append(item)
+              print(json.dumps(item,ensure_ascii=False,indent=2))
+          with open('ibn-hisham-audit.json','w') as f:json.dump(report,f,ensure_ascii=False,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ibn-hisham-audit
+          path: ibn-hisham-audit.json
