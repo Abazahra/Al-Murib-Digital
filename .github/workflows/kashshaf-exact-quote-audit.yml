@@ -99,10 +99,16 @@ jobs:
           console.log(JSON.stringify({blocks,ambiguous,unmatched,newAyahs:added.size,combinedCandidateCoverage:3852+added.size,rows:rows.length}));
           console.log(JSON.stringify(rows.slice(0,10),null,2));
           console.log('Candidate rows by method',JSON.stringify(rows.reduce((a,r)=>(a[r.method]=(a[r.method]||0)+1,a),{})));
+          const remaining=[...gaps].filter(k=>!added.has(k));
+          const bySurah={};for(const k of remaining){const [s,a]=k.split(':').map(Number);(bySurah[s]??=[]).push(a);}
+          console.log('Remaining by surah',JSON.stringify(bySurah));
           console.log('Unmatched diagnostics',JSON.stringify(diagnostics));
+          await writeFile('kashshaf-remaining-gaps.json',JSON.stringify(bySurah,null,2));
           await writeFile('kashshaf-exact-candidates.json',JSON.stringify({rows,newAyahs:[...added]},null,2));
           JS
       - uses: actions/upload-artifact@v4
         with:
           name: kashshaf-exact-candidates
-          path: kashshaf-exact-candidates.json
+          path: |
+            kashshaf-exact-candidates.json
+            kashshaf-remaining-gaps.json
