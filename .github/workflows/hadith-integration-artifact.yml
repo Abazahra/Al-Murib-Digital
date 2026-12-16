@@ -1,0 +1,43 @@
+name: Muslim and Nasai private integration preparation
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/hadith-integration-artifact.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import json,hashlib,re,urllib.request
+          from pathlib import Path
+          sources=json.loads(Path('library/hadith/source-audit.json').read_text())['sources']
+          out=Path('integration');out.mkdir()
+          for title,slug in [('Sahih Muslim','sahih-muslim'),('Sunan al-Nasai al-Sughra','sunan-nasai')]:
+              s=next(x for x in sources if x['title']==title)
+              raw=urllib.request.urlopen('https://raw.githubusercontent.com/OpenITI/'+s['openiti_repo']+'/'+s['pinned_commit']+'/'+s['source_path'],timeout=90).read()
+              assert hashlib.sha256(raw).hexdigest()==s['source_sha256']
+              start=raw.index(b'#META#Header#End#')+len(b'#META#Header#End#')
+              chunks=[];pos=start;heading=''
+              for line in raw[start:].splitlines(keepends=True):
+                  if re.match(rb'^###\s+[|$]+',line):heading=line.decode().strip()
+                  end=pos+len(line)
+                  while pos<end:
+                      stop=min(pos+12000,end)
+                      while stop<end and raw[stop]&192==128:stop-=1
+                      if chunks and chunks[-1]['end']==pos and stop-chunks[-1]['start']<=12000 and chunks[-1]['heading']==heading:chunks[-1]['end']=stop
+                      else:chunks.append(dict(start=pos,end=stop,heading=heading))
+                      pos=stop
+              assert b''.join(raw[c['start']:c['end']] for c in chunks)==raw[start:]
+              for c in chunks:
+                  b=raw[c['start']:c['end']];b.decode();c['sha256']=hashlib.sha256(b).hexdigest()
+              (out/(slug+'.json')).write_text(json.dumps(dict(title=title,source_uri=s['source_path'].split('/')[-1],source_sha256=s['source_sha256'],chunks=chunks,publication_approved=False,release_record=17767721,license='CC BY-NC-SA 4.0',notice='Digital source edition; printed completeness and numbering not independently verified.'),ensure_ascii=False))
+              print(slug,len(chunks))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hadith-integration-indexes
+          path: integration/
