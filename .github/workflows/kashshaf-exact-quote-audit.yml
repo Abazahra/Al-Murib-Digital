@@ -26,7 +26,13 @@ jobs:
           const raw=await readFile(path);
           const lines=raw.toString('utf8').split('\n');
           const old=JSON.parse(await readFile('library/index/tafsir/ayah-locations.json','utf8')).books['al-kashshaf'];
+          // Quarantine the misplaced Saba 1 marker; never alter the source.
+          const quarantined=old.ranges.filter(r=>r.surah===34&&r.start===1&&r.end===1&&r.line===5271);
+          assert.equal(quarantined.length,1);
+          old.ranges=old.ranges.filter(r=>!quarantined.includes(r));
           const gaps=new Set(Object.entries(old.gaps).flatMap(([s,aa])=>aa.map(a=>s+':'+a)));
+          if(!old.ranges.some(r=>r.surah===34&&r.start<=1&&r.end>=1))gaps.add('34:1');
+          await writeFile('kashshaf-quarantined-markers.json',JSON.stringify(quarantined,null,2));
           const norm=s=>normalizeVerse(s.replace(/\bms\d+\b|PageV\d+P\d+/g,' ').replace(/الا\s+رض/g,'الأرض').replace(/الا\s+مر/g,'الأمر'));
           const loose=s=>norm(s).replace(/[ءؤئ]/g,'').replace(/ة/g,'ه').replace(/\s/g,'');
           const rows=[],added=new Set();let surah=0,offset=0,blocks=0,ambiguous=0,unmatched=0;const diagnostics=[];
@@ -96,7 +102,7 @@ jobs:
             if(newAyahs.length)rows.push({file:path,line:i+1,byteOffset:startByte,sha256,surah,start,end,heading:line.trim(),quote,newAyahs,method,markerType:'exact-quotation-candidate'});
           }
           assert.equal(surah,114);
-          console.log(JSON.stringify({blocks,ambiguous,unmatched,newAyahs:added.size,combinedCandidateCoverage:3852+added.size,rows:rows.length}));
+          console.log(JSON.stringify({blocks,ambiguous,unmatched,newAyahs:added.size,combinedCandidateCoverage:6236-gaps.size+added.size,rows:rows.length}));
           console.log(JSON.stringify(rows.slice(0,10),null,2));
           console.log('Candidate rows by method',JSON.stringify(rows.reduce((a,r)=>(a[r.method]=(a[r.method]||0)+1,a),{})));
           // Independent candidate tier: complete verses inside explicitly tagged quotations.
@@ -123,7 +129,7 @@ jobs:
               if(active){active.quote+=' '+t;if(active.quote.length>5000)active=null;}
             }
           }
-          console.log('Tagged additional candidates',JSON.stringify({count:tagged.length,combined:3852+added.size}));
+          console.log('Tagged additional candidates',JSON.stringify({count:tagged.length,combined:6236-gaps.size+added.size}));
           await writeFile('kashshaf-tagged-candidates.json',JSON.stringify(tagged,null,2));
           // Search whole verses within numbered quotation blocks, even if adjacent verses contain OCR errors.
           const embedded=[];surah=0;offset=0;
@@ -144,7 +150,7 @@ jobs:
               added.add(id);embedded.push({file:path,line:i+1,byteOffset,sha256,surah,start:a.number,end:a.number,quote,method:'complete-segment-candidate',markerType:'quotation-not-commentary-boundary'});
             }
           }
-          console.log('Complete segment candidates',JSON.stringify({count:embedded.length,combined:3852+added.size}));
+          console.log('Complete segment candidates',JSON.stringify({count:embedded.length,combined:6236-gaps.size+added.size}));
           await writeFile('kashshaf-segment-candidates.json',JSON.stringify(embedded,null,2));
           // Locate complete verse strings in the original surah body; not a commentary mapping.
           const bodyHits=[];const boundaries=[];
@@ -168,7 +174,7 @@ jobs:
               bodyHits.push({file:path,line:i+1,byteOffset:byteOffsets[i],sha256,surah:s,start:a.number,end:a.number,quote:lines.slice(i,Math.min(i+5,boundaries[s])).join('\n'),method:'body-text-candidate',markerType:'text-occurrence-not-commentary-boundary',matchingWindows:hits.length});
             }
           }
-          console.log('Body text candidates',JSON.stringify({count:bodyHits.length,combined:3852+added.size}));
+          console.log('Body text candidates',JSON.stringify({count:bodyHits.length,combined:6236-gaps.size+added.size}));
           await writeFile('kashshaf-body-candidates.json',JSON.stringify(bodyHits,null,2));
           // Audit short complete editorial segments separately, retaining all ambiguous cases.
           const shortHits=[];surah=0;offset=0;
@@ -187,7 +193,7 @@ jobs:
               added.add(id);shortHits.push({file:path,line:i+1,byteOffset,sha256,surah,start:a,end:a,quote,segment,method:'short-segment-candidate',markerType:'low-confidence-quotation'});
             }
           }
-          console.log('Short segment candidates',JSON.stringify({count:shortHits.length,combined:3852+added.size}));
+          console.log('Short segment candidates',JSON.stringify({count:shortHits.length,combined:6236-gaps.size+added.size}));
           await writeFile('kashshaf-short-candidates.json',JSON.stringify(shortHits,null,2));
           // Review near-exact editorial segments with one character difference.
           // These are review suggestions only and do not increase candidate coverage.
@@ -409,4 +415,5 @@ jobs:
             kashshaf-context-review.json
             kashshaf-evidence-inventory.json
             kashshaf-boundary-conflicts.json
+            kashshaf-quarantined-markers.json
             kashshaf-unresolved-dossier.json
