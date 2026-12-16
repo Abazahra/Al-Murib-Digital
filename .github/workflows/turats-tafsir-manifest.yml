@@ -1,0 +1,38 @@
+name: Turats Tafsir integrity manifest
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-tafsir-manifest.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python <<'PY'
+          import hashlib,json,pathlib,re
+          root=pathlib.Path('library/tafsir/ibn-kathir')
+          parts=[]
+          combined=hashlib.sha256()
+          for i in range(1,19):
+              p=root/f'part-{i:02d}.mARkdown'
+              raw=p.read_bytes()
+              text=raw.decode('utf-8',errors='strict')
+              assert raw
+              if i==1: assert '#META#Header#End#' in text
+              combined.update(raw)
+              parts.append(dict(path=p.name,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),page_markers=len(re.findall(r'PageV\d+P\d+',text))))
+          manifest=dict(source_uri='0774IbnKathir.TafsirQuran.JK000161-ara2',license='CC BY-NC-SA 4.0',parts=parts,source_bytes=sum(p['bytes'] for p in parts),source_sha256=combined.hexdigest(),upstream_checksum_verified=False,printed_pages_verified=False,note='Local repository integrity baseline; not independent upstream verification.')
+          (root/'integrity-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(manifest,indent=2))
+          PY
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add library/tafsir/ibn-kathir/integrity-manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record local integrity baseline for Ibn Kathir source parts"
+            git push origin HEAD:feat/v4-turats-library
+          fi
