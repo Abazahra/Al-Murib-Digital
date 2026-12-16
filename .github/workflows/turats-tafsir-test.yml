@@ -30,8 +30,10 @@ jobs:
                 const raw=await readFile('library/tafsir/'+id+'/'+ref.sourceFile,'utf8');
                 assert.equal(raw.slice(ref.startOffset,ref.endOffset),ref.quote);
                 assert.equal(ref.matchType,'text-search-not-verse-verification');
+                assert.equal(ref.relevance.exactPhrase,true,id+' '+query+' must prioritize exact phrase');
               }
-              console.log(id,query,r.references.length);
+              assert(r.references.every((x,i)=>i===0||r.references[i-1].score>=x.score));
+              console.log(id,query,r.references.map(x=>({score:x.score,relevance:x.relevance,pages:x.pageMarkers})));
             }
           }
           assert.equal((await searchTafsir('ibn-kathir','')).references.length,0);
