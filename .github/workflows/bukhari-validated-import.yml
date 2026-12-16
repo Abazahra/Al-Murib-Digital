@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: pip install openiti
+      - run: pip install openiti==0.1.6
       - run: |
           python - <<'PY'
           import urllib.request, hashlib, re, json
@@ -30,13 +30,23 @@ jobs:
           counts={'characters':ar_ch_cnt(body),'tokens':ar_tok_cnt(body)}
           print('Full text counts:',ar_ch_cnt(txt),ar_tok_cnt(txt))
           print(counts)
-          assert counts=={'characters':2349294,'tokens':609626}, 'OpenITI count mismatch: investigate before import'
+          expected={'characters':2349294,'tokens':609626}
+          oldroot=root.replace('bcd338b0a4d98cfda90ff189320ddc4142e0f992','pre-clean')
+          old=urllib.request.urlopen(oldroot+name+'.completed',timeout=60).read()
+          oldtxt=old.decode('utf-8')
+          oldbody=oldtxt.split('#META#Header#End#',1)[1]
+          before={'characters':ar_ch_cnt(oldbody),'tokens':ar_tok_cnt(oldbody)}
+          print('Pre-clean counts:',before,'full:',ar_ch_cnt(oldtxt),ar_tok_cnt(oldtxt))
+          print('Pre-clean SHA256:',hashlib.sha256(old).hexdigest())
+          print('Clean SHA256:',hashlib.sha256(raw).hexdigest())
+          matched=counts==expected
+          print('Current metadata match:',matched)
           out=Path('bukhari-validated');out.mkdir()
           (out/'source.completed').write_bytes(raw)
           (out/'source-version.yml').write_bytes(meta)
-          (out/'manifest.json').write_text(json.dumps(dict(uri=name,source=root+name+'.completed',sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw),counts=counts,license='CC BY-NC-SA 4.0',limitations=['RANDOM_CHARS','edition pagination and heading discrepancies'],status='validated_staging_not_published'),indent=2))
+          (out/'manifest.json').write_text(json.dumps(dict(uri=name,source=root+name+'.completed',sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw),counts=counts,license='CC BY-NC-SA 4.0',limitations=['RANDOM_CHARS','edition pagination and heading discrepancies'],metadata_counts=expected,preclean_counts=before,metadata_match=matched,status='validated_staging_not_published' if matched else 'quarantine_metadata_mismatch'),indent=2))
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: bukhari-validated
+          name: bukhari-diagnostic-not-publication
           path: bukhari-validated/
