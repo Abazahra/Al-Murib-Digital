@@ -94,7 +94,7 @@
                             <h1 class="font-bold text-base tracking-tight">Al-Mu'rib Digital</h1>
                             <span class="arabic-text text-amber-300 text-base font-bold leading-none">المُعْرِبُ الرَّقْمِيُّ</span>
                         </div>
-                        <p class="text-[11px] text-emerald-200">Nahwu • Sharaf • Balaghah • Al-Bayān</p><p class="text-[10px] text-emerald-200">Kajian Qur'an, Hadis, Fikih, dan Kitab Turats</p><p class="text-[11px] text-amber-300 font-semibold">Created by: Q-Yuz. Version 3.0</p>
+                        <p class="text-[11px] text-emerald-200">Nahwu • Sharaf • Balaghah • Al-Bayān</p><p class="text-[10px] text-emerald-200">Kajian Qur'an, Hadis, Fikih, dan Kitab Turats</p><p class="text-[11px] text-amber-300 font-semibold">Created by: Q-Yuz. Version 3.1</p>
                     </div>
                 </div>
 
@@ -905,12 +905,12 @@
                 status.textContent = 'Menelusuri dan memverifikasi sumber kitab...';
                 const evidence = await fiqhReader.retrieveFiqhStudy(expanded.queries,fiqhCatalogState,mode==='comparative'?'__all__':bookId);
                 status.textContent = 'Menyusun kajian fikih...';
-                const answer = study.validateStudy(await callAI(study.buildStudyPrompt(question,mode,evidence)),evidence);
+                const {answer,incomplete} = await study.completeStudy(question,mode,evidence,callAI);
                 const frag=document.createDocumentFragment();
                 frag.append(node('p','Kajian pendidikan, bukan fatwa personal. Cakupan: '+evidence.coverage.map(c=>c.title+': '+c.status).join('; '),'text-xs text-slate-600'));
                 for(const [key,label] of study.sections) {
                     const section=node('section','','rounded-xl border bg-white p-4 space-y-2');
-                    section.append(node('h3',label,'font-bold text-emerald-900'),node('p',answer[key],'whitespace-pre-wrap text-sm leading-relaxed'));
+                    section.append(node('h3',label,'font-bold text-emerald-900'),node('p',incomplete.length ? 'Kajian sementara — penjelasan sebagian rujukan belum lengkap.\n'+answer[key] : answer[key],'whitespace-pre-wrap text-sm leading-relaxed'));
                     frag.append(section);
                 }
                 const details=node('details','','rounded-xl border bg-white p-4 space-y-3');
@@ -918,11 +918,11 @@
                 evidence.references.forEach((r,i)=>{
                     const ex=answer.referenceExplanations.find(x=>x.id==='R'+(i+1));
                     const card=node('article','','border-t pt-3 space-y-2');
-                    card.append(node('h4','R'+(i+1)+' — '+r.title+' · '+r.author,'font-semibold'),node('p',r.sourceUri+' · '+(r.pageMarkers||[]).join(', ')+' · '+r.license,'text-xs'),node('pre',r.quote,'arabic-text whitespace-pre-wrap break-words text-right'),node('p','Terjemahan AI: '+ex.translation,'whitespace-pre-wrap text-sm'),node('p',ex.explanation+'\nRelevansi: '+ex.relevance,'whitespace-pre-wrap text-sm'));
+                    card.append(node('h4','R'+(i+1)+' — '+r.title+' · '+r.author,'font-semibold'),node('p',r.sourceUri+' · '+(r.pageMarkers||[]).join(', ')+' · '+r.license,'text-xs'),node('pre',r.quote,'arabic-text whitespace-pre-wrap break-words text-right'),node('p','Terjemahan AI: '+(ex?.translation || 'Belum tersedia; lihat teks asli.'),'whitespace-pre-wrap text-sm'),node('p',(ex ? ex.explanation+'\nRelevansi: '+ex.relevance : 'Penjelasan dan relevansi belum dinilai.'),'whitespace-pre-wrap text-sm'));
                     details.append(card);
                 });
                 frag.append(details);results.replaceChildren(frag);
-                status.textContent='Kajian selesai. '+evidence.references.length+' kutipan terverifikasi integritasnya.';
+                status.textContent=(incomplete.length ? 'Kajian sementara: '+incomplete.length+' penjelasan rujukan belum lengkap. ' : 'Kajian selesai. ')+evidence.references.length+' kutipan terverifikasi integritasnya.';
             } catch(error) {status.textContent='Kajian belum berhasil: '+error.message;}
             finally {button.disabled=false;}
         }
