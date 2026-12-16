@@ -1,14 +1,14 @@
 name: Fikih live AI validation
 on:
   push:
-    branches: [feat/v3-fiqh-study]
+    branches: [feat/v3-fiqh-study, fix/v3.1-fiqh-stability]
     paths: ['.github/workflows/fiqh-live-ai.yml']
 permissions:
   contents: read
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,7 +21,7 @@ jobs:
           import fs from 'node:fs';
           import assert from 'node:assert/strict';
           import {loadFiqhCatalog,retrieveFiqhStudy} from './library/index/fiqh/reader.mjs';
-          import {buildQueryPrompt,buildStudyPrompt,validateStudy,sections} from './library/rag/fiqh-study.mjs';
+          import {buildQueryPrompt,completeStudy,sections} from './library/rag/fiqh-study.mjs';
           const html=fs.readFileSync('index.html','utf8').split('async function runFiqhStudy')[1];
           const endpoint=html.match(/fetch\("(https:[^"]+\/analyze)"/)[1];
           const authorization=html.match(/'Authorization': '([^']+)'/)[1];
@@ -32,7 +32,8 @@ jobs:
             const data=await response.json();
             return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text||'{}');
           }
-          const question='Bagaimana perbedaan pendapat empat mazhab tentang mengusap kepala ketika wudu?';
+          const reports=[];
+          for(const question of ['puasa','salat','zakat','haji','nikah','waris','jual beli']) {
           const expanded=await call(buildQueryPrompt(question));
           assert.ok(Array.isArray(expanded.queries)&&expanded.queries.length);
           console.log('Expanded Arabic queries:',JSON.stringify(expanded.queries));
@@ -40,11 +41,14 @@ jobs:
           const evidence=await retrieveFiqhStudy(expanded.queries,state);
           console.log('Coverage:',JSON.stringify(evidence.coverage));
           assert.ok(evidence.coverage.every(c=>c.status==='verified'));
-          const answer=validateStudy(await call(buildStudyPrompt(question,'comparative',evidence)),evidence);
+          const {answer,incomplete}=await completeStudy(question,'comparative',evidence,call);
+          console.log('Topic:',question,'Missing explanations:',incomplete.length);
           console.log('Validated sections:',sections.length,'references:',answer.referenceExplanations.length);
           console.log('Comparative claims:',answer.aqwal);
           console.log('Relevance labels:',JSON.stringify(answer.referenceExplanations.map(r=>({id:r.id,relevance:r.relevance}))));
-          fs.writeFileSync('fiqh-live-review.json',JSON.stringify({question,evidence,answer},null,2));
+          reports.push({question,evidence,answer,incomplete});
+          }
+          fs.writeFileSync('fiqh-live-review.json',JSON.stringify(reports,null,2));
           JS
       - uses: actions/upload-artifact@v4
         with:
