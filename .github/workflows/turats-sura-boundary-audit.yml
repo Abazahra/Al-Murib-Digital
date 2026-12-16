@@ -23,24 +23,12 @@ jobs:
                   offset=0
                   for n,line in enumerate(raw.splitlines(keepends=True),1):
                       s=line.decode('utf-8').strip()
-                      if re.match(r'^#\s*>\s*(?:\d+\s*)?\(?\s*(?:مقدمة تفسير\s+)?سورة\s+',s) or (book=='ibn-kathir' and re.match(r'^#\s*>[^>].*(?:الماعون|أرأيت|ارايت|الدين).*<\s*
+                      if re.match(r'^#\s*>\s*(?:\d+\s*)?\(?\s*(?:مقدمة تفسير\s+)?سورة\s+',s):
                           candidates.append({'file':str(p),'line':n,'byteOffset':offset,'heading':s[:350],'sourceSha256':hashlib.sha256(raw).hexdigest() if not candidates or candidates[-1]['file']!=str(p) else candidates[-1]['sourceSha256']})
                       offset+=len(line)
               report[book]=candidates
               print(book,len(candidates))
               if book=='al-kashshaf': assert len(candidates)==114, 'Unexpected Kashshaf heading count'
-              for c in candidates: print(c['file'],c['line'],c['heading'])
-          pathlib.Path('surah-boundaries.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
-          PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: surah-boundaries
-          path: surah-boundaries.json
-,s)):
-                          candidates.append({'file':str(p),'line':n,'byteOffset':offset,'heading':s[:350],'sourceSha256':hashlib.sha256(raw).hexdigest() if not candidates or candidates[-1]['file']!=str(p) else candidates[-1]['sourceSha256']})
-                      offset+=len(line)
-              report[book]=candidates
-              print(book,len(candidates))
               for c in candidates: print(c['file'],c['line'],c['heading'])
           pathlib.Path('surah-boundaries.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
           PY
