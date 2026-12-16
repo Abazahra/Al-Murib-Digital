@@ -485,7 +485,7 @@
                 <div class="p-3 rounded-xl border border-emerald-200 bg-white space-y-3">
 <label for="turatsMode" class="text-xs font-bold">Metode perpustakaan</label>
 <select id="turatsMode" class="w-full border rounded-lg p-2"><option value="search">Penelusuran teks kitab</option><option value="read">Baca kitab</option><option value="study">Kajian ilmiah</option><option value="rules">Kajian kaidah</option></select>
-<label for="turatsBook" class="text-xs font-bold">Pilih kitab Nahwu</label><select id="turatsBook" class="w-full border rounded-lg p-2"><option value="ajurrumiyyah">Al-Ajurrumiyyah</option><option value="alfiyya">Alfiyyah Ibnu Malik</option><option value="ibn-aqil">Syarah Ibnu Aqil</option><option value="qatr-nada">Matan Qathrun Nada</option><option value="sharh-qatr-nada">Syarah Qathrun Nada</option><option value="mughni-labib">Mughni Al-Labib</option><option value="all">Semua kitab Nahwu (6 kitab)</option><option value="dalail-icjaz">Dala’il Al-I’jaz</option><option value="asrar-balagha">Asrar Al-Balaghah</option><option value="all-balagha">Semua kitab Balaghah (2 kitab)</option></select><p class="text-xs">Penanda halaman digital belum dicocokkan dengan cetakan.</p>
+<label for="turatsBook" class="text-xs font-bold">Pilih kitab Nahwu</label><select id="turatsBook" class="w-full border rounded-lg p-2"><option value="ajurrumiyyah">Al-Ajurrumiyyah</option><option value="alfiyya">Alfiyyah Ibnu Malik</option><option value="ibn-aqil">Syarah Ibnu Aqil</option><option value="qatr-nada">Matan Qathrun Nada</option><option value="sharh-qatr-nada">Syarah Qathrun Nada</option><option value="mughni-labib">Mughni Al-Labib</option><option value="all">Semua kitab Nahwu (6 kitab)</option><option value="dalail-icjaz">Dala’il Al-I’jaz</option><option value="asrar-balagha">Asrar Al-Balaghah</option><option value="all-balagha">Semua kitab Balaghah (2 kitab)</option><option value="munsif">Al-Munsif</option><option value="shafiya">Al-Shafiyah</option><option value="mumti">Al-Mumti’</option><option value="all-sharaf">Semua kitab Sharaf (3 kitab)</option></select><p class="text-xs">Penanda halaman digital belum dicocokkan dengan cetakan.</p>
 <form id="turatsForm" class="space-y-2"><input id="turatsQuery" dir="auto" aria-label="Kata atau pertanyaan" placeholder="Contoh: الإعراب / kaidah i'rab" class="w-full border rounded-lg p-2"><button class="bg-emerald-800 text-white rounded-lg p-2 w-full">Buka / Cari</button></form>
 <p id="turatsStatus" role="status" class="text-xs"></p><div id="turatsResults" class="space-y-3 break-words"></div>
 </div><details class="mt-3 p-3 rounded-xl border border-emerald-200 bg-white">
@@ -1925,6 +1925,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();const button=form.qu
 <script type="module">
 import {books,loadNahwu,searchNahwu} from './library/turats/nahwu.mjs';
 import {balaghaBooks,loadBalagha} from './library/turats/balagha.mjs';
+import {sharafBooks,loadSharaf} from './library/turats/sharaf.mjs';
 import {buildRulePrompt,validateRuleStudy,ruleSections} from './library/turats/rules.mjs';
 const form=document.getElementById('turatsForm'),mode=document.getElementById('turatsMode'),query=document.getElementById('turatsQuery'),status=document.getElementById('turatsStatus'),results=document.getElementById('turatsResults');
 const nahwuCache=new Map();
@@ -1934,8 +1935,8 @@ form.addEventListener('submit',async e=>{
  e.preventDefault();const button=form.querySelector('button');button.disabled=true;results.replaceChildren();status.textContent='Memuat sumber...';
  try{
  const selected=document.getElementById('turatsBook').value;
- const chosen=selected==='all'?books:selected==='all-balagha'?balaghaBooks:[...books,...balaghaBooks].filter(b=>b.id===selected);
- const loaded=await Promise.allSettled(chosen.map(async b=>{if(!nahwuCache.has(b.id))nahwuCache.set(b.id,await (balaghaBooks.some(x=>x.id===b.id)?loadBalagha(b.id):loadNahwu(b.id)));return nahwuCache.get(b.id);}));
+ const chosen=selected==='all'?books:selected==='all-balagha'?balaghaBooks:selected==='all-sharaf'?sharafBooks:[...books,...balaghaBooks,...sharafBooks].filter(b=>b.id===selected);
+ const loaded=await Promise.allSettled(chosen.map(async b=>{if(!nahwuCache.has(b.id))nahwuCache.set(b.id,await (balaghaBooks.some(x=>x.id===b.id)?loadBalagha(b.id):sharafBooks.some(x=>x.id===b.id)?loadSharaf(b.id):loadNahwu(b.id)));return nahwuCache.get(b.id);}));
  const failures=loaded.filter(x=>x.status==='rejected').length;
  const chapters=loaded.flatMap(x=>x.status==='fulfilled'?x.value:[]);
  if(!chapters.length)throw Error('Tidak ada kitab yang berhasil dimuat.');
@@ -1944,7 +1945,7 @@ form.addEventListener('submit',async e=>{
  if(m!=='read'){
  let terms=[q];
  if(!/[\u0621-\u064a]/.test(q)){
- const expanded=await callFiqhAI({contents:[{parts:[{text:'Ubah pertanyaan berikut menjadi maksimal 5 istilah Arab pendek untuk pencarian kitab turats sesuai disiplin '+ (chosen.some(b=>balaghaBooks.includes(b))?'Balaghah':'Nahwu') +'. Kembalikan JSON queries berupa array string. Pertanyaan: '+q}]}],generationConfig:{responseMimeType:'application/json',responseSchema:{type:'OBJECT',properties:{queries:{type:'ARRAY',items:{type:'STRING'}}},required:['queries']}}});
+ const expanded=await callFiqhAI({contents:[{parts:[{text:'Ubah pertanyaan berikut menjadi maksimal 5 istilah Arab pendek untuk pencarian kitab turats sesuai disiplin '+ (chosen.some(b=>balaghaBooks.includes(b))?'Balaghah':chosen.some(b=>sharafBooks.includes(b))?'Sharaf':'Nahwu') +'. Kembalikan JSON queries berupa array string. Pertanyaan: '+q}]}],generationConfig:{responseMimeType:'application/json',responseSchema:{type:'OBJECT',properties:{queries:{type:'ARRAY',items:{type:'STRING'}}},required:['queries']}}});
  terms=(expanded.queries||[]).filter(t=>typeof t==='string'&&/[\u0621-\u064a]/.test(t)).slice(0,5);
  }
  const found=new Map();for(const t of terms)for(const h of chosen.flatMap(b=>searchNahwu(chapters.filter(p=>p.bookId===b.id),t,10))){if(!found.has(h.id)||found.get(h.id).score<h.score)found.set(h.id,h);}
