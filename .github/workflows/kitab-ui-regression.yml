@@ -87,6 +87,32 @@ jobs:
                 await page.locator('#turatsBack').click();
               }
               await page.locator('#kitabCategoryBack').click();
+              // Synthetic fixture only: never publish or identify as a hadith.
+              const {createHash}=await import('node:crypto');
+              const fixture=Buffer.from('نص تجريبي أول\nنص تجريبي ثان'.replace('\\n','\n'));
+              const split=Buffer.byteLength('نص تجريبي أول\n');
+              const chunks=[[0,split],[split,fixture.length]].map(([start_byte,end_byte],i)=>({path:'library/hadith/test-only.txt',start_byte,end_byte,heading:'Bagian uji '+(i+1),sha256:createHash('sha256').update(fixture.subarray(start_byte,end_byte)).digest('hex')}));
+              let approved=false;
+              await page.route('**/library/hadith/reader-index/sahih-muslim.json',route=>route.fulfill({json:{title_id:'Data uji — bukan Hadis',source_uri:'synthetic-test',publication_approved:approved,redistribution_allowed:approved,chunks}}));
+              await page.route('**/library/hadith/test-only.txt',route=>route.fulfill({body:fixture,contentType:'text/plain; charset=utf-8'}));
+              await cards.nth(5).click();
+              await page.evaluate(()=>{
+                const book=document.getElementById('turatsBook');
+                const o=new Option('Data uji — bukan Hadis','sahih-muslim');o.dataset.arabicTitle='نص تجريبي';book.add(o);
+                document.querySelector('[data-turats-task="read"]').click();
+                book.value='sahih-muslim';
+                document.getElementById('turatsForm').requestSubmit();
+              });
+              await page.waitForFunction(()=>document.getElementById('turatsStatus').textContent.includes('belum disetujui'));
+              approved=true;
+              await page.evaluate(()=>document.getElementById('turatsForm').requestSubmit());
+              const hadithReader=page.locator('#turatsResults');
+              await hadithReader.locator('p[dir="rtl"]').waitFor({timeout:60000});
+              assert.match(await hadithReader.locator('p[dir="rtl"]').textContent(),/نص تجريبي أول/);
+              await hadithReader.getByRole('button',{name:'Selanjutnya ›',exact:true}).click();
+              await page.waitForFunction(()=>document.querySelector('#turatsResults p[dir="rtl"]')?.textContent.includes('نص تجريبي ثان'));
+              for(const label of ['Terjemahkan','Jelaskan','Analisis ibarat']) assert.ok(await hadithReader.getByRole('button',{name:label,exact:true}).isVisible());
+              await page.screenshot({path:'kitab-reader-hadith-test-'+width+'.png',fullPage:true});
               console.log('PASS '+width);
               await page.close();
             }
