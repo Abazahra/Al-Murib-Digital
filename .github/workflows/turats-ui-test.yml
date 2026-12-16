@@ -81,10 +81,11 @@ jobs:
               const payload=route.request().postDataJSON();
               const props=payload.generationConfig.responseSchema.properties;
               let answer;
-              if(props.nahwu)answer={nahwu:['الفاعل'],sharaf:['التصريف'],balagha:['المعنى']};
+              if(props.nahwu)answer={nahwu:['الفاعل'],sharaf:['التصريف'],balagha:['المعنى'],...(props.tafsir?{tafsir:'الحمد لله'}:{})};
               else {
                 const evidence=JSON.parse(payload.contents[0].parts[0].text).evidence;
                 assert(evidence.length>0);
+                if(evidence.some(e=>e.discipline==='tafsir'))assert(evidence.filter(e=>e.discipline==='tafsir').every(e=>e.matchType==='text-search-not-verse-verification'));
                 answer={sections:Object.fromEntries(props.sections.required.map(k=>[k,'Simulasi pengujian — R1'])),referenceIds:['R1']};
               }
               await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(answer)}]}}]}});
@@ -101,5 +102,17 @@ jobs:
             await page.locator('#turatsMode').selectOption('search');
             assert(await page.locator('#turatsBook').isEnabled());
             console.log('Integrated UI passed with simulated AI, real source files');
+            await page.locator('#turatsMode').selectOption('linguistic-tafsir');
+            assert(await page.locator('#turatsBook').isDisabled());
+            await page.locator('#turatsQuery').fill('Kajian الحمد لله');
+            await page.locator('#turatsForm button').click();
+            await page.waitForFunction(()=>/Kajian terpadu selesai|Belum berhasil:/.test(document.querySelector('#turatsStatus').textContent),{},{timeout:120000});
+            assert.match(await page.locator('#turatsStatus').innerText(),/Kajian terpadu selesai/);
+            const combined=await page.locator('#turatsResults').innerText();
+            for(const s of ['al-kashshaf','ibn-kathir','18/18','1/1','bukan verifikasi penafsiran ayat','Penjelasan AI'])assert(combined.includes(s),s);
+            assert(await page.locator('#turatsResults details').count()<=13);
+            await page.locator('#turatsMode').selectOption('search');
+            assert(await page.locator('#turatsBook').isEnabled());
+            console.log('Sixth mode passed with simulated AI and real Tafsir sources');
           } finally {await browser.close();}
           JS
