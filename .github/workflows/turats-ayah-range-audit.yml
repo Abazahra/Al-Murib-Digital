@@ -1,0 +1,41 @@
+name: Turats explicit ayah range audit
+on:
+  push:
+    branches: [feat/v4-stable]
+    paths: ['.github/workflows/turats-ayah-range-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import pathlib,re,json,hashlib,collections
+          groups={'al-kashshaf':[pathlib.Path('library/tafsir/al-kashshaf/source.mARkdown')],'ibn-kathir':sorted(pathlib.Path('library/tafsir/ibn-kathir').glob('part-*.mARkdown'))}
+          report={}
+          for book,files in groups.items():
+              rows=[]
+              for p in files:
+                  raw=p.read_bytes()
+                  sha=hashlib.sha256(raw).hexdigest()
+                  offset=0
+                  for n,line in enumerate(raw.splitlines(keepends=True),1):
+                      s=line.decode('utf-8').strip()
+                      m=re.match(r'^#\s*\|\s*([^:]+?)\s*:\s*\(\s*(\d+)\s*(?:[-:]\s*(\d+)\s*)?\)',s)
+                      if m:
+                          rows.append(dict(file=str(p),line=n,byteOffset=offset,sha256=sha,surahLabel=m[1].strip(),start=int(m[2]),end=int(m[3] or m[2]),heading=s))
+                      offset+=len(line)
+              report[book]=rows
+              print(book,'explicit ranges',len(rows),'distinct labels',len(set(r['surahLabel'] for r in rows)))
+              print(collections.Counter(r['surahLabel'] for r in rows))
+              print('invalid numeric ranges',sum(not 1<=r['start']<=r['end']<=286 for r in rows))
+              print('examples',rows[:3],rows[-3:])
+          pathlib.Path('ayah-range-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ayah-range-audit
+          path: ayah-range-audit.json
