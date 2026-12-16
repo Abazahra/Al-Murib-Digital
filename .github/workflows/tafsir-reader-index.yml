@@ -1,0 +1,57 @@
+name: Tafsir reader index
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/tafsir-reader-index.yml']
+permissions:
+  contents: write
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import hashlib,json,re
+          from pathlib import Path
+          root=Path('library/tafsir')
+          out=root/'reader-index';out.mkdir(exist_ok=True)
+          a=json.loads((root/'ibn-kathir/integrity-manifest.json').read_text())
+          b=json.loads(Path('library/index/tafsir/al-kashshaf/build-manifest.json').read_text())
+          for slug,title,ar,m,parts,expected in [
+              ('ibn-kathir','Tafsir Ibn Kathir','تفسير القرآن العظيم',a,a['parts'],a['source_sha256']),
+              ('al-kashshaf','Al-Kashshaf','الكشاف',b,[dict(path='source.mARkdown',bytes=b['source_bytes'],sha256=b['source_checksum_sha256'])],b['source_checksum_sha256'])]:
+              full=hashlib.sha256();chunks=[];heading=''
+              for i,p in enumerate(parts):
+                  path=root/slug/p['path'];raw=path.read_bytes()
+                  assert len(raw)==p['bytes'] and hashlib.sha256(raw).hexdigest()==p['sha256']
+                  full.update(raw);raw.decode('utf-8')
+                  start=raw.index(b'#META#Header#End#')+len(b'#META#Header#End#') if i==0 else 0
+                  pos=start;begin=start;local=[]
+                  def emit(a,z):
+                      while a<z:
+                          end=min(a+12000,z)
+                          while end<z and raw[end]&192==128:end-=1
+                          data=raw[a:end];data.decode('utf-8')
+                          local.append(dict(path=str(path),start_byte=a,end_byte=end,sha256=hashlib.sha256(data).hexdigest(),heading=heading))
+                          a=end
+                  for line in raw[start:].splitlines(keepends=True):
+                      h=bool(re.match(rb'^### +[|$]+',line))
+                      if pos>begin and (h or pos-begin+len(line)>12000):emit(begin,pos);begin=pos
+                      if h:heading=line.decode('utf-8').strip()
+                      pos+=len(line)
+                  emit(begin,pos)
+                  assert b''.join(raw[c['start_byte']:c['end_byte']] for c in local)==raw[start:]
+                  chunks.extend(local)
+              assert full.hexdigest()==expected
+              report=dict(title_id=title,title_ar=ar,source_uri=m['source_uri'],license=m['license'],kind='navigation_segment',chunks=chunks,publication_review_pending=slug=='ibn-kathir',notice='Local integrity baseline; independent upstream checksum and printed pagination not verified.' if slug=='ibn-kathir' else 'Navigation segments, not verified verse references.')
+              (out/(slug+'.json')).write_text(json.dumps(report,ensure_ascii=False))
+              print(slug,len(chunks),'verified')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add library/tafsir/reader-index
+          if ! git diff --cached --quiet; then
+            git commit -m "Store verified Tafsir navigation indexes"
+            git push origin HEAD:feat/kitab-reader-first
+          fi
