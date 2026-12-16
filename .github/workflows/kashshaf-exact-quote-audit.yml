@@ -355,6 +355,9 @@ jobs:
           }
           console.log('Explicit boundary conflicts',JSON.stringify({count:boundaryConflicts.length,samples:boundaryConflicts.slice(0,12)}));
           await writeFile('kashshaf-boundary-conflicts.json',JSON.stringify(boundaryConflicts,null,2));
+          const boundaryConflicts=old.ranges.filter(r=>!(r.line-1>=boundaries[r.surah-1]&&r.line-1<boundaries[r.surah]));
+          console.log('Boundary conflicts',JSON.stringify(boundaryConflicts.map(r=>({surah:r.surah,start:r.start,end:r.end,line:r.line,heading:r.heading,actualSurah:boundaries.findIndex(b=>b>r.line-1),previousHeading:lines[boundaries[r.surah-1]],nextHeading:lines[boundaries[r.surah]]}))));
+          await writeFile('kashshaf-boundary-conflicts.json',JSON.stringify(boundaryConflicts,null,2));
           for(const r of old.ranges){
             verifyLocation(r);
             assert.equal(lines[r.line-1].trim(),r.heading);
