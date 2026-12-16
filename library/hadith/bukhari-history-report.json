@@ -1,0 +1,35 @@
+{
+  "run": 49925017933,
+  "rows": [
+    {
+      "revision": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+      "sha256": "69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7",
+      "characters": 2309065,
+      "tokens": 593471,
+      "metadata_characters": 2349294,
+      "metadata_tokens": 609626,
+      "match": false,
+      "publication_approved": false
+    },
+    {
+      "revision": "317e2dba74d05825fc2a588bf65270fd667d7747",
+      "sha256": "4466fb3b1228584c69df8b50a56b74a3d6beacd6a410af47c59e9637140db2a8",
+      "characters": 2309065,
+      "tokens": 593471,
+      "metadata_characters": 2309065,
+      "metadata_tokens": 593470,
+      "match": false,
+      "publication_approved": false
+    },
+    {
+      "revision": "0e6f8a4fd69f932670f872d207bae037d2727332",
+      "sha256": "81b0ca58d5be499d0998d5ffd53ec753f0e9fbfef7fa75fc273b141cebb7b84e",
+      "characters": 2309065,
+      "tokens": 593471,
+      "metadata_characters": 2309065,
+      "metadata_tokens": 593470,
+      "match": false,
+      "publication_approved": false
+    }
+  ]
+}
