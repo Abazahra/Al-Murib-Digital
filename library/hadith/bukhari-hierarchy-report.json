@@ -1,0 +1,11 @@
+{
+  "run": 49926182021,
+  "source_sha256": "69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7",
+  "nodes": 4059,
+  "roots": 100,
+  "descendants": 3959,
+  "self_test": "passed",
+  "source_checksum": "passed",
+  "publication_approved": false,
+  "limitation": "Source heading hierarchy, not canonical book or hadith numbering. Actual source completeness and publication approval remain unresolved."
+}
