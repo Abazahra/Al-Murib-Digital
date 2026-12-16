@@ -1,0 +1,73 @@
+{
+  "release": 17767721,
+  "release_byte_match_run": 49932948249,
+  "runs": [
+    49933442601,
+    49933632535
+  ],
+  "artifacts": [
+    17059973492,
+    17061647382
+  ],
+  "books": [
+    {
+      "title": "Bukhari",
+      "segments": 4089,
+      "reconstruction_verified": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Muslim",
+      "segments": 7434,
+      "reconstruction_verified": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Abu Dawud",
+      "segments": 8082,
+      "reconstruction_verified": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Tirmidhi",
+      "segments": 8416,
+      "reconstruction_verified": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Nasai",
+      "segments": 8379,
+      "reconstruction_verified": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Ibn Majah",
+      "segments": 5804,
+      "reconstruction_verified": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Musnad Ahmad",
+      "segments": 2370,
+      "reconstruction_verified": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Muwatta",
+      "segments": 766,
+      "reconstruction_verified": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Darimi",
+      "segments": 132,
+      "reconstruction_verified": true,
+      "publication_approved": false
+    }
+  ],
+  "total_segments": 45472,
+  "max_segment_bytes": 12000,
+  "canonical_numbering_verified": false,
+  "text_imported": false,
+  "remaining": "Edition completeness and editorial rights; integration only after approval"
+}
