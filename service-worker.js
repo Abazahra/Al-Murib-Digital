@@ -1,4 +1,4 @@
-const CACHE_NAME = 'al-murib-shell-v6';
+const CACHE_NAME = 'al-murib-shell-v7';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', event => {
@@ -21,15 +21,15 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
   // Always check the latest app shell first so published UI updates are not hidden by stale cache.
-  if (url.pathname.includes('/library/quran/') || req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname === '/') {
+  if (url.pathname.endsWith('.mjs') || url.pathname.includes('/library/quran/') || url.pathname.endsWith('/catalog.json') || req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname === '/') {
     event.respondWith(
-      fetch(req).then(response => {
+      fetch(req, {cache:'no-cache'}).then(response => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
         }
         return response;
-      }).catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))
+      }).catch(() => caches.match(req).then(cached => cached || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
     );
     return;
   }
