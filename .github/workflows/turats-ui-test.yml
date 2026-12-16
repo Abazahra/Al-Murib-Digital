@@ -90,6 +90,30 @@ jobs:
               }
               await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(answer)}]}}]}});
             });
+            let translationCalls=0;
+            await page.route('**/functions/v1/analyze',async route=>{
+              const payload=route.request().postDataJSON();
+              if(!payload.generationConfig.responseSchema.properties.translation)return route.fallback();
+              translationCalls++;
+              assert(JSON.parse(payload.contents[0].parts[0].text).source.length>0);
+              await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify({translation:'Terjemahan simulasi pengujian'})}]}}]}});
+            });
+            await page.locator('#turatsMode').selectOption('read');
+            await page.locator('#turatsBook').selectOption('ajurrumiyyah');
+            await page.locator('#turatsForm button').click();
+            const passage=page.locator('#turatsResults details').first();
+            await passage.locator('summary').click();
+            const original=await passage.locator('p[dir="rtl"]').innerText();
+            await passage.getByRole('button',{name:'Terjemahkan ibarat'}).click();
+            await passage.getByText('Terjemahan simulasi pengujian',{exact:false}).waitFor();
+            assert.equal(await passage.locator('p[dir="rtl"]').innerText(),original);
+            const toggle=passage.getByRole('button',{name:'Tampilkan / sembunyikan terjemahan'});
+            await toggle.click();
+            assert.equal(await passage.getByText('Terjemahan simulasi pengujian',{exact:false}).isVisible(),false);
+            await toggle.click();
+            assert.equal(await passage.getByText('Terjemahan simulasi pengujian',{exact:false}).isVisible(),true);
+            assert.equal(translationCalls,1);
+            console.log('Translation preserves original and toggles without extra AI requests');
             for(const m of ['study','rules']){
               await page.locator('#turatsMode').selectOption(m);
               await page.locator('#turatsBook').selectOption('ajurrumiyyah');
