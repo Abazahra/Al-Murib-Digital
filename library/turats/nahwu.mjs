@@ -3,10 +3,13 @@ import {parseAjurrumiyyah} from "./ajurrumiyyah.mjs";
 export const books=[
 {id:"ajurrumiyyah",title:"الآجرومية",path:"../nahwu/ajurrumiyyah-openiti.txt"},
 {id:"alfiyya",title:"ألفية ابن مالك",path:"../nahwu/alfiyya/source.mARkdown",sha:"13b351a0a02d9060fdedbb5db568544718eb4e89bef323f5572b8a26c0921ca0"},
-{id:"ibn-aqil",title:"شرح ابن عقيل",path:"../nahwu/ibn-aqil/source.mARkdown",sha:"e1ff360de168d989d4d048ea12b7e9816ab12140324059ebdb8a9ed0ddfadbe1"}
+{id:"ibn-aqil",title:"شرح ابن عقيل",path:"../nahwu/ibn-aqil/source.mARkdown",sha:"e1ff360de168d989d4d048ea12b7e9816ab12140324059ebdb8a9ed0ddfadbe1"},
+{id:"qatr-nada",title:"متن قطر الندى",path:"../nahwu/qatr-nada/source.mARkdown",sha:"2d9241beca1b138187ace8f6782d5eed68f3864f402ec1d5fc90fdeb306ceb9d"},
+{id:"sharh-qatr-nada",title:"شرح قطر الندى",path:"../nahwu/sharh-qatr-nada/source.mARkdown",sha:"03d7e5452f3068179200329c6197fc2ad4e4eb288da00ec515ac877179069e19"},
+{id:"mughni-labib",title:"مغني اللبيب",path:"../nahwu/mughni-labib/source.mARkdown",sha:"57f5142f72a1d4a01a16c5ecdfda5ecb07b2a7a03ab2fc13b3e7202a6e7a686b"}
 ];
 export function parsePassages(raw,book){
- if(book.id==="ajurrumiyyah")return parseAjurrumiyyah(raw).map(s=>({...s,bookId:book.id,title:book.title}));
+ if(book.id==="ajurrumiyyah"||book.id==="qatr-nada")return parseAjurrumiyyah(raw).map(s=>({...s,bookId:book.id,title:book.title}));
  const marker="#META#Header#End#";
  const offset=raw.indexOf(marker);
  if(offset<0)throw new Error("Missing source header");
