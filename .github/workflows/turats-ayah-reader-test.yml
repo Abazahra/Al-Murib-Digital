@@ -1,0 +1,37 @@
+name: Turats ayah reader test
+on:
+  push:
+    branches: [feat/v4-stable]
+    paths: ['library/turats/ayah-locations.mjs','scripts/build_turats_ayah_locations.py','.github/workflows/turats-ayah-reader-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python scripts/build_turats_ayah_locations.py
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {loadAyahLocations,findAyahLocations,verifyAyahLocation} from './library/turats/ayah-locations.mjs';
+          globalThis.fetch=async url=>new Response(await readFile(url));
+          const index=await loadAyahLocations();
+          for(const [s,a] of [[1,2],[2,255],[36,58],[107,7],[112,1],[114,6]]){
+            const hits=findAyahLocations(index,'ibn-kathir',s,a);
+            assert(hits.length);
+            const verified=await verifyAyahLocation(hits[0]);
+            assert.equal(verified.matchType,'explicit-source-marker');
+          }
+          assert.equal(findAyahLocations(index,'al-kashshaf',1,3).length,0);
+          const row=findAyahLocations(index,'al-kashshaf',112,1)[0];
+          await verifyAyahLocation(row);
+          await assert.rejects(verifyAyahLocation({...row,sha256:'0'.repeat(64)}));
+          await assert.rejects(verifyAyahLocation({...row,heading:'invalid'}));
+          console.log('Ayah lookup, fallback gap and source integrity tests passed');
+          JS
