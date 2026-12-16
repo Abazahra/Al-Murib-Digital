@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+      - run: pip install openiti
       - run: |
           python - <<'PY'
           import urllib.request, hashlib, re, json
@@ -25,9 +26,9 @@ jobs:
           assert '2349294' in yml and '609626' in yml
           assert '#META#Header#End#' in txt
           body=txt.split('#META#Header#End#',1)[1]
-          # OpenITI Arabic character inventory; report rather than silently alter mismatches.
-          tokens=re.findall(r'[\u0621-\u063a\u0641-\u064a\u066e-\u066f\u0671-\u06d3\u06fa-\u06fc]+',body)
-          counts={'characters':sum(map(len,tokens)),'tokens':len(tokens)}
+          from openiti.helper.ara import ar_ch_cnt, ar_tok_cnt
+          counts={'characters':ar_ch_cnt(body),'tokens':ar_tok_cnt(body)}
+          print('Full text counts:',ar_ch_cnt(txt),ar_tok_cnt(txt))
           print(counts)
           assert counts=={'characters':2349294,'tokens':609626}, 'OpenITI count mismatch: investigate before import'
           out=Path('bukhari-validated');out.mkdir()
