@@ -1,0 +1,37 @@
+name: Hadith Arabic search test
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['scripts/hadith_search.py', '.github/workflows/hadith-search-test.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/hadith_search.py
+      - run: |
+          python - <<'PY'
+          import sys,json,urllib.request
+          sys.path.insert(0,'scripts')
+          from build_hadith_navigation import build
+          from hadith_search import index,search
+          from pathlib import Path
+          d=json.loads(Path('library/hadith/bukhari-diagnostic.json').read_text())
+          registry=json.loads(Path('library/sources.json').read_text())
+          s=next(x for x in (registry if isinstance(registry,list) else registry['sources']) if x.get('source_uri')==d['uri'])
+          raw=urllib.request.urlopen(s['raw_text_url'],timeout=90).read()
+          chunks=build(raw,dict(status=s['verification_status'],redistribution_allowed=s['redistribution_allowed'],sha256=d['clean']['sha256']))
+          p=index(raw,chunks)
+          queries=['إنما الأعمال بالنيات','الصلاة','الزكاة','الصبر','طلب العلم']
+          results={q:len(search(p,q)) for q in queries}
+          assert results['الصلاة']>0
+          report=dict(chunks=len(chunks),unique_tokens=len(p),query_hit_counts=results,publication_approved=False)
+          print(json.dumps(report,ensure_ascii=False))
+          Path('search-report.json').write_text(json.dumps(report,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: search-report
+          path: search-report.json
