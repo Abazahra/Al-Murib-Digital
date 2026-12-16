@@ -77,20 +77,24 @@ jobs:
             assert((await page.locator('#arabicInput').inputValue()).length>0);
             console.log('Mobile chapter reading, Arabic search and analysis transfer passed');
             await page.locator('#nav-kitab').click();
-            await page.evaluate(()=>{
-              window.callFiqhAI=async payload=>{
-                const props=payload.generationConfig.responseSchema.properties;
-                if(props.nahwu)return {nahwu:['الفاعل'],sharaf:['التصريف'],balagha:['المعنى']};
+            await page.route('**/functions/v1/analyze',async route=>{
+              const payload=route.request().postDataJSON();
+              const props=payload.generationConfig.responseSchema.properties;
+              let answer;
+              if(props.nahwu)answer={nahwu:['الفاعل'],sharaf:['التصريف'],balagha:['المعنى']};
+              else {
                 const evidence=JSON.parse(payload.contents[0].parts[0].text).evidence;
-                if(!evidence.length)throw Error('Missing evidence');
-                return {sections:Object.fromEntries(props.sections.required.map(k=>[k,'Simulasi pengujian — R1'])),referenceIds:['R1']};
-              };
+                assert(evidence.length>0);
+                answer={sections:Object.fromEntries(props.sections.required.map(k=>[k,'Simulasi pengujian — R1'])),referenceIds:['R1']};
+              }
+              await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(answer)}]}}]}});
             });
             await page.locator('#turatsMode').selectOption('integrated');
             assert(await page.locator('#turatsBook').isDisabled());
             await page.locator('#turatsQuery').fill('Kajian struktur bahasa Arab');
             await page.locator('#turatsForm button').click();
-            await page.waitForFunction(()=>document.querySelector('#turatsStatus').textContent.includes('Kajian terpadu selesai'),{},{timeout:60000});
+            await page.waitForFunction(()=>/Kajian terpadu selesai|Belum berhasil:/.test(document.querySelector('#turatsStatus').textContent),{},{timeout:60000});
+            assert.match(await page.locator('#turatsStatus').innerText(),/Kajian terpadu selesai/);
             const integrated=await page.locator('#turatsResults').innerText();
             for(const s of ['nahwu','sharaf','balagha','6/6','3/3','2/2','Penjelasan AI'])assert(integrated.includes(s),s);
             assert(await page.locator('#turatsResults details').count()<=9);
