@@ -1,4 +1,4 @@
-import {tokenizeArabic} from "../index/fiqh/reader.mjs";
+import {tokenizeTafsir as orderedTokens} from "./tafsir.mjs";
 import {parseAjurrumiyyah} from "./ajurrumiyyah.mjs";
 export const books=[
 {id:"ajurrumiyyah",title:"الآجرومية",path:"../nahwu/ajurrumiyyah-openiti.txt"},
@@ -27,8 +27,15 @@ export async function loadNahwu(id){
  return parsePassages(new TextDecoder("utf-8",{fatal:true}).decode(bytes),book);
 }
 export function searchNahwu(passages,query,limit=20){
- const q=[...new Set(tokenizeArabic(query))];if(!q.length)return [];
- return passages.map(p=>{const tokens=tokenizeArabic(p.quote),heading=tokenizeArabic(p.heading||"");const matched=q.every(k=>tokens.includes(k)||heading.includes(k));const score=q.reduce((s,k)=>s+Math.min(5,tokens.filter(t=>t===k).length)+4*Number(heading.includes(k)),0);return {...p,matched,score};}).filter(p=>p.matched).sort((a,b)=>b.score-a.score).slice(0,limit);
+ const phrase=orderedTokens(query),q=[...new Set(phrase)];if(!q.length)return [];
+ const exact=(tokens)=>tokens.some((_,i)=>phrase.every((t,j)=>tokens[i+j]===t));
+ return passages.map(p=>{
+ const tokens=orderedTokens(p.quote),heading=orderedTokens(p.heading||"");
+ const matched=q.every(k=>tokens.includes(k)||heading.includes(k));
+ const exactPhrase=exact(tokens),exactHeading=exact(heading);
+ const score=100*Number(exactPhrase)+60*Number(exactHeading)+q.reduce((s,k)=>s+Math.min(3,tokens.filter(t=>t===k).length)+4*Number(heading.includes(k)),0);
+ return {...p,matched,score,relevance:{exactPhrase,exactHeading}};
+ }).filter(p=>p.matched).sort((a,b)=>b.score-a.score).slice(0,limit);
 }
 export async function searchAllNahwu(query,limitPerBook=5){
  const results=await Promise.allSettled(books.map(async b=>({bookId:b.id,title:b.title,hits:searchNahwu(await loadNahwu(b.id),query,limitPerBook)})));
