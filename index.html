@@ -1962,9 +1962,10 @@ form.addEventListener('submit',async e=>{
  const selected=document.getElementById('turatsBook').value;
  const fiqhRead=['al-mabsut','al-mudawwana','al-umm','al-mughni'].includes(selected);
  const tafsirRead=['ibn-kathir','al-kashshaf'].includes(selected);
- if((fiqhRead||tafsirRead)&&mode.value!=='read')throw Error('Untuk kitab ini, gunakan mode Baca kitab.');
+ const hadithRead=['sahih-bukhari','sahih-muslim','sunan-abu-dawud','sunan-tirmidhi','sunan-nasai','sunan-ibn-majah','musnad-ahmad','al-muwatta','sunan-darimi'].includes(selected);
+ if((fiqhRead||tafsirRead||hadithRead)&&mode.value!=='read')throw Error('Untuk kitab ini, gunakan mode Baca kitab.');
  let fiqhIndex=null;
- if(fiqhRead||tafsirRead){const res=await fetch('./library/'+(tafsirRead?'tafsir':'fiqh')+'/reader-index/'+selected+'.json');if(!res.ok)throw Error('Indeks belum tersedia');fiqhIndex=await res.json();}
+ if(fiqhRead||tafsirRead||hadithRead){const res=await fetch('./library/'+(hadithRead?'hadith':tafsirRead?'tafsir':'fiqh')+'/reader-index/'+selected+'.json');if(!res.ok)throw Error('Indeks belum tersedia');fiqhIndex=await res.json();if(hadithRead&&(fiqhIndex.publication_approved!==true||fiqhIndex.redistribution_allowed!==true))throw Error('Kitab belum disetujui untuk publikasi.');}
  const chosen=selected==='all-turats'?[...books,...balaghaBooks,...sharafBooks]:selected==='all'?books:selected==='all-balagha'?balaghaBooks:selected==='all-sharaf'?sharafBooks:[...books,...balaghaBooks,...sharafBooks].filter(b=>b.id===selected);
  const loaded=await Promise.allSettled(chosen.map(async b=>{if(!nahwuCache.has(b.id))nahwuCache.set(b.id,await (balaghaBooks.some(x=>x.id===b.id)?loadBalagha(b.id):sharafBooks.some(x=>x.id===b.id)?loadSharaf(b.id):loadNahwu(b.id)));return nahwuCache.get(b.id);}));
  const failures=loaded.filter(x=>x.status==='rejected').length;
