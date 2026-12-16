@@ -1,0 +1,56 @@
+name: Bukhari reference match
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/bukhari-reference-match.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,re,hashlib,json,unicodedata
+          from pathlib import Path
+          base='https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.'
+          def load(name,sha):
+              raw=urllib.request.urlopen(base+name,timeout=90).read()
+              assert hashlib.sha256(raw).hexdigest()==sha
+              return raw.decode().split('#META#Header#End#',1)[1]
+          a=load('JK000110-ara1.completed','69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7')
+          b=load('Shamela0001681-ara1','16f95173b9ea1927b577ff85dc7e2a8351b8287e4ea9863782c4c5fc87ac8132')
+          strict=set(map(int,re.findall(r'(?m)^###\s*\|\s*(\d+)\s*[-–]\s*$',b)))
+          extra=set(map(int,re.findall(r'(?m)^[#~|$ ]*(\d+) *[-–—:]',b)))
+          missing=sorted(set(range(1,7564))-strict-extra)
+          raw=urllib.request.urlopen('https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-bukhari.json',timeout=90).read()
+          assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='72a64ea26134fb19e12c7eec4109a5bbc39ee62c'
+          ref=json.loads(raw)
+          def norm(s):
+              s=''.join(c for c in unicodedata.normalize('NFC',s) if unicodedata.category(c)!='Mn' and c!='ـ')
+              return re.findall(r'[\u0621-\u063a\u0641-\u064a]+',s.translate(str.maketrans('أإآٱى','ااااي')))
+          def grams(w,n=6): return {tuple(w[i:i+n]) for i in range(len(w)-n+1)}
+          aa,bb=grams(norm(a)),grams(norm(b))
+          index={}
+          for h in ref['hadiths']:
+              try:
+                  n=int(h['hadithnumber'])
+                  if float(h['hadithnumber'])!=n: continue
+              except (ValueError,TypeError): continue
+              index.setdefault(n,[]).append(h['text'])
+          rows=[]
+          for n in missing:
+              texts=index.get(n,[])
+              scores=[]
+              for t in texts:
+                  g=grams(norm(t))
+                  if g: scores.append(dict(candidate=len(g&aa)/len(g),alternate=len(g&bb)/len(g),reference_grams=len(g)))
+              rows.append(dict(number=n,reference_entries=len(texts),scores=scores))
+          report=dict(reference_blob='72a64ea26134fb19e12c7eec4109a5bbc39ee62c',unresolved_markers=len(missing),reference_entries_found=sum(bool(r['scores']) for r in rows),candidate_high_overlap=sum(any(s['candidate']>=.8 for s in r['scores']) for r in rows),alternate_high_overlap=sum(any(s['alternate']>=.8 for s in r['scores']) for r in rows),rows=rows,publication_approved=False,limitation='External reference provenance and edition equivalence not established; unordered six-word overlap is diagnostic, not proof of full hadith identity.')
+          print(json.dumps({k:v for k,v in report.items() if k!='rows'}))
+          Path('reference-match.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-match
+          path: reference-match.json
