@@ -2,7 +2,8 @@ name: Fikih live AI validation
 on:
   push:
     branches: [feat/v3-fiqh-study, fix/v3.1-fiqh-stability, feat/v3.2-intelligent-fiqh-search]
-    paths: ['.github/workflows/fiqh-live-ai.yml']
+    paths: ['.github/workflows/fiqh-live-ai.yml', 'library/rag/fiqh-study.mjs', 'library/index/fiqh/reader.mjs']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
