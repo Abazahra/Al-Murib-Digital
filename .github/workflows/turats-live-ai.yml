@@ -41,6 +41,7 @@ jobs:
           const answer=validateRuleStudy(JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text||'{}'),r.references);
           await import('node:fs/promises').then(fs=>fs.writeFile('turats-live-review.json',JSON.stringify({coverage:r.coverage,references:r.references,answer},null,2)));
           console.log('Live response schema and reference IDs passed; semantic review still required.');
+          console.log('Tafsir relevance:',JSON.stringify(r.references.filter(x=>x.discipline==='tafsir').map(x=>({bookId:x.bookId,relevance:x.relevance,pageMarkers:x.pageMarkers}))));
           JS
       - uses: actions/upload-artifact@v4
         with:
