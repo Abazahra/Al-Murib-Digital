@@ -18,7 +18,7 @@ jobs:
           from build_hadith_navigation import build
           registry=json.loads(Path('library/sources.json').read_text())
           entries=registry if isinstance(registry,list) else registry['sources']
-          source=next(x for x in entries if x['source_uri']=='0256Bukhari.Sahih.JK000110-ara1')
+          source=next(x for x in entries if x.get('source_uri')=='0256Bukhari.Sahih.JK000110-ara1')
           diagnostic=json.loads(Path('library/hadith/bukhari-diagnostic.json').read_text())
           raw=urllib.request.urlopen(source['raw_text_url'],timeout=90).read()
           assert diagnostic['publication_approved'] is False
