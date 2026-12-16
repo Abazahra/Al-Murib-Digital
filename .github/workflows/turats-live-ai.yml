@@ -27,7 +27,15 @@ jobs:
           assert(r.coverage.every(c=>!c.failed.length));
           assert(r.references.some(x=>x.discipline==='tafsir'));
           const payload=buildLinguisticTafsirPrompt('Jelaskan struktur الحمد لله dan bedakan kajian bahasa dari kecocokan teks Tafsir.',r);
-          const response=await remote('https://afszdqbsyclgsutviuoy.supabase.co/functions/v1/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(180000)});
+          const html=await readFile('index.html','utf8');
+          const block=html.slice(html.indexOf('const callFiqhAI ='),html.indexOf('function updateFiqhMode'));
+          const authorization=block.match(/'Authorization':\s*'([^']+)'/)?.[1];
+          const apikey=block.match(/'apikey':\s*'([^']+)'/)?.[1];
+          assert(authorization && apikey,'Existing client authentication not found');
+          assert(apikey.startsWith('sb_publishable_'),'Expected public client key');
+          const claims=JSON.parse(Buffer.from(authorization.split('.')[1],'base64url').toString());
+          assert.equal(claims.role,'anon','Only public anon JWT allowed');
+          const response=await remote('https://afszdqbsyclgsutviuoy.supabase.co/functions/v1/analyze',{method:'POST',headers:{'Content-Type':'application/json',Authorization:authorization,apikey},body:JSON.stringify(payload),signal:AbortSignal.timeout(180000)});
           assert(response.ok,'Live endpoint HTTP '+response.status);
           const data=await response.json();
           const answer=validateRuleStudy(JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text||'{}'),r.references);
