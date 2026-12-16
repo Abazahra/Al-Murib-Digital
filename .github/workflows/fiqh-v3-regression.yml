@@ -1,7 +1,7 @@
 name: Fikih V3 regression
 on:
   push:
-    branches: [feat/v3-fiqh-study]
+    branches: [feat/v3-fiqh-study, fix/v3.1-fiqh-stability]
   workflow_dispatch:
 permissions:
   contents: read
