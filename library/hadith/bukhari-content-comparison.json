@@ -1,0 +1,47 @@
+{
+  "run": 49925356033,
+  "revisions": [
+    {
+      "revision": "0e6f8a4fd69f932670f872d207bae037d2727332",
+      "body_sha256": "3f95b2cccc3ad62344697bc76328509a26616607fe78a604e7cb0fe2a19bac6e",
+      "arabic_sequence_sha256": "2e86101c8fa86eca26360e499b0bba91c48bacd3ea1a807f083845a6ef6733a4",
+      "arabic_tokens_regex": 593471,
+      "official_tokens": 593471,
+      "official_characters": 2309065,
+      "metadata_count_lines": [
+        "00#VERS#CLENGTH##: 2309065",
+        "00#VERS#LENGTH###: 593470"
+      ],
+      "publication_approved": false
+    },
+    {
+      "revision": "317e2dba74d05825fc2a588bf65270fd667d7747",
+      "body_sha256": "aa2276ebcea06d442149de4da4689f7669780ff291beb705765df78459650418",
+      "arabic_sequence_sha256": "2e86101c8fa86eca26360e499b0bba91c48bacd3ea1a807f083845a6ef6733a4",
+      "arabic_tokens_regex": 593471,
+      "official_tokens": 593471,
+      "official_characters": 2309065,
+      "metadata_count_lines": [
+        "00#VERS#CLENGTH##: 2309065",
+        "00#VERS#LENGTH###: 593470"
+      ],
+      "publication_approved": false
+    },
+    {
+      "revision": "47dfd28db9e158c7101c7df1162d4dc99bb70303",
+      "body_sha256": "973d8e8ac1e8af6e5aaacefd074bae70f70e9303054ba2b82fefffe8f14843c2",
+      "arabic_sequence_sha256": "2e86101c8fa86eca26360e499b0bba91c48bacd3ea1a807f083845a6ef6733a4",
+      "arabic_tokens_regex": 593471,
+      "official_tokens": 593471,
+      "official_characters": 2309065,
+      "metadata_count_lines": [
+        "00#VERS#CLENGTH##: 2349294",
+        "00#VERS#LENGTH###: 609626"
+      ],
+      "publication_approved": false
+    }
+  ],
+  "identical_body": false,
+  "identical_arabic_sequence": true,
+  "publication_approved": false
+}
