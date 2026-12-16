@@ -1,6 +1,9 @@
 name: Turats live AI validation
 on:
   workflow_dispatch:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-live-ai.yml']
 permissions:
   contents: read
 jobs:
