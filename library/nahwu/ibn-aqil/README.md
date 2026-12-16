@@ -1,4 +1,4 @@
-# Syarah Ibn Aqil
+# ibn-aqil
 
 OpenITI digital source: 0769IbnCaqilBahaDinMisri.SharhCalaAlfiyya.JK001328-ara1
 
