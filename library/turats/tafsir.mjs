@@ -23,5 +23,6 @@ export async function searchTafsir(id,query,limit=3){
  if(start<raw.length)scan(raw.length);
  }catch(e){failed.push({path:part.path,error:String(e.message)});}
  }
- return {references,failed,loaded,total:parts.length};
+ const exactReferences=references.filter(r=>r.relevance.exactPhrase);
+ return {references:exactReferences.length?exactReferences:references,failed,loaded,total:parts.length,phraseFallback:!exactReferences.length&&references.length>0};
 }
