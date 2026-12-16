@@ -293,6 +293,32 @@ jobs:
           }
           console.log('Distinctive fragment review',JSON.stringify({count:fragmentReview.length,totalReview:reviewIds.size,unlocated:gaps.size-added.size-reviewIds.size}));
           await writeFile('kashshaf-fragment-review.json',JSON.stringify(fragmentReview,null,2));
+          // Locate distinctive internal fragments, not only the beginning or end of a verse.
+          const internalReview=[];
+          for(let s=1;s<=114;s++){
+            const verses=data.surahs[s-1].ayahs,normalized=verses.map(a=>key(a.text));
+            const body=lines.slice(boundaries[s-1]+1,boundaries[s]).map(l=>key(l));
+            for(let j=0;j<verses.length;j++){
+              const a=verses[j],id=s+':'+a.number;
+              if(!gaps.has(id)||added.has(id)||reviewIds.has(id))continue;
+              const v=normalized[j],n=Math.max(16,Math.ceil(v.length*0.45));
+              if(v.length<n)continue;
+              const fragments=[...new Set(Array.from({length:v.length-n+1},(_,k)=>v.slice(k,k+n)))].filter(p=>normalized.filter(x=>x.includes(p)).length===1);
+              if(!fragments.length)continue;
+              const hits=[];
+              for(let k=0;k<body.length;k++){
+                const q=body.slice(k,k+3).join('');
+                const p=fragments.find(p=>q.includes(p));
+                if(p)hits.push({i:k+boundaries[s-1]+1,fragment:p});
+              }
+              if(!hits.length)continue;
+              reviewIds.add(id);
+              internalReview.push({file:path,sha256,surah:s,ayah:a.number,canonical:a.text,method:'internal-fragment-review-only',locations:hits.slice(0,5).map(({i,fragment})=>({line:i+1,byteOffset:byteOffsets[i],fragment,excerpt:lines.slice(i,Math.min(i+3,boundaries[s])).join('\n')})),matchingWindows:hits.length});
+            }
+          }
+          console.log('Internal fragment review',JSON.stringify({count:internalReview.length,totalReview:reviewIds.size,unlocated:gaps.size-added.size-reviewIds.size}));
+          await writeFile('kashshaf-internal-review.json',JSON.stringify(internalReview,null,2));
+          await writeFile('kashshaf-unlocated.json',JSON.stringify([...gaps].filter(k=>!added.has(k)&&!reviewIds.has(k)),null,2));
           const remaining=[...gaps].filter(k=>!added.has(k));
           const bySurah={};for(const k of remaining){const [s,a]=k.split(':').map(Number);(bySurah[s]??=[]).push(a);}
           console.log('Remaining by surah',JSON.stringify(bySurah));
@@ -313,4 +339,6 @@ jobs:
             kashshaf-one-edit-review.json
             kashshaf-partial-review.json
             kashshaf-fragment-review.json
+            kashshaf-internal-review.json
+            kashshaf-unlocated.json
             kashshaf-unresolved-dossier.json
