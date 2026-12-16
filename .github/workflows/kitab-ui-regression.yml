@@ -99,11 +99,15 @@ jobs:
               await page.evaluate(()=>{
                 const book=document.getElementById('turatsBook');
                 const o=new Option('Data uji — bukan Hadis','sahih-muslim');o.dataset.arabicTitle='نص تجريبي';book.add(o);
-                document.querySelector('[data-turats-task="read"]').click();
+                document.querySelector('[data-turats-task="search"]').click();
+                const mode=document.getElementById('turatsMode');
+                mode.value='read';mode.dispatchEvent(new Event('change'));
+                const form=document.getElementById('turatsForm');
+                for(const input of form.querySelectorAll('[required]'))if(input!==book)input.required=false;
                 book.value='sahih-muslim';
                 document.getElementById('turatsForm').requestSubmit();
               });
-              await page.waitForFunction(()=>document.getElementById('turatsStatus').textContent.includes('belum disetujui'));
+              await page.waitForFunction(()=>document.getElementById('turatsStatus').textContent.includes('belum disetujui')&&!document.querySelector('#turatsForm button').disabled);
               approved=true;
               await page.evaluate(()=>document.getElementById('turatsForm').requestSubmit());
               const hadithReader=page.locator('#turatsResults');
