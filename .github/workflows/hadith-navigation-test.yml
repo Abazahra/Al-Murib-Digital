@@ -1,0 +1,13 @@
+name: Hadith navigation tests
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['scripts/build_hadith_navigation.py', '.github/workflows/hadith-navigation-test.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/build_hadith_navigation.py --self-test
