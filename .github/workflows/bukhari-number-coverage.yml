@@ -1,0 +1,38 @@
+name: Bukhari numbered coverage
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/bukhari-number-coverage.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,re,hashlib,json
+          from collections import Counter
+          from pathlib import Path
+          base='https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.'
+          def load(name,sha):
+              raw=urllib.request.urlopen(base+name,timeout=90).read()
+              assert hashlib.sha256(raw).hexdigest()==sha
+              return raw.decode().split('#META#Header#End#',1)[1]
+          a=load('JK000110-ara1.completed','69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7')
+          b=load('Shamela0001681-ara1','16f95173b9ea1927b577ff85dc7e2a8351b8287e4ea9863782c4c5fc87ac8132')
+          patterns={'alternate_heading':r'(?m)^###\s*\|\s*(\d+)\s*[-–]\s*$','candidate_paragraph':r'(?m)^#\s*(\d+)\s*[-–:]','candidate_heading':r'(?m)^###\s*\|+\s*(\d+)\s*[-–:]'}
+          rows={}
+          for key,pattern in patterns.items():
+              nums=list(map(int,re.findall(pattern,b if key.startswith('alternate') else a)))
+              c=Counter(nums)
+              rows[key]=dict(matches=len(nums),unique=len(c),first=nums[:12],last=nums[-12:],missing=[n for n in range(1,7564) if n not in c],duplicates=[n for n,k in c.items() if k>1],out_of_range=[n for n in c if not 1<=n<=7563])
+          report=dict(patterns=rows,publication_approved=False,limitation='Number markers are edition-specific; matching numbers alone does not prove text completeness. Candidate patterns require inspection before interpretation.')
+          for key,row in rows.items():
+              print(json.dumps(dict(pattern=key,**{k:v for k,v in row.items() if k not in ('missing','duplicates','out_of_range')},missing_count=len(row['missing']),missing_sample=row['missing'][:30],duplicate_count=len(row['duplicates']))))
+          Path('number-coverage.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: number-coverage
+          path: number-coverage.json
