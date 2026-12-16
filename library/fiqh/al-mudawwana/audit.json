@@ -1,0 +1,15 @@
+{
+  "source_uri": "0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+  "source_url": "https://raw.githubusercontent.com/OpenITI/0250AH/f696aad3d7ebc3c4fcaf0ef9f8fd6d17df736797/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+  "revision": "f696aad3d7ebc3c4fcaf0ef9f8fd6d17df736797",
+  "sha256": "9fdddece724afa6f40aa232f4a3e7ffc3cc8a3c47621ab653ce76e8835830309",
+  "bytes": 8417766,
+  "official_character_count": 3581017,
+  "official_word_count": 937964,
+  "diagnostic_body_letters": 3580992,
+  "diagnostic_body_tokens": 937945,
+  "edition": "Dar Sadir, Beirut; year unknown",
+  "attribution": "Sahnun; transmission from Ibn al-Qasim of Maliki doctrine",
+  "license": "CC BY-NC-SA 4.0",
+  "notice": "Digital source byte integrity verified; printed pagination and count method not yet reconciled."
+}

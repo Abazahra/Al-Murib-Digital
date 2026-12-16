@@ -97,3 +97,35 @@ export async function readFiqhChunk(book, chunk) {
   if (await digestHex(excerpt) !== chunk.text_sha256) throw new Error("Checksum kutipan tidak cocok dengan indeks.");
   return new TextDecoder("utf-8", { fatal: true }).decode(excerpt);
 }
+
+export async function retrieveFiqhStudy(queries, catalogState, bookId = "__all__") {
+  const state = catalogState ?? await loadFiqhCatalog();
+  const books = state.catalog.books.filter(b => bookId === "__all__" || b.book_id === bookId);
+  const terms = [...new Set(queries.map(q => String(q).trim()).filter(q => /[\u0621-\u064a]/.test(q)))].slice(0,8);
+  const coverage = [], references = [];
+  for (const metadata of books) {
+    const entry = {bookId:metadata.book_id,title:metadata.title_id,status:"no-match",verified:0};
+    coverage.push(entry);
+    try {
+      const book = await loadFiqhBook(metadata.book_id,state);
+      const ranked = new Map();
+      for (const q of terms) {
+        const exact = searchChunks(book.chunks,book.terms,q,12);
+        const tokens = tokenizeArabic(q).filter(t=>book.terms[t]?.length && !["في","من","على","الى","عن","ما","هل","حكم","قال","كان","ان","الذي","التي"].includes(t));
+        const fallback = exact.length ? [] : tokens.sort((a,b)=>book.terms[a].length-book.terms[b].length).slice(0,4).flatMap(t=>searchChunks(book.chunks,book.terms,t,8));
+        for (const chunk of [...new Set([...exact,...fallback])]) {
+        const key = chunk.source_file+":"+chunk.start_byte;
+        const item = ranked.get(key) ?? {chunk,score:0};
+        item.score += exact.includes(chunk)?3:1; ranked.set(key,item);
+        }
+      }
+      for (const {chunk} of [...ranked.values()].sort((a,b)=>b.score-a.score).slice(0,3)) {
+        const quote = await readFiqhChunk(book,chunk);
+        references.push({bookId:metadata.book_id,title:metadata.title_id,author:metadata.author,madhhab:metadata.madhhab ?? (metadata.slug==="al-mabsut"?"hanafi":null),sourceUri:metadata.source_uri,sourceUrl:metadata.source_url,license:metadata.license,heading:chunk.heading,pageMarkers:chunk.page_markers,sourceFile:chunk.source_file,startByte:chunk.start_byte,endByte:chunk.end_byte,checksum:chunk.text_sha256,quote});
+        entry.verified++;
+      }
+      if(entry.verified) entry.status="verified";
+    } catch(error) { entry.status="error"; entry.error=String(error.message); }
+  }
+  return {queries:terms,coverage,references,notice:"Kecocokan pencarian bukan bukti pendapat mazhab. Periksa konteks kutipan; jangan menyimpulkan pendapat dari ketiadaan hasil."};
+}

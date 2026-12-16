@@ -1,0 +1,31 @@
+name: Fikih four-school integration
+on:
+  push:
+    branches: [feat/v3-fiqh-study]
+    paths: ['.github/workflows/fiqh-four-school-e2e.yml','library/index/fiqh/**','library/rag/fiqh-study.mjs','index.html']
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 -m http.server 8765 > /tmp/fiqh-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://localhost:8765/library/index/fiqh/catalog.json >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {loadFiqhCatalog,retrieveFiqhStudy} from './library/index/fiqh/reader.mjs';
+          const state=await loadFiqhCatalog('http://localhost:8765/library/index/fiqh/catalog.json');
+          assert.deepEqual(state.catalog.books.map(b=>b.madhhab).sort(),['hanafi','hanbali','maliki','syafii']);
+          for(const q of ['الوضوء','البيع','النكاح']){
+            const result=await retrieveFiqhStudy([q],state);
+            console.log(q,JSON.stringify(result.coverage));
+            assert.equal(result.coverage.length,4);
+            assert.ok(result.coverage.every(c=>c.status==='verified'&&c.verified>0));
+            assert.ok(result.references.every(r=>r.quote&&r.checksum&&r.madhhab));
+          }
+          JS

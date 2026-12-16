@@ -11,7 +11,7 @@
       "title_ar": "المبسوط",
       "title_id": "Al-Mabsut",
       "author": "Muhammad ibn Ahmad al-Sarakhsi",
-      "madhhab": null,
+      "madhhab": "hanafi",
       "source_name": "OpenITI",
       "source_uri": "0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1",
       "source_url": "https://github.com/OpenITI/0500AH/blob/master/data/0483IbnAhmadSarakhsi/0483IbnAhmadSarakhsi.Mabsut/0483IbnAhmadSarakhsi.Mabsut.JK000266-ara1",
@@ -163,6 +163,40 @@
       "compressed_bytes": {
         "chunks": 602973,
         "search": 1774592
+      },
+      "search_ready": true,
+      "reader_ready": true
+    },
+    {
+      "book_id": "fiqh-maliki-al-mudawwana",
+      "source_checksum_sha256": "9fdddece724afa6f40aa232f4a3e7ffc3cc8a3c47621ab653ce76e8835830309",
+      "slug": "al-mudawwana",
+      "title_ar": "المدونة الكبرى",
+      "title_id": "Al-Mudawwanah",
+      "author": "Sahnun ibn Said al-Tanukhi",
+      "madhhab": "maliki",
+      "source_name": "OpenITI",
+      "source_uri": "0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+      "source_url": "https://raw.githubusercontent.com/OpenITI/0250AH/f696aad3d7ebc3c4fcaf0ef9f8fd6d17df736797/data/0240SahnunIbnSacid/0240SahnunIbnSacid.MudawwanaKubra/0240SahnunIbnSacid.MudawwanaKubra.JK000227-ara1",
+      "license": "CC BY-NC-SA 4.0",
+      "source_bytes": 8417766,
+      "official_character_count": 3581017,
+      "official_word_count": 937964,
+      "part_count": 1,
+      "chunk_count": 1417,
+      "chunks_url": "al-mudawwana/chunks.json.gz",
+      "search_index_url": "al-mudawwana/search-index.json.gz",
+      "reader_source_parts": [
+        {
+          "part": 1,
+          "path": "library/fiqh/al-mudawwana/source.mARkdown",
+          "bytes": 8417766,
+          "sha256": "9fdddece724afa6f40aa232f4a3e7ffc3cc8a3c47621ab653ce76e8835830309"
+        }
+      ],
+      "compressed_bytes": {
+        "chunks": 257811,
+        "search": 691874
       },
       "search_ready": true,
       "reader_ready": true

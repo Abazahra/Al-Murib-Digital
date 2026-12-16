@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {sections,buildQueryPrompt,buildStudyPrompt,validateStudy} from '../library/rag/fiqh-study.mjs';
+import {searchChunks,normalizeArabic} from '../library/index/fiqh/reader.mjs';
+const evidence={coverage:[{title:'Al-Mabsut',status:'verified'}],references:[{quote:'الوضوء',title:'Al-Mabsut'}]};
+const answer=Object.fromEntries(sections.map(([k])=>[k,'Penjelasan']));
+answer.referenceExplanations=[{id:'R1',translation:'Wudu',explanation:'Penjelasan',relevance:'Terbatas'}];
+assert.equal(validateStudy(answer,evidence),answer);
+assert.throws(()=>validateStudy({...answer,referenceExplanations:[]},evidence));
+assert.throws(()=>validateStudy({...answer,referenceExplanations:[{...answer.referenceExplanations[0],id:'R2'}]},evidence));
+assert.throws(()=>validateStudy({...answer,taswir:''},evidence));
+assert.ok(buildQueryPrompt('Apa hukum wudu?').generationConfig.responseSchema.properties.queries);
+assert.equal(JSON.parse(buildStudyPrompt('Wudu','comparative',evidence).contents[0].parts[0].text).references[0].id,'R1');
+assert.equal(normalizeArabic('الْوُضُوء'),'الوضوء');
+assert.deepEqual(searchChunks([{id:0}],{'الوضوء':[0]},'الْوُضُوء'),[{id:0}]);
+console.log('Fikih V3 regression tests passed');

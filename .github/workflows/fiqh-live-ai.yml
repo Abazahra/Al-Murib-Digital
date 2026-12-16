@@ -1,0 +1,52 @@
+name: Fikih live AI validation
+on:
+  push:
+    branches: [feat/v3-fiqh-study]
+    paths: ['.github/workflows/fiqh-live-ai.yml']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 -m http.server 8765 >/tmp/fiqh-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://localhost:8765/index.html >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {loadFiqhCatalog,retrieveFiqhStudy} from './library/index/fiqh/reader.mjs';
+          import {buildQueryPrompt,buildStudyPrompt,validateStudy,sections} from './library/rag/fiqh-study.mjs';
+          const html=fs.readFileSync('index.html','utf8').split('async function runFiqhStudy')[1];
+          const endpoint=html.match(/fetch\("(https:[^"]+\/analyze)"/)[1];
+          const authorization=html.match(/'Authorization': '([^']+)'/)[1];
+          const apikey=html.match(/'apikey': '([^']+)'/)[1];
+          async function call(payload){
+            const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:authorization,apikey},body:JSON.stringify(payload),signal:AbortSignal.timeout(150000)});
+            assert.ok(response.ok,'AI HTTP '+response.status);
+            const data=await response.json();
+            return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text||'{}');
+          }
+          const question='Bagaimana perbedaan pendapat empat mazhab tentang mengusap kepala ketika wudu?';
+          const expanded=await call(buildQueryPrompt(question));
+          assert.ok(Array.isArray(expanded.queries)&&expanded.queries.length);
+          console.log('Expanded Arabic queries:',JSON.stringify(expanded.queries));
+          const state=await loadFiqhCatalog('http://localhost:8765/library/index/fiqh/catalog.json');
+          const evidence=await retrieveFiqhStudy(expanded.queries,state);
+          console.log('Coverage:',JSON.stringify(evidence.coverage));
+          assert.ok(evidence.coverage.every(c=>c.status==='verified'));
+          const answer=validateStudy(await call(buildStudyPrompt(question,'comparative',evidence)),evidence);
+          console.log('Validated sections:',sections.length,'references:',answer.referenceExplanations.length);
+          console.log('Comparative claims:',answer.aqwal);
+          console.log('Relevance labels:',JSON.stringify(answer.referenceExplanations.map(r=>({id:r.id,relevance:r.relevance}))));
+          fs.writeFileSync('fiqh-live-review.json',JSON.stringify({question,evidence,answer},null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fiqh-live-review
+          path: fiqh-live-review.json
