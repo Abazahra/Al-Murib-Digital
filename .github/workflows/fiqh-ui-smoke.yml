@@ -1,7 +1,7 @@
 name: Fikih V3 mobile smoke
 on:
   push:
-    branches: [feat/v3-fiqh-study]
+    branches: [feat/v3-fiqh-study, feat/v3.2-intelligent-fiqh-search]
     paths: ['.github/workflows/fiqh-ui-smoke.yml','index.html','library/rag/fiqh-study.mjs']
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
               const payload=route.request().postDataJSON();
               const data=JSON.parse(payload.contents[0].parts[0].text);
               calls++;
-              const result=data.references?{...Object.fromEntries(sections.map(([k])=>[k,'Uji tampilan — bukan jawaban hukum'])),referenceExplanations:data.references.map(r=>({id:r.id,translation:'Uji',explanation:'Uji',relevance:'Uji'}))}:{queries:['الوضوء']};
+              const result=data.references?{...Object.fromEntries(sections.map(([k])=>[k,'Uji tampilan — bukan jawaban hukum'])),referenceExplanations:data.references.map(r=>({id:r.id,translation:'Uji',explanation:'Uji',relevance:'Uji'}))}:{queries:data.question?.includes('rujuk')?['الرجعة','الطلاق']:['الوضوء']};
               await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(result)}]}}]}});
             });
             await page.goto('http://localhost:8765/index.html',{waitUntil:'domcontentloaded'});
@@ -43,5 +43,17 @@ jobs:
             assert.equal(await page.locator('#fiqhResults article').count(),12);
             assert.match(await page.locator('#fiqhResults').textContent(),/Al-Mudawwanah/);
             assert.equal(await page.locator('#fiqhResults details').getAttribute('open'),null);
+            await page.evaluate(async()=>{document.getElementById('fiqhMode').value='search';updateFiqhMode();document.getElementById('fiqhSearchInput').value='apakah rujuk setelah talaq bisa tanpa saksi?';await searchFiqhLibrary();});
+            assert.equal(calls,3);
+            assert.ok(await page.locator('#fiqhResults article').count()>0);
+            assert.match(await page.locator('#fiqhStatus').textContent(),/4\/4 kitab/);
+            assert.match(await page.locator('#fiqhModeHelp').textContent(),/Bahasa Indonesia/);
+            await page.evaluate(async()=>{document.getElementById('fiqhSearchInput').value='الرجعة';await searchFiqhLibrary();});
+            assert.equal(calls,3);
+            assert.ok(await page.locator('#fiqhResults article').count()>0);
+            await page.evaluate(async()=>{document.getElementById('fiqhMode').value='study';updateFiqhMode();document.getElementById('fiqhSearchInput').value='apakah rujuk tanpa saksi?';await searchFiqhLibrary();});
+            assert.equal(calls,5);
+            assert.match(await page.locator('#fiqhStatus').textContent(),/Kajian selesai/);
+            console.log('V3.2 Indonesian search, Arabic no-AI search, and study passed');
           } finally {await browser.close();}
           JS
