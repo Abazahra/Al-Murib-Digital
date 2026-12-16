@@ -1,0 +1,23 @@
+{
+  "run": 49928027355,
+  "results": [
+    {
+      "title": "Musnad Ahmad",
+      "segments": 1823,
+      "max_bytes": 24000,
+      "oversize_segments": 0,
+      "body_reconstructed": true,
+      "kind": "technical_segment_not_hadith_or_chapter",
+      "publication_approved": false
+    },
+    {
+      "title": "Sunan al-Darimi",
+      "segments": 66,
+      "max_bytes": 23997,
+      "oversize_segments": 0,
+      "body_reconstructed": true,
+      "kind": "technical_segment_not_hadith_or_chapter",
+      "publication_approved": false
+    }
+  ]
+}
