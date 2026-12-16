@@ -1,0 +1,38 @@
+name: Nine hadith structure audit
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/nine-hadith-structure-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import sys,json,hashlib,urllib.request
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+          sys.path.insert(0,'scripts')
+          from audit_hadith_structure import inspect
+          six=json.loads(Path('library/hadith/source-audit.json').read_text())['sources']
+          sources=[dict(url='https://raw.githubusercontent.com/OpenITI/'+s['openiti_repo']+'/'+s['pinned_commit']+'/'+s['source_path'],sha256=s['source_sha256']) for s in six]
+          extra=json.loads(Path('library/hadith/additional-three-audit-results.json').read_text())['reports']
+          sources += [dict(url=s['url'],sha256=s['sha256']) for s in extra]
+          assert len(sources)==9
+          def audit(s):
+              raw=urllib.request.urlopen(s['url'],timeout=90).read()
+              assert hashlib.sha256(raw).hexdigest()==s['sha256']
+              return dict(url=s['url'],**inspect(raw))
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              reports=list(pool.map(audit,sources))
+          print(json.dumps(reports))
+          Path('nine-structure-report.json').write_text(json.dumps(reports,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nine-structure-report
+          path: nine-structure-report.json
