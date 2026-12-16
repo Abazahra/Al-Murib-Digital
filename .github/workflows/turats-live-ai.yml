@@ -21,7 +21,8 @@ jobs:
           import {readFile} from 'node:fs/promises';
           import {retrieveLinguisticTafsir,buildLinguisticTafsirPrompt} from './library/turats/linguistic-tafsir.mjs';
           import {validateRuleStudy} from './library/turats/rules.mjs';
-          const remote=globalThis.fetch;
+          const nativeFetch=globalThis.fetch;
+          const remote=async (...args)=>{for(let i=0;i<3;i++){const response=await nativeFetch(...args);if(![502,503,504].includes(response.status)||i===2)return response;console.log('Temporary upstream HTTP',response.status,'retry',i+1);await new Promise(r=>setTimeout(r,2000*2**i));}};
           globalThis.fetch=async url=>new Response(await readFile(url));
           const reviews=[];
           for(const q of [
