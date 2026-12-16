@@ -1,0 +1,20 @@
+{
+  "source_uri": "0261Muslim.Sahih.Shamela0001727-ara1",
+  "release_record": 17767721,
+  "release_exact_match": true,
+  "source_sha256": "8126f063f53504b68d6e9e133cec049c10acf498c501f5f4897013efc1e56d9e",
+  "run": 49933442601,
+  "artifact": 17059973492,
+  "segments": 7434,
+  "max_allowed_segment_bytes": 12000,
+  "reconstruction_verified": true,
+  "utf8_verified": true,
+  "publication_approved": false,
+  "canonical_hadith_numbering_verified": false,
+  "printed_pagination_verified": false,
+  "remaining": [
+    "edition completeness",
+    "third-party editorial rights review"
+  ],
+  "text_imported": false
+}
