@@ -32,7 +32,8 @@ jobs:
             assert.equal(searchNahwu(passages,'').length,0);
           }
           const all=await searchAllNahwu('الفاعل',5);
-          assert.equal(all.length,3);
+          assert.equal(all.length,6);
+          assert.deepEqual(all.map(b=>b.bookId).sort(),['ajurrumiyyah','alfiyya','ibn-aqil','qatr-nada','sharh-qatr-nada','mughni-labib'].sort());
           assert(all.every(b=>!b.error&&b.hits.length>0&&b.hits.length<=5));
           const original=globalThis.fetch;
           globalThis.fetch=async url=>String(url).includes('/alfiyya/')?new Response('corrupt'):original(url);
