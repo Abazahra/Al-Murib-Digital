@@ -109,10 +109,15 @@ export async function retrieveFiqhStudy(queries, catalogState, bookId = "__all__
     try {
       const book = await loadFiqhBook(metadata.book_id,state);
       const ranked = new Map();
-      for (const q of terms) for (const chunk of searchChunks(book.chunks,book.terms,q,12)) {
+      for (const q of terms) {
+        const exact = searchChunks(book.chunks,book.terms,q,12);
+        const tokens = tokenizeArabic(q).filter(t=>book.terms[t]?.length && !["في","من","على","الى","عن","ما","هل","حكم","قال","كان","ان","الذي","التي"].includes(t));
+        const fallback = exact.length ? [] : tokens.sort((a,b)=>book.terms[a].length-book.terms[b].length).slice(0,4).flatMap(t=>searchChunks(book.chunks,book.terms,t,8));
+        for (const chunk of [...new Set([...exact,...fallback])]) {
         const key = chunk.source_file+":"+chunk.start_byte;
         const item = ranked.get(key) ?? {chunk,score:0};
-        item.score++; ranked.set(key,item);
+        item.score += exact.includes(chunk)?3:1; ranked.set(key,item);
+        }
       }
       for (const {chunk} of [...ranked.values()].sort((a,b)=>b.score-a.score).slice(0,3)) {
         const quote = await readFiqhChunk(book,chunk);
