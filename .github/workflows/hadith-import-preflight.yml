@@ -1,0 +1,46 @@
+name: Hadith import preflight
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/hadith-import-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/feat/kitab-reader-first'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import json, hashlib, urllib.request, re
+          from pathlib import Path
+          audit=json.loads(Path('library/hadith/source-audit.json').read_text())
+          assert len(audit['sources']) == 6
+          report=[]
+          for s in audit['sources']:
+              root='https://raw.githubusercontent.com/OpenITI/'+s['openiti_repo']+'/'+s['pinned_commit']+'/'
+              raw=urllib.request.urlopen(root+s['source_path'],timeout=30).read()
+              meta=urllib.request.urlopen(root+s['metadata_path'],timeout=30).read().decode('utf-8')
+              assert len(raw)==s['source_bytes']
+              assert hashlib.sha256(raw).hexdigest()==s['source_sha256']
+              txt=raw.decode('utf-8')
+              header,body=txt.split('#META#Header#End#',1)
+              assert re.search(r'[\u0621-\u064a]',body)
+              headings=list(re.finditer(r'^###.*$',body,re.M))
+              pages=re.findall(r'PageV\d+P\d+',body)
+              flags=[]
+              if 'MISSING_TEXT' in meta: flags.append('missing_text')
+              if 'PAGINATION' in meta or 'PageV000P000' in pages: flags.append('pagination_review')
+              if 'permalink, permalink' in meta: flags.append('edition_metadata_review')
+              if 'CLEANED_VERSION' not in meta: flags.append('editorial_rights_review')
+              report.append(dict(title=s['title'],sha256=s['source_sha256'],bytes=len(raw),heading_count=len(headings),page_markers=len(pages),zero_page_markers=pages.count('PageV000P000'),metadata=meta,header=header,flags=flags,publication_approved=False))
+          Path('hadith-preflight.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps([{k:v for k,v in row.items() if k not in ('metadata','header')} for row in report],ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hadith-preflight
+          path: hadith-preflight.json
