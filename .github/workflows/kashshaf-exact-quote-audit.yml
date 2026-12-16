@@ -28,6 +28,7 @@ jobs:
           const old=JSON.parse(await readFile('library/index/tafsir/ayah-locations.json','utf8')).books['al-kashshaf'];
           const gaps=new Set(Object.entries(old.gaps).flatMap(([s,aa])=>aa.map(a=>s+':'+a)));
           const norm=s=>normalizeVerse(s.replace(/\bms\d+\b|PageV\d+P\d+/g,' ').replace(/الا\s+رض/g,'الأرض').replace(/الا\s+مر/g,'الأمر'));
+          const loose=s=>norm(s).replace(/[ءؤئ]/g,'').replace(/ة/g,'ه').replace(/\s/g,'');
           const rows=[],added=new Set();let surah=0,offset=0,blocks=0,ambiguous=0,unmatched=0;
           const sha256=createHash('sha256').update(raw).digest('hex');
           for(let i=0;i<lines.length;i++){
@@ -43,14 +44,23 @@ jobs:
             const verses=data.surahs[surah-1].ayahs.map(a=>norm(a.text));
             const hits=[];
             for(let j=0;j+parts.length<=verses.length;j++)if(parts.every((p,k)=>p===verses[j+k]))hits.push(j+1);
+            let method='strict';
+            if(!hits.length){
+              method='orthographic-candidate';
+              const pp=parts.map(loose);
+              if(pp.every(p=>p.length>=8)){
+                for(let j=0;j+pp.length<=verses.length;j++)if(pp.every((p,k)=>p===loose(verses[j+k])))hits.push(j+1);
+              }
+            }
             if(hits.length!==1){if(hits.length)ambiguous++;else unmatched++;continue;}
             const start=hits[0],end=start+parts.length-1;
             const newAyahs=[];for(let a=start;a<=end;a++)if(gaps.has(surah+':'+a)){added.add(surah+':'+a);newAyahs.push(a);}
-            if(newAyahs.length)rows.push({file:path,line:i+1,byteOffset:startByte,sha256,surah,start,end,heading:line.trim(),quote,newAyahs,markerType:'exact-quotation-candidate'});
+            if(newAyahs.length)rows.push({file:path,line:i+1,byteOffset:startByte,sha256,surah,start,end,heading:line.trim(),quote,newAyahs,method,markerType:'exact-quotation-candidate'});
           }
           assert.equal(surah,114);
           console.log(JSON.stringify({blocks,ambiguous,unmatched,newAyahs:added.size,combinedCandidateCoverage:3852+added.size,rows:rows.length}));
           console.log(JSON.stringify(rows.slice(0,10),null,2));
+          console.log('Candidate rows by method',JSON.stringify(rows.reduce((a,r)=>(a[r.method]=(a[r.method]||0)+1,a),{})));
           await writeFile('kashshaf-exact-candidates.json',JSON.stringify({rows,newAyahs:[...added]},null,2));
           JS
       - uses: actions/upload-artifact@v4
