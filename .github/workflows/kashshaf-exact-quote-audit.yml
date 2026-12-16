@@ -269,6 +269,30 @@ jobs:
           }
           console.log('Unresolved dossier',JSON.stringify({count:dossier.length,withFragments:dossier.filter(r=>r.fragments.length).length}));
           await writeFile('kashshaf-unresolved-dossier.json',JSON.stringify(dossier,null,2));
+          // Produce bounded review excerpts using distinctive verse fragments in each surah.
+          const fragmentReview=[];
+          for(let s=1;s<=114;s++){
+            const verses=data.surahs[s-1].ayahs;
+            const normalized=verses.map(a=>key(a.text));
+            const body=lines.slice(boundaries[s-1]+1,boundaries[s]).map(l=>key(l));
+            for(let j=0;j<verses.length;j++){
+              const a=verses[j],id=s+':'+a.number;
+              if(!gaps.has(id)||added.has(id)||reviewIds.has(id))continue;
+              const v=normalized[j];if(v.length<18)continue;
+              const n=Math.max(18,Math.ceil(v.length*0.6));
+              const fragments=[...new Set([v.slice(0,n),v.slice(-n)])].filter(p=>normalized.filter(x=>x.includes(p)).length===1);
+              const hits=[];
+              for(let k=0;k<body.length;k++){
+                const q=body.slice(k,k+3).join('');
+                if(fragments.some(p=>q.includes(p)))hits.push(k+boundaries[s-1]+1);
+              }
+              if(!hits.length)continue;
+              reviewIds.add(id);
+              fragmentReview.push({file:path,sha256,surah:s,ayah:a.number,canonical:a.text,method:'distinctive-fragment-review-only',locations:hits.slice(0,5).map(i=>({line:i+1,byteOffset:byteOffsets[i],excerpt:lines.slice(i,Math.min(i+3,boundaries[s])).join('\n')})),matchingWindows:hits.length});
+            }
+          }
+          console.log('Distinctive fragment review',JSON.stringify({count:fragmentReview.length,totalReview:reviewIds.size,unlocated:gaps.size-added.size-reviewIds.size}));
+          await writeFile('kashshaf-fragment-review.json',JSON.stringify(fragmentReview,null,2));
           const remaining=[...gaps].filter(k=>!added.has(k));
           const bySurah={};for(const k of remaining){const [s,a]=k.split(':').map(Number);(bySurah[s]??=[]).push(a);}
           console.log('Remaining by surah',JSON.stringify(bySurah));
@@ -288,4 +312,5 @@ jobs:
             kashshaf-short-candidates.json
             kashshaf-one-edit-review.json
             kashshaf-partial-review.json
+            kashshaf-fragment-review.json
             kashshaf-unresolved-dossier.json
