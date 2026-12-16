@@ -42,6 +42,8 @@ jobs:
           assert.ok(evidence.coverage.every(c=>c.status==='verified'));
           const answer=validateStudy(await call(buildStudyPrompt(question,'comparative',evidence)),evidence);
           console.log('Validated sections:',sections.length,'references:',answer.referenceExplanations.length);
+          console.log('Comparative claims:',answer.aqwal);
+          console.log('Relevance labels:',JSON.stringify(answer.referenceExplanations.map(r=>({id:r.id,relevance:r.relevance}))));
           fs.writeFileSync('fiqh-live-review.json',JSON.stringify({question,evidence,answer},null,2));
           JS
       - uses: actions/upload-artifact@v4
