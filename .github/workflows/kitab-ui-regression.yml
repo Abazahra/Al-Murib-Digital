@@ -32,12 +32,20 @@ jobs:
                 await cards.nth(i).click();
                 assert.equal(await page.locator('#turatsCollection > *').count(),count);
                 assert.ok(await page.locator('#view-kitab').isVisible());
+                assert.ok(!(await page.locator('#kitabFilter').isVisible()));
+                assert.ok(!(await page.locator('#kitabAdvanced').isVisible()));
+                assert.equal(await page.locator('#turatsCollection > * svg').count(),count);
                 await page.locator('#kitabCategoryBack').click();
+                assert.ok(await page.locator('#kitabFilter').isVisible());
               }
               await cards.nth(0).click();
               await page.locator('#turatsCollection button').first().click();
               await page.locator('#turatsResults select[aria-label="Daftar bab"]').waitFor({timeout:60000});
               assert.equal(await page.locator('#turatsResults p[dir="rtl"]').count(),1);
+              assert.equal(await page.locator('#turatsResults h3[lang="ar"]').textContent(),'الآجرومية');
+              const toc=page.locator('#turatsResults select');
+              if(await toc.locator('option').count()>1){await toc.selectOption('1');assert.equal(await toc.inputValue(),'1');await page.locator('#turatsResults').getByRole('button',{name:'‹ Sebelumnya',exact:true}).click();assert.equal(await toc.inputValue(),'0');}
+              await page.screenshot({path:'kitab-reader-'+width+'.png',fullPage:true});
               for(const label of ['Terjemahkan','Jelaskan','Analisis ibarat']) assert.ok(await page.locator('#turatsResults').getByRole('button',{name:label,exact:true}).isVisible());
               await page.locator('#turatsBack').click();
               assert.ok(await page.locator('#kitabCategoryView').isVisible());
@@ -46,3 +54,8 @@ jobs:
             }
           } finally {await browser.close()}
           JS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kitab-reader-screenshots
+          path: kitab-reader-*.png
