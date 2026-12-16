@@ -333,6 +333,48 @@ jobs:
           }
           console.log('Context review inventory',JSON.stringify({count:contextReview.length,ordered:contextReview.filter(r=>r.window).length}));
           await writeFile('kashshaf-context-review.json',JSON.stringify(contextReview,null,2));
+          // Build an exhaustive evidence inventory, preserving confidence distinctions.
+          const inventory={};
+          function put(s,a,tier,evidence){
+            const id=s+':'+a;
+            assert(data.surahs[s-1]?.ayahs[a-1]?.number===a);
+            (inventory[id]??={surah:s,ayah:a,tier,evidence:[]}).evidence.push(evidence);
+          }
+          function verifyLocation(r){
+            assert.equal(r.sha256,sha256);
+            assert.equal(r.file,path);
+            assert.equal(r.byteOffset,byteOffsets[r.line-1]);
+            assert(r.byteOffset>=0&&r.byteOffset<raw.length);
+            assert(r.line-1>=boundaries[r.surah-1]&&r.line-1<boundaries[r.surah]);
+          }
+          for(const r of old.ranges){
+            verifyLocation(r);
+            assert.equal(lines[r.line-1].trim(),r.heading);
+            for(let a=r.start;a<=r.end;a++)put(r.surah,a,'explicit-marker',r);
+          }
+          for(const r of [...rows,...tagged,...embedded,...bodyHits,...shortHits]){
+            verifyLocation(r);
+            for(const a of r.newAyahs??Array.from({length:r.end-r.start+1},(_,i)=>r.start+i)){
+              if(gaps.has(r.surah+':'+a))put(r.surah,a,'text-candidate',r);
+            }
+          }
+          for(const r of [...review,...partialReview,...fragmentReview,...internalReview]){
+            if(r.locations){for(const loc of r.locations){verifyLocation({...r,...loc});assert.equal(loc.excerpt,lines.slice(loc.line-1,Math.min(loc.line+2,boundaries[r.surah])).join('\n'));}}
+            else verifyLocation(r);
+            put(r.surah,r.ayah,'review-only',r);
+          }
+          for(const r of contextReview){
+            assert(r.window&&r.window.startByte>=0&&r.window.endByte<=raw.length+1);
+            put(r.surah,r.ayah,'unresolved-context',r);
+          }
+          assert.equal(Object.keys(inventory).length,6236);
+          const totals={};for(const r of Object.values(inventory))totals[r.tier]=(totals[r.tier]||0)+1;
+          assert.equal(totals['explicit-marker'],6236-gaps.size);
+          assert.equal(totals['text-candidate'],added.size);
+          assert.equal(totals['review-only'],reviewIds.size);
+          assert.equal(totals['unresolved-context'],contextReview.length);
+          console.log('Evidence inventory integrity',JSON.stringify(totals));
+          await writeFile('kashshaf-evidence-inventory.json',JSON.stringify({schemaVersion:1,source:path,sha256,totals,notice:'Source location integrity only; commentary boundaries and semantic relevance are not verified.',ayahs:inventory}));
           const remaining=[...gaps].filter(k=>!added.has(k));
           const bySurah={};for(const k of remaining){const [s,a]=k.split(':').map(Number);(bySurah[s]??=[]).push(a);}
           console.log('Remaining by surah',JSON.stringify(bySurah));
@@ -356,4 +398,5 @@ jobs:
             kashshaf-internal-review.json
             kashshaf-unlocated.json
             kashshaf-context-review.json
+            kashshaf-evidence-inventory.json
             kashshaf-unresolved-dossier.json
