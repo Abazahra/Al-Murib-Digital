@@ -1,0 +1,64 @@
+name: Index Mudawwana
+on:
+  push:
+    branches: [feat/v3-fiqh-study]
+    paths: ['.github/workflows/index-mudawwana.yml']
+permissions:
+  contents: write
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import zlib from 'node:zlib';
+          import assert from 'node:assert/strict';
+          import {tokenizeArabic,searchChunks} from './library/index/fiqh/reader.mjs';
+          const root='library/fiqh/al-mudawwana/', out='library/index/fiqh/al-mudawwana/';
+          const audit=JSON.parse(fs.readFileSync(root+'audit.json'));
+          const raw=fs.readFileSync(root+'source.mARkdown');
+          const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+          assert.equal(sha(raw),audit.sha256);
+          const marker=Buffer.from('#META#Header#End#');
+          const start=raw.indexOf(marker)+marker.length;
+          assert.ok(start>=marker.length);
+          const chunks=[],terms=Object.create(null);
+          let pos=start;
+          while(pos<raw.length){
+            let end=Math.min(pos+6000,raw.length);
+            if(end<raw.length){const newline=raw.lastIndexOf(10,end);if(newline>pos)end=newline+1;else while((raw[end]&192)===128)end--;}
+            assert.ok(end>pos);
+            const bytes=raw.subarray(pos,end), text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+            const id=chunks.length;
+            chunks.push({id,part:1,source_file:root+'source.mARkdown',start_byte:pos,end_byte:end,text_sha256:sha(bytes),heading:'',page_markers:[...text.matchAll(/PageV\d+P\d+/g)].map(m=>m[0]),preview:text.slice(0,240)});
+            for(const token of tokenizeArabic(text))(terms[token]??=[]).push(id);
+            pos=end;
+          }
+          assert.equal(chunks.at(-1).end_byte,raw.length);
+          for(const c of chunks)assert.equal(sha(raw.subarray(c.start_byte,c.end_byte)),c.text_sha256);
+          const book_id='fiqh-maliki-al-mudawwana', common={book_id,source_checksum_sha256:audit.sha256};
+          fs.mkdirSync(out,{recursive:true});
+          const pack=(name,data)=>{const b=zlib.gzipSync(JSON.stringify(data));fs.writeFileSync(out+name,b);return b.length;};
+          const compressed_bytes={chunks:pack('chunks.json.gz',{...common,chunks}),search:pack('search-index.json.gz',{...common,terms})};
+          const path='library/index/fiqh/catalog.json',catalog=JSON.parse(fs.readFileSync(path));
+          catalog.books=catalog.books.filter(b=>b.book_id!==book_id);
+          for(const b of catalog.books)if(b.slug==='al-mabsut')b.madhhab='hanafi';
+          catalog.books.push({...common,slug:'al-mudawwana',title_ar:'المدونة الكبرى',title_id:'Al-Mudawwanah',author:'Sahnun ibn Said al-Tanukhi',madhhab:'maliki',source_name:'OpenITI',source_uri:audit.source_uri,source_url:audit.source_url,license:audit.license,source_bytes:raw.length,official_character_count:audit.official_character_count,official_word_count:audit.official_word_count,part_count:1,chunk_count:chunks.length,chunks_url:'al-mudawwana/chunks.json.gz',search_index_url:'al-mudawwana/search-index.json.gz',reader_source_parts:[{part:1,path:root+'source.mARkdown',bytes:raw.length,sha256:audit.sha256}],compressed_bytes,search_ready:true,reader_ready:true});
+          for(const q of ['الصلاة','الوضوء','البيع','النكاح'])assert.ok(searchChunks(chunks,terms,q).length,q);
+          assert.equal(catalog.books.length,4);
+          fs.writeFileSync(path,JSON.stringify(catalog,null,2)+'\n');
+          console.log('Verified chunks',chunks.length,'terms',Object.keys(terms).length,'books',catalog.books.length);
+          JS
+          node scripts/test-fiqh-study.mjs
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add library/index/fiqh
+          git diff --cached --quiet || git commit -m 'Index verified Maliki text and complete four-school catalog'
+          git push origin HEAD:feat/v3-fiqh-study
