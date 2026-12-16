@@ -1,0 +1,19 @@
+{
+  "uri": "0279Tirmidhi.Sunan.Shamela0007895-ara2",
+  "source_commit": "fd63638f690c1989966d9cc7612145fca19d878b",
+  "run": 49915866501,
+  "bytes": 3826249,
+  "sha256": "8ac7c1a66705c26ab2c968a691c885c008735def6d748995e747dee44375f270",
+  "git_blob_verified": true,
+  "counts": {
+    "characters": 1437225,
+    "tokens": 379706
+  },
+  "metadata": {
+    "characters": 1453498,
+    "tokens": 384064
+  },
+  "headings": 8415,
+  "publication_approved": false,
+  "status": "metadata_mismatch_and_edition_rights_pending"
+}
