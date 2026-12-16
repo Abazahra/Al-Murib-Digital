@@ -1,4 +1,4 @@
-name: Turats live AI validation
+name: Turats live AI validation — final candidate
 on:
   workflow_dispatch:
   push:
