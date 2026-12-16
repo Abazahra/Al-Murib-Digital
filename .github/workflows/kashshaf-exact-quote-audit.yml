@@ -189,6 +189,34 @@ jobs:
           }
           console.log('Short segment candidates',JSON.stringify({count:shortHits.length,combined:3852+added.size}));
           await writeFile('kashshaf-short-candidates.json',JSON.stringify(shortHits,null,2));
+          // Review near-exact editorial segments with one character difference.
+          // These are review suggestions only and do not increase candidate coverage.
+          const review=[];surah=0;offset=0;
+          function oneEdit(a,b){
+            if(Math.abs(a.length-b.length)>1||a===b)return false;
+            if(a.length>b.length)[a,b]=[b,a];
+            let i=0,j=0,d=0;
+            while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++d>1)return false;if(a.length===b.length)i++;j++;}
+            return d+(b.length-j)+(a.length-i)===1;
+          }
+          for(let i=0;i<lines.length;i++){
+            const line=lines[i],byteOffset=offset;offset+=Buffer.byteLength(line+'\n');
+            if(/^#\s*>\s*(?:\d+\s*)?\(?\s*سورة\s+/.test(line))surah++;
+            if(surah<1||surah>114||!/^#\s*!\s*\d+\s*<\s*\{/.test(line))continue;
+            let block=line;for(let j=i+1;j<Math.min(i+100,lines.length)&&!block.includes('}');j++){if(!lines[j].startsWith('~~'))break;block+=' '+lines[j].slice(2);}
+            const quote=block.match(/^#\s*!\s*\d+\s*<\s*\{([^}]+)\}/)?.[1];if(!quote)continue;
+            const verses=data.surahs[surah-1].ayahs;
+            for(const segment of quote.split('*')){
+              const q=key(segment);if(q.length<12)continue;
+              if(verses.some(a=>key(a.text)===q))continue;
+              const hits=verses.filter(a=>oneEdit(q,key(a.text)));
+              if(hits.length!==1)continue;
+              const a=hits[0],id=surah+':'+a.number;if(!gaps.has(id)||added.has(id))continue;
+              review.push({file:path,line:i+1,byteOffset,sha256,surah,ayah:a.number,segment,canonical:a.text,method:'one-edit-review-only'});
+            }
+          }
+          console.log('One edit review',JSON.stringify({rows:review.length,uniqueAyahs:new Set(review.map(r=>r.surah+':'+r.ayah)).size}));
+          await writeFile('kashshaf-one-edit-review.json',JSON.stringify(review,null,2));
           const remaining=[...gaps].filter(k=>!added.has(k));
           const bySurah={};for(const k of remaining){const [s,a]=k.split(':').map(Number);(bySurah[s]??=[]).push(a);}
           console.log('Remaining by surah',JSON.stringify(bySurah));
@@ -206,3 +234,4 @@ jobs:
             kashshaf-segment-candidates.json
             kashshaf-body-candidates.json
             kashshaf-short-candidates.json
+            kashshaf-one-edit-review.json
