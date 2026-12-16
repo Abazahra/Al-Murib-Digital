@@ -1,0 +1,32 @@
+name: Hadith reader test
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['library/hadith/reader.mjs', '.github/workflows/hadith-reader-test.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {tokens,search,readChunk} from './library/hadith/reader.mjs';
+          const bytes=new TextEncoder().encode('إِنَّمَا الأعمال');
+          const sha=createHash('sha256').update(bytes).digest('hex');
+          const chunk={start_byte:0,end_byte:bytes.length,text_sha256:sha};
+          const manifest={publication_approved:true,redistribution_allowed:true,status:'verified_open',sha256:sha};
+          assert.deepEqual(tokens('إِنَّمَا الأعمال'),['انما','الاعمال']);
+          assert.deepEqual(search({'انما':[1,2],'الاعمال':[2]},'إنما الأعمال'),[2]);
+          assert.equal(await readChunk(bytes,chunk,manifest),'إِنَّمَا الأعمال');
+          await assert.rejects(readChunk(bytes,chunk,{...manifest,publication_approved:false}));
+          await assert.rejects(readChunk(bytes,{...chunk,text_sha256:'wrong'},manifest));
+          await assert.rejects(readChunk(bytes,{...chunk,end_byte:bytes.length+1},manifest));
+          console.log('Reader tests passed');
+          JS
