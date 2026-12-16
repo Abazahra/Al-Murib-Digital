@@ -1,7 +1,7 @@
 name: Turats V4 mobile integration
 on:
   push:
-    branches: [feat/v4-turats-library]
+    branches: [feat/v4-turats-library, feat/v4-stable]
     paths: ['index.html','library/turats/**','.github/workflows/turats-ui-test.yml']
   workflow_dispatch:
 permissions:
@@ -90,6 +90,17 @@ jobs:
               }
               await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(answer)}]}}]}});
             });
+            for(const m of ['study','rules']){
+              await page.locator('#turatsMode').selectOption(m);
+              await page.locator('#turatsBook').selectOption('ajurrumiyyah');
+              await page.locator('#turatsQuery').fill('الإعراب');
+              await page.locator('#turatsForm button').click();
+              await page.waitForFunction(()=>/Kajian selesai|Belum berhasil:/.test(document.querySelector('#turatsStatus').textContent),{},{timeout:60000});
+              assert.match(await page.locator('#turatsStatus').innerText(),/Kajian selesai/);
+              assert((await page.locator('#turatsResults').innerText()).includes('Penjelasan AI'));
+              assert(await page.locator('#turatsResults details').count()>0);
+              console.log('Study mode passed:',m);
+            }
             await page.locator('#turatsMode').selectOption('integrated');
             assert(await page.locator('#turatsBook').isDisabled());
             await page.locator('#turatsQuery').fill('Kajian struktur bahasa Arab');
