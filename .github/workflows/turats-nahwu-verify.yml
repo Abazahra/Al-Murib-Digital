@@ -1,0 +1,43 @@
+name: Turats Nahwu verification
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['.github/workflows/turats-nahwu-verify.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,json,hashlib,re
+          def get(url):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Turats-audit'})) as r:return r.read()
+          uri='0769IbnCaqilBahaDinMisri.SharhCalaAlfiyya.JK001328-ara1'
+          path='data/0769IbnCaqilBahaDinMisri/0769IbnCaqilBahaDinMisri.SharhCalaAlfiyya/'+uri
+          base='https://raw.githubusercontent.com/OpenITI/0775AH/6abbc68e11b268171fdcd86b571ee6e262edce4c/'
+          raw=get(base+path)
+          meta=get(base+path+'.yml').decode()
+          assert len(raw)==971338
+          assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='fa0ffe20ef7529a74122fad6de70c063c19879e8'
+          assert uri in meta and 'PRIMARY_VERSION' in meta and 'CLEANED_VERSION' in meta
+          txt=raw.decode('utf-8')
+          header,body=txt.split('#META#Header#End#',1)
+          print('IBN AQIL SHA256',hashlib.sha256(raw).hexdigest())
+          print(header)
+          print(meta)
+          print('Arabic letters',len(re.findall(r'[\u0621-\u063a\u0641-\u064a]',body)))
+          print('Page markers',len(re.findall(r'PageV\d+P\d+',body)))
+          print('Headings',len(re.findall(r'^###',body,re.M)))
+          print('Body sample',body[:1000])
+          base='https://api.github.com/repos/OpenITI/0675AH'
+          commit=json.loads(get(base+'/commits/master'))['sha']
+          tree=json.loads(get(base+'/git/trees/'+commit+'?recursive=1'))
+          assert not tree.get('truncated')
+          print('ALFIYYA upstream',commit)
+          for x in tree['tree']:
+              p=x['path'].lower()
+              if x['type']=='blob' and ('shamela0008522' in p or ('malik' in p and ('alfiyya' in p or 'khulasa' in p))):print(x['path'],x.get('size'),x['sha'])
+          PY
