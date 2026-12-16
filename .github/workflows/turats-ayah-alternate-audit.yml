@@ -1,0 +1,36 @@
+name: Turats alternate ayah range audit
+on:
+  push:
+    branches: [feat/v4-stable]
+    paths: ['.github/workflows/turats-ayah-alternate-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import pathlib,re,collections
+          for book,files in [('al-kashshaf',[pathlib.Path('library/tafsir/al-kashshaf/source.mARkdown')]),('ibn-kathir',sorted(pathlib.Path('library/tafsir/ibn-kathir').glob('part-*.mARkdown')))]:
+              types=collections.Counter(); examples=collections.defaultdict(list)
+              for p in files:
+                  lines=p.read_text(encoding='utf-8').splitlines()
+                  for n,s in enumerate(lines,1):
+                      if re.match(r'^#\s*>\s*الآيات',s): kind='explicit-ayat-header'
+                      elif re.match(r'^#\s*\|',s) and not re.match(r'^#\s*\|\s*([^:]+?)\s*:\s*\(\s*(\d+)\s*(?:[-:]\s*(\d+)\s*)?\)',s): kind='unparsed-pipe-header'
+                      elif re.match(r'^#\s*!\s*7\s*<',s): kind='verse-block'
+                      else: continue
+                      types[kind]+=1
+                      if len(examples[kind])<25: examples[kind].append((str(p),n,s[:250]))
+                  if book=='al-kashshaf':
+                      print('FATIHA sample')
+                      for n in range(260,317):
+                          if lines[n-1].startswith('#'): print(n,lines[n-1][:200])
+              print(book,types)
+              for kind,rows in examples.items():
+                  print(kind)
+                  for row in rows: print(row)
+          PY
