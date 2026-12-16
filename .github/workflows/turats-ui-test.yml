@@ -34,6 +34,18 @@ jobs:
             await page.locator('#turatsQuery').fill('الإعراب');
             await page.locator('#turatsForm button').click();
             await page.locator('#turatsResults details').first().waitFor();
+            const ids=['ajurrumiyyah','alfiyya','ibn-aqil','qatr-nada','sharh-qatr-nada','mughni-labib'];
+            assert.deepEqual(await page.locator('#turatsBook option').evaluateAll(opts=>opts.map(o=>o.value)),[...ids,'all']);
+            for(const id of ids){
+              await page.locator('#turatsBook').selectOption(id);
+              await page.locator('#turatsForm button').click();
+              await page.locator('#turatsResults details').first().waitFor();
+              assert(await page.locator('#turatsResults details').count()>0,id);
+              console.log('Browser search',id);
+            }
+            await page.locator('#turatsBook').selectOption('all');
+            await page.locator('#turatsForm button').click();
+            await page.locator('#turatsResults details').first().waitFor();
             const detail=page.locator('#turatsResults details').first();
             await detail.locator('summary').click();
             await detail.getByRole('button',{name:'Analisis ibarat'}).click();
