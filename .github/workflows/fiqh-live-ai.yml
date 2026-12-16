@@ -22,7 +22,7 @@ jobs:
           import assert from 'node:assert/strict';
           import {loadFiqhCatalog,retrieveFiqhStudy} from './library/index/fiqh/reader.mjs';
           import {buildQueryPrompt,completeStudy,sections} from './library/rag/fiqh-study.mjs';
-          const html=fs.readFileSync('index.html','utf8').split('async function runFiqhStudy')[1];
+          const html=fs.readFileSync('index.html','utf8').split('const callFiqhAI = async payload =>')[1].split('function updateFiqhMode')[0];
           const endpoint=html.match(/fetch\("(https:[^"]+\/analyze)"/)[1];
           const authorization=html.match(/'Authorization': '([^']+)'/)[1];
           const apikey=html.match(/'apikey': '([^']+)'/)[1];
