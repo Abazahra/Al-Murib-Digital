@@ -1,0 +1,273 @@
+{
+  "status": "discovered_not_imported",
+  "sources": [
+    {
+      "repo": "0250AH",
+      "path": "data/0241IbnHanbal/0241IbnHanbal.Musnad",
+      "files": [
+        {
+          "name": "0241IbnHanbal.Musnad.JK000145-ara2",
+          "sha": "24ae6665f6536ce6a59c2bb0a0015fe6aaee08b1",
+          "size": 15533839
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.JK000145-ara2.yml",
+          "sha": "8c39427410291c22ebe48033ea63cd0536121523",
+          "size": 837
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.ShamAY0033936-ara4",
+          "sha": "d1ff6791a8d1fac4f39d21e81a60a08829428edf",
+          "size": 16446685
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.ShamAY0033936-ara4.yml",
+          "sha": "20a216fe37fc84c1220346a5f4d32363a440da75",
+          "size": 715
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.ShamAY0033963-ara5",
+          "sha": "47d6dd8091002600d195903ab639deab24127152",
+          "size": 15556419
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.ShamAY0033963-ara5.yml",
+          "sha": "6743bbea33fd71af30b17aeddfe95390b9f25803",
+          "size": 715
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.ShamAY0033964-ara2",
+          "sha": "bca4ae866cf16c070845ed5a1ecf2151d0bf8d56",
+          "size": 18874916
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.ShamAY0033964-ara2.yml",
+          "sha": "3e0701e3a89941650de91df10e30ac77464fbfe4",
+          "size": 715
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.Shamela0013157-ara1",
+          "sha": "0eb18479b33e6931e3d00d7382e9ed58697cca14",
+          "size": 15826162
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.Shamela0013157-ara1.yml",
+          "sha": "ace0c779d931502b8fe77efbb2c5e424d04c14e9",
+          "size": 716
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.Shamela0025794-ara1.mARkdown",
+          "sha": "5a0a8001097b0283153ce0e009fad13e4c0b8ac0",
+          "size": 15695392
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.Shamela0025794-ara1.yml",
+          "sha": "715d1429a45f4337427d6439abc39fc685d79d7a",
+          "size": 1739
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.Shamela0098139-ara3",
+          "sha": "1ddec23c624d7255a112ef726774ae3475be706a",
+          "size": 5163304
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.Shamela0098139-ara3.yml",
+          "sha": "e17a4b44635c11c7bc946d30ab4c9cc5457b1df3",
+          "size": 518
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.Shia001707Vols-ara6",
+          "sha": "a5e9715c44f01d9e3b9fd1e749a17f6a8a1e7e50",
+          "size": 15059297
+        },
+        {
+          "name": "0241IbnHanbal.Musnad.Shia001707Vols-ara6.yml",
+          "sha": "ce40d971e10786feecf06646d9e48f7c53970561",
+          "size": 716
+        }
+      ]
+    },
+    {
+      "repo": "0200AH",
+      "path": "data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta",
+      "files": [
+        {
+          "name": "0179MalikIbnAnas.Muwatta.JK000466-ara1",
+          "sha": "d9592fafe0ff0d0043d70d19d87d4d2a932fe37f",
+          "size": 1344119
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.JK000466-ara1.yml",
+          "sha": "79fb871c3998c75dc45ff729c8e5aa3017f7396b",
+          "size": 850
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.ShamAY0033921-ara1",
+          "sha": "d7a7eca343cae43b3840d5e7869f2a18b4742747",
+          "size": 322420
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.ShamAY0033921-ara1.yml",
+          "sha": "45d7437c234390e9d03f6ad61977d881cfa7f00e",
+          "size": 716
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.ShamAY0033922-ara1",
+          "sha": "1f6e4b92bcfc8deb2764239d3e7fca08569d102d",
+          "size": 62050
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.ShamAY0033922-ara1.yml",
+          "sha": "e77667a75f79f7a1b73fbee12a8a9fef2e0036fc",
+          "size": 714
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.ShamAY0033923-ara1",
+          "sha": "e4530c5664fbe68918ad21bc89ac2fef110701d1",
+          "size": 819649
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.ShamAY0033923-ara1.yml",
+          "sha": "591ef519b79b2a1388b080ed073adbae02147004",
+          "size": 716
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.ShamAY0033991-ara1",
+          "sha": "9406530de91bec2ce24695ccc0f0dc23a1a5d54d",
+          "size": 133713
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.ShamAY0033991-ara1.yml",
+          "sha": "d4aed5e8771b1f9bb27a108512f623140aa8d749",
+          "size": 715
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
+          "sha": "a8ce4cf6fe5e2ca05d7e7f933cc197ac6bf596af",
+          "size": 1397896
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.yml",
+          "sha": "a4650bf1fbf355f347050e570c1a2d30b5b2c6a6",
+          "size": 596
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.Shamela0008140-ara1.completed",
+          "sha": "f0277baf5a99b8f1c95c17895245ea8a66cdba5d",
+          "size": 1511089
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.Shamela0008140-ara1.yml",
+          "sha": "5c35a9553df690ee0505a57acb789ef804c07f72",
+          "size": 496
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.Shamela0016050-ara1.completed",
+          "sha": "7e7b933285aee843b2b6ae2b89c621bceae7e75e",
+          "size": 627361
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.Shamela0016050-ara1.yml",
+          "sha": "701c549cfe388f9ff2d80214f1fb7bb352b73999",
+          "size": 1129
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.Shamela0028107-ara1.completed",
+          "sha": "081fa907b9c1e1fa39db66ce874db543193099d3",
+          "size": 2400174
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.Shamela0028107-ara1.yml",
+          "sha": "8dff72bfe5152afea33fa46cfbe511f015990620",
+          "size": 630
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.Shia000901Vols-ara1",
+          "sha": "8d841dceb8abaf08428abbf93d0d84ba4f21703f",
+          "size": 2054658
+        },
+        {
+          "name": "0179MalikIbnAnas.Muwatta.Shia000901Vols-ara1.yml",
+          "sha": "ee801391241e8d8cb20a074a98f62f044a4f8e8c",
+          "size": 718
+        }
+      ]
+    },
+    {
+      "repo": "0275AH",
+      "path": "data/0255CabdAllahDarimi/0255CabdAllahDarimi.Sunan",
+      "files": [
+        {
+          "name": "0255CabdAllahDarimi.Sunan.JK000842-ara1",
+          "sha": "9fb19852b0dd38597a47fb014b5732d9f4dba6a0",
+          "size": 1574728
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.JK000842-ara1.yml",
+          "sha": "1fc1acce8fd46b808973bf55a06b0012b64f6342",
+          "size": 810
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.Sham19Y0036114-ara5",
+          "sha": "565156ab09e54b615936cdf3a84e2b4ca2f5f7e2",
+          "size": 2917482
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.Sham19Y0036114-ara5.yml",
+          "sha": "7818382637de4ce4db6f3ba74616f8af866559f5",
+          "size": 720
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.ShamAY0033928-ara1",
+          "sha": "9375c86bb8cca410478a4a5564623f85e59aa93c",
+          "size": 1919619
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.ShamAY0033928-ara1.yml",
+          "sha": "4d47f698f435e5f35fd105eafb2191950506f5c5",
+          "size": 718
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.ShamAY0033961-ara2",
+          "sha": "960241406ae886d7fc18cdd29b8c75ceb231e575",
+          "size": 1557147
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.ShamAY0033961-ara2.yml",
+          "sha": "f1f572103a1da65472180fb0cddd9a6caf9add37",
+          "size": 718
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.ShamAY0038095-ara4",
+          "sha": "b6ff8da428b77d82e072e7eaf8d20452bdc45520",
+          "size": 2479964
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.ShamAY0038095-ara4.yml",
+          "sha": "dd640f8f0b2438f4c16e079126c672ec984302d5",
+          "size": 718
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.Shamela0021795-ara3",
+          "sha": "39dd01875c37b53e04a969e1b39b08066188cc10",
+          "size": 2059441
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.Shamela0021795-ara3.yml",
+          "sha": "6c3693033dfedba37f43192eefafd3fe5926179e",
+          "size": 719
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.Shia001713Vols-ara2",
+          "sha": "0f356fc2df825f44748ff6246e4cb8eef9d85db1",
+          "size": 1542963
+        },
+        {
+          "name": "0255CabdAllahDarimi.Sunan.Shia001713Vols-ara2.yml",
+          "sha": "bbb1f6df2b63572be2f89a3b545662250092e956",
+          "size": 719
+        }
+      ]
+    }
+  ]
+}
