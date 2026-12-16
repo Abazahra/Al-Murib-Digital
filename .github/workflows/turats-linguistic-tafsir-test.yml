@@ -1,0 +1,45 @@
+name: Turats linguistic and Tafsir integration
+on:
+  push:
+    branches: [feat/v4-turats-library]
+    paths: ['library/turats/**','.github/workflows/turats-linguistic-tafsir-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {retrieveLinguisticTafsir,buildLinguisticTafsirPrompt} from './library/turats/linguistic-tafsir.mjs';
+          globalThis.fetch=async url=>new Response(await readFile(url));
+          const q={nahwu:['الفاعل'],sharaf:['التصريف'],balagha:['المعنى'],tafsir:'الحمد لله'};
+          const r=await retrieveLinguisticTafsir(q);
+          assert.deepEqual(r.coverage.map(c=>c.loaded),[6,3,2,1,18]);
+          assert(r.coverage.every(c=>c.matched>0 && !c.failed.length));
+          assert(r.references.length<=13);
+          for(const id of ['al-kashshaf','ibn-kathir']){
+            const refs=r.references.filter(x=>x.bookId===id);
+            assert(refs.length>0 && refs.length<=2);
+            for(const ref of refs){
+              const raw=await readFile('library/tafsir/'+id+'/'+ref.sourceFile,'utf8');
+              assert.equal(raw.slice(ref.startOffset,ref.endOffset),ref.quote);
+              assert.equal(ref.matchType,'text-search-not-verse-verification');
+            }
+          }
+          const p=buildLinguisticTafsirPrompt('Kajian الحمد لله',r);
+          const evidence=JSON.parse(p.contents[0].parts[0].text).evidence;
+          assert.equal(evidence.length,r.references.length);
+          assert(evidence.filter(e=>e.discipline==='tafsir').every(e=>e.sourceUri&&e.sourceFile&&e.matchType));
+          assert(p.systemInstruction.parts[0].text.includes('hubungan ayat belum diverifikasi'));
+          const skipped=await retrieveLinguisticTafsir({...q,tafsir:''});
+          assert(skipped.references.every(e=>e.discipline!=='tafsir'));
+          console.log(JSON.stringify(r.coverage));
+          JS
