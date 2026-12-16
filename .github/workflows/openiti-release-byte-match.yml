@@ -1,0 +1,48 @@
+name: OpenITI release byte match
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/openiti-release-byte-match.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install remotezip==0.12.3
+      - run: |
+          python - <<'PY'
+          import json,hashlib,urllib.request,re
+          from pathlib import Path
+          from remotezip import RemoteZip
+          record=json.load(urllib.request.urlopen('https://zenodo.org/api/records/17767721',timeout=60))
+          archive=next(f for f in record['files'] if f['key']=='OpenITI_data_2025-1-9.zip')
+          sources=json.loads(Path('library/hadith/source-audit.json').read_text())['sources']
+          candidates=[(re.sub(r'\.(mARkdown|completed|inProgress)$','',s['source_path'].split('/')[-1]),s['source_sha256']) for s in sources]
+          for s in json.loads(Path('library/hadith/additional-three-audit-results.json').read_text())['reports']:
+              candidates.append((re.sub(r'\.(mARkdown|completed|inProgress)$','',s['url'].split('/')[-1]),s['sha256']))
+          candidates.extend([('0256Bukhari.Sahih.JK000110-ara1','69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7'),('0279Tirmidhi.Sunan.Shamela0007895-ara2','8ac7c1a66705c26ab2c968a691c885c008735def6d748995e747dee44375f270')])
+          results=[]
+          with RemoteZip(archive['links']['self'],timeout=90) as z:
+              names=z.namelist()
+              for uri,expected in candidates:
+                  hits=[n for n in names if re.sub(r'\.(mARkdown|completed|inProgress)$','',n.rsplit('/',1)[-1])==uri]
+                  matches=[]
+                  for n in hits:
+                      info=z.getinfo(n)
+                      if info.file_size>50000000: continue
+                      raw=z.read(n)
+                      digest=hashlib.sha256(raw).hexdigest()
+                      matches.append(dict(path=n,bytes=len(raw),sha256=digest,exact_match=digest==expected))
+                  row=dict(uri=uri,expected_sha256=expected,entries=matches,exact_match=any(m['exact_match'] for m in matches))
+                  results.append(row)
+                  print(uri,'entries',len(hits),'exact_match',row['exact_match'],flush=True)
+          Path('release-byte-match.json').write_text(json.dumps(dict(record=record['id'],results=results,publication_approved=False),indent=2))
+          assert len(results)==len(candidates)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-byte-match
+          path: release-byte-match.json
