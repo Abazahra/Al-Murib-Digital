@@ -59,6 +59,20 @@ jobs:
               await page.locator('#turatsBack').click();
               await page.locator('#kitabCategoryBack').click();
               assert.ok(await page.locator('#kitabCategories').isVisible());
+              await cards.nth(4).click();
+              for(const [i,title] of ['المبسوط','المدونة','الأم','المغني'].entries()){
+                await page.locator('#turatsCollection button').nth(i).click();
+                const reader=page.locator('#turatsResults');
+                await reader.locator('select[aria-label="Daftar bab"]').waitFor({timeout:60000});
+                assert.equal(await reader.locator('h3[lang="ar"]').textContent(),title);
+                await reader.getByRole('button',{name:'Selanjutnya ›',exact:true}).click();
+                await page.waitForFunction(()=>document.querySelector('#turatsResults select')?.value==='1');
+                assert.match(await reader.locator('p[dir="rtl"]').textContent(),/[\u0600-\u06ff]/);
+                for(const label of ['Terjemahkan','Jelaskan','Analisis ibarat']) assert.ok(await reader.getByRole('button',{name:label,exact:true}).isVisible());
+                await page.screenshot({path:'kitab-reader-fiqh-'+i+'-'+width+'.png',fullPage:true});
+                await page.locator('#turatsBack').click();
+              }
+              await page.locator('#kitabCategoryBack').click();
               console.log('PASS '+width);
               await page.close();
             }
