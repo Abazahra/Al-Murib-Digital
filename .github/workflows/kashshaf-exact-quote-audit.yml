@@ -99,6 +99,32 @@ jobs:
           console.log(JSON.stringify({blocks,ambiguous,unmatched,newAyahs:added.size,combinedCandidateCoverage:3852+added.size,rows:rows.length}));
           console.log(JSON.stringify(rows.slice(0,10),null,2));
           console.log('Candidate rows by method',JSON.stringify(rows.reduce((a,r)=>(a[r.method]=(a[r.method]||0)+1,a),{})));
+          // Independent candidate tier: complete verses inside explicitly tagged quotations.
+          const tagged=[];surah=0;offset=0;let active=null;
+          const key=s=>loose(s).replace(/ا/g,'');
+          for(let i=0;i<lines.length;i++){
+            const line=lines[i],startByte=offset;offset+=Buffer.byteLength(line+'\n');
+            if(/^#\s*>\s*(?:\d+\s*)?\(?\s*سورة\s+/.test(line)){surah++;active=null;}
+            if(surah<1||surah>5)continue;
+            const tokens=line.split(/(@QB@|@QE@)/);
+            for(const t of tokens){
+              if(t==='@QB@'){active={surah,line:i+1,byteOffset:startByte,quote:''};continue;}
+              if(t==='@QE@'){
+                if(active&&active.quote.length<5000){
+                  const q=key(active.quote);
+                  const verses=data.surahs[surah-1].ayahs;
+                  const hits=verses.filter(a=>key(a.text)===q&&q.length>=12);
+                  if(hits.length===1&&gaps.has(surah+':'+hits[0].number)&&!added.has(surah+':'+hits[0].number)){
+                    const a=hits[0].number;added.add(surah+':'+a);
+                    tagged.push({...active,file:path,sha256,start:a,end:a,method:'tagged-rasm-candidate',markerType:'quotation-not-commentary-boundary'});
+                  }
+                }active=null;continue;
+              }
+              if(active){active.quote+=' '+t;if(active.quote.length>5000)active=null;}
+            }
+          }
+          console.log('Tagged additional candidates',JSON.stringify({count:tagged.length,combined:3852+added.size}));
+          await writeFile('kashshaf-tagged-candidates.json',JSON.stringify(tagged,null,2));
           const remaining=[...gaps].filter(k=>!added.has(k));
           const bySurah={};for(const k of remaining){const [s,a]=k.split(':').map(Number);(bySurah[s]??=[]).push(a);}
           console.log('Remaining by surah',JSON.stringify(bySurah));
@@ -112,3 +138,4 @@ jobs:
           path: |
             kashshaf-exact-candidates.json
             kashshaf-remaining-gaps.json
+            kashshaf-tagged-candidates.json
