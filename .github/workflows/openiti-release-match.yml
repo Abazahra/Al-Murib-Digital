@@ -1,0 +1,39 @@
+name: OpenITI release metadata match
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/openiti-release-match.yml']
+permissions:
+  contents: read
+jobs:
+  match:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import urllib.request,json,re,hashlib
+          from pathlib import Path
+          record=json.load(urllib.request.urlopen('https://zenodo.org/api/records/17767721',timeout=60))
+          print('Release:',record['metadata']['title'],record['metadata'].get('license'))
+          candidates=['0256Bukhari.Sahih.JK000110-ara1','0261Muslim.Sahih.Shamela0001727-ara1','0273IbnMaja.Sunan.Shamela0001198-ara1','0275AbuDawudSijistani.Sunan.Shamela0001726-ara1','0279Tirmidhi.Sunan.Shamela0001435-ara1','0279Tirmidhi.Sunan.Shamela0007895-ara2','0303Nasai.SunanSughra.Shamela0000829-ara1','0241IbnHanbal.Musnad.Shamela0025794-ara1','0179MalikIbnAnas.Muwatta.Shamela0001699-ara1','0255CabdAllahDarimi.Sunan.JK000842-ara1']
+          reports=[]
+          for f in record['files']:
+              print(f['key'],f['size'])
+              if f['size']>30000000 or not re.search(r'meta|\.csv$|\.tsv$|\.json$',f['key'],re.I):continue
+              raw=urllib.request.urlopen(f['links']['self'],timeout=120).read(30000001)
+              assert len(raw)==f['size']
+              algo,expected=f['checksum'].split(':',1)
+              assert hashlib.new(algo,raw).hexdigest()==expected
+              txt=raw.decode('utf-8-sig')
+              for uri in candidates:
+                  hits=[line[:2000] for line in txt.splitlines() if re.search(r'(?<![\w.])'+re.escape(uri)+r'(?![\w-])',line)]
+                  reports.append(dict(uri=uri,file=f['key'],matches=len(hits),examples=hits[:2]))
+                  print(uri,len(hits))
+          assert reports,'No readable metadata file found'
+          Path('release-match.json').write_text(json.dumps(dict(record=record['id'],license=record['metadata'].get('license'),matches=reports,publication_approved=False,notice='Metadata membership only; exact source bytes not yet matched.'),ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-metadata-match
+          path: release-match.json
