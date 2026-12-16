@@ -20,6 +20,7 @@ jobs:
           def norm(s):
               return ' '.join(re.sub(r'\bms\d+\b','',s).translate(str.maketrans('أإآة','اااه')).split())
           lookup={norm(n):i+1 for i,n in enumerate(names)}
+          lookup.update({norm('المومنون'):23,norm('المنافقين'):63})
           groups={'al-kashshaf':[pathlib.Path('library/tafsir/al-kashshaf/source.mARkdown')],'ibn-kathir':sorted(pathlib.Path('library/tafsir/ibn-kathir').glob('part-*.mARkdown'))}
           report={}
           for book,files in groups.items():
@@ -43,6 +44,9 @@ jobs:
                       offset+=len(line)
               gaps={str(i):sorted(set(range(1,c+1))-coverage[i]) for i,c in enumerate(counts,1) if len(coverage[i])!=c}
               print(book,'valid ranges',len(rows),'rejected',len(rejected),'covered verses',sum(map(len,coverage.values())),'of 6236')
+              if book=='ibn-kathir':
+                  assert not gaps, 'Ibn Kathir coverage regression'
+                  assert not rejected, 'Unrecognized explicit markers'
               print('gaps',json.dumps(gaps)); print('rejected',json.dumps(rejected,ensure_ascii=False))
               report[book]=dict(ranges=rows,rejected=rejected,gaps=gaps,numbering='Kufi 6236; explicit source labels only')
           pathlib.Path('ayah-coverage.json').write_text(json.dumps(report,ensure_ascii=False))
