@@ -35,6 +35,7 @@ jobs:
           const question='Bagaimana perbedaan pendapat empat mazhab tentang wudu?';
           const expanded=await call(buildQueryPrompt(question));
           assert.ok(Array.isArray(expanded.queries)&&expanded.queries.length);
+          console.log('Expanded Arabic queries:',JSON.stringify(expanded.queries));
           const state=await loadFiqhCatalog('http://localhost:8765/library/index/fiqh/catalog.json');
           const evidence=await retrieveFiqhStudy(expanded.queries,state);
           console.log('Coverage:',JSON.stringify(evidence.coverage));
