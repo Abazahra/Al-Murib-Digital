@@ -485,7 +485,7 @@
                 <div class="p-3 rounded-xl border border-emerald-200 bg-white space-y-3">
 <label for="turatsMode" class="text-xs font-bold">Metode perpustakaan</label>
 <select id="turatsMode" class="w-full border rounded-lg p-2"><option value="search">Penelusuran teks kitab</option><option value="read">Baca kitab</option><option value="study">Kajian ilmiah</option><option value="rules">Kajian kaidah</option></select>
-<p class="text-xs">Integrasi awal: Al-Ajurrumiyyah — Nahwu. Kitab lain masih tersedia melalui menu lama.</p>
+<label for="turatsBook" class="text-xs font-bold">Pilih kitab Nahwu</label><select id="turatsBook" class="w-full border rounded-lg p-2"><option value="ajurrumiyyah">Al-Ajurrumiyyah</option><option value="alfiyya">Alfiyyah Ibnu Malik</option><option value="ibn-aqil">Syarah Ibnu Aqil</option><option value="all">Semua kitab Nahwu</option></select><p class="text-xs">Penanda halaman digital belum dicocokkan dengan cetakan.</p>
 <form id="turatsForm" class="space-y-2"><input id="turatsQuery" dir="auto" aria-label="Kata atau pertanyaan" placeholder="Contoh: الإعراب / kaidah i'rab" class="w-full border rounded-lg p-2"><button class="bg-emerald-800 text-white rounded-lg p-2 w-full">Buka / Cari</button></form>
 <p id="turatsStatus" role="status" class="text-xs"></p><div id="turatsResults" class="space-y-3 break-words"></div>
 </div><details class="mt-3 p-3 rounded-xl border border-emerald-200 bg-white">
@@ -1923,16 +1923,21 @@ form.addEventListener('submit',async e=>{e.preventDefault();const button=form.qu
 
 </script>
 <script type="module">
-import {loadAjurrumiyyah,searchAjurrumiyyah} from './library/turats/ajurrumiyyah.mjs';
+import {books,loadNahwu,searchNahwu} from './library/turats/nahwu.mjs';
 import {buildRulePrompt,validateRuleStudy,ruleSections} from './library/turats/rules.mjs';
 const form=document.getElementById('turatsForm'),mode=document.getElementById('turatsMode'),query=document.getElementById('turatsQuery'),status=document.getElementById('turatsStatus'),results=document.getElementById('turatsResults');
-let chapters;
+const nahwuCache=new Map();
 function add(tag,value,parent=results,cls=''){const e=document.createElement(tag);e.textContent=value;e.className=cls;parent.append(e);return e;}
 mode.addEventListener('change',()=>{query.disabled=mode.value==='read';query.placeholder=mode.value==='read'?'Buka daftar bab':'Contoh: الإعراب / kaidah i\'rab';});
 form.addEventListener('submit',async e=>{
  e.preventDefault();const button=form.querySelector('button');button.disabled=true;results.replaceChildren();status.textContent='Memuat sumber...';
  try{
- chapters??=await loadAjurrumiyyah();
+ const selected=document.getElementById('turatsBook').value;
+ const chosen=books.filter(b=>selected==='all'||b.id===selected);
+ const loaded=await Promise.allSettled(chosen.map(async b=>{if(!nahwuCache.has(b.id))nahwuCache.set(b.id,await loadNahwu(b.id));return nahwuCache.get(b.id);}));
+ const failures=loaded.filter(x=>x.status==='rejected').length;
+ const chapters=loaded.flatMap(x=>x.status==='fulfilled'?x.value:[]);
+ if(!chapters.length)throw Error('Tidak ada kitab yang berhasil dimuat.');
  const m=mode.value,q=query.value.trim();if(m!=='read'&&!q)throw Error('Masukkan kata atau pertanyaan.');
  let hits=chapters;
  if(m!=='read'){
@@ -1941,12 +1946,12 @@ form.addEventListener('submit',async e=>{
  const expanded=await callFiqhAI({contents:[{parts:[{text:'Ubah pertanyaan berikut menjadi maksimal 5 istilah Arab pendek untuk pencarian kitab nahwu. Kembalikan JSON queries berupa array string. Pertanyaan: '+q}]}],generationConfig:{responseMimeType:'application/json',responseSchema:{type:'OBJECT',properties:{queries:{type:'ARRAY',items:{type:'STRING'}}},required:['queries']}}});
  terms=(expanded.queries||[]).filter(t=>typeof t==='string'&&/[\u0621-\u064a]/.test(t)).slice(0,5);
  }
- const found=new Map();for(const t of terms)for(const h of searchAjurrumiyyah(chapters,t)){if(!found.has(h.id)||found.get(h.id).score<h.score)found.set(h.id,h);}
+ const found=new Map();for(const t of terms)for(const h of chosen.flatMap(b=>searchNahwu(chapters.filter(p=>p.bookId===b.id),t,10))){if(!found.has(h.id)||found.get(h.id).score<h.score)found.set(h.id,h);}
  hits=[...found.values()].sort((a,b)=>b.score-a.score);
  }
  if(!hits.length){status.textContent='Tidak ditemukan sumber yang cocok. Coba istilah Arab lain.';return;}
- status.textContent=hits.length+' bab ditemukan.';
- const refs=hits.slice(0,4).map(h=>({...h,title:'Al-Ajurrumiyyah'}));
+ status.textContent=hits.length+' bagian ditemukan.'+(failures?' '+failures+' kitab gagal dimuat.':'');
+ const first=chosen.map(b=>hits.find(h=>h.bookId===b.id)).filter(Boolean);const refs=[...first,...hits.filter(h=>!first.includes(h))].slice(0,4);
  if(m==='rules'||m==='study'){
  status.textContent='Menyusun kajian berdasarkan sumber...';
  const prompt=buildRulePrompt(q,refs);
@@ -1957,7 +1962,7 @@ form.addEventListener('submit',async e=>{
  ruleSections.forEach((k,i)=>{add('h4',labels[i],results,'font-bold text-emerald-900');add('p',answer.sections[k],results,'whitespace-pre-wrap text-sm');});
  hits=refs;status.textContent='Kajian selesai. Rujukan: '+answer.referenceIds.join(', ');
  }
- for(const [i,h] of hits.entries()){const d=document.createElement('details');d.className='border rounded-lg p-3';results.append(d);add('summary',(m==='rules'||m==='study'?'R'+(i+1)+' — ':'')+h.heading,d,'font-bold cursor-pointer');const p=add('p',h.quote,d,'font-arabic text-lg whitespace-pre-wrap');p.dir='rtl';const transfer=add('button','Analisis ibarat',d,'mt-2 border rounded-lg p-2 text-emerald-800');transfer.type='button';transfer.addEventListener('click',()=>{const input=document.getElementById('arabicInput');const clean=h.quote.replace(/PageV\d+P\d+/g,'').replace(/^\s*#\s*/gm,'').replace(/^\s*~~\s*/gm,'').trim();if(clean.length>8000){status.textContent='Bab melebihi 8.000 karakter. Pilih dan salin bagian yang ingin dianalisis.';return;}if(input.value.trim()&&!confirm('Ganti teks pada menu Analisis dengan ibarat ini?'))return;switchAppTab('analyze');input.value=clean;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();});add('p','OpenITI · CC BY-NC-SA 4.0 · '+h.pageMarkers.join(', '),d,'text-xs');}
+ for(const [i,h] of hits.entries()){const d=document.createElement('details');d.className='border rounded-lg p-3';results.append(d);add('summary',(m==='rules'||m==='study'?'R'+(i+1)+' — ':'')+h.title+' — '+(h.heading||h.pageMarkers.join(', ')||h.id),d,'font-bold cursor-pointer');const p=add('p',h.quote,d,'font-arabic text-lg whitespace-pre-wrap');p.dir='rtl';const transfer=add('button','Analisis ibarat',d,'mt-2 border rounded-lg p-2 text-emerald-800');transfer.type='button';transfer.addEventListener('click',()=>{const input=document.getElementById('arabicInput');const clean=h.quote.replace(/PageV\d+P\d+/g,'').replace(/^\s*#\s*/gm,'').replace(/^\s*~~\s*/gm,'').trim();if(clean.length>8000){status.textContent='Bab melebihi 8.000 karakter. Pilih dan salin bagian yang ingin dianalisis.';return;}if(input.value.trim()&&!confirm('Ganti teks pada menu Analisis dengan ibarat ini?'))return;switchAppTab('analyze');input.value=clean;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();});add('p','OpenITI · CC BY-NC-SA 4.0 · '+h.pageMarkers.join(', '),d,'text-xs');}
  }catch(err){status.textContent='Belum berhasil: '+err.message;}finally{button.disabled=false;}
 });
 </script></body>
