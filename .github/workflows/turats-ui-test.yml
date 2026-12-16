@@ -76,5 +76,26 @@ jobs:
             await page.locator('#arabicInput').waitFor({state:'visible'});
             assert((await page.locator('#arabicInput').inputValue()).length>0);
             console.log('Mobile chapter reading, Arabic search and analysis transfer passed');
+            await page.locator('#nav-kitab').click();
+            await page.evaluate(()=>{
+              window.callFiqhAI=async payload=>{
+                const props=payload.generationConfig.responseSchema.properties;
+                if(props.nahwu)return {nahwu:['الفاعل'],sharaf:['التصريف'],balagha:['المعنى']};
+                const evidence=JSON.parse(payload.contents[0].parts[0].text).evidence;
+                if(!evidence.length)throw Error('Missing evidence');
+                return {sections:Object.fromEntries(props.sections.required.map(k=>[k,'Simulasi pengujian — R1'])),referenceIds:['R1']};
+              };
+            });
+            await page.locator('#turatsMode').selectOption('integrated');
+            assert(await page.locator('#turatsBook').isDisabled());
+            await page.locator('#turatsQuery').fill('Kajian struktur bahasa Arab');
+            await page.locator('#turatsForm button').click();
+            await page.waitForFunction(()=>document.querySelector('#turatsStatus').textContent.includes('Kajian terpadu selesai'),{},{timeout:60000});
+            const integrated=await page.locator('#turatsResults').innerText();
+            for(const s of ['nahwu','sharaf','balagha','6/6','3/3','2/2','Penjelasan AI'])assert(integrated.includes(s),s);
+            assert(await page.locator('#turatsResults details').count()<=9);
+            await page.locator('#turatsMode').selectOption('search');
+            assert(await page.locator('#turatsBook').isEnabled());
+            console.log('Integrated UI passed with simulated AI, real source files');
           } finally {await browser.close();}
           JS
