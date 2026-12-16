@@ -1,0 +1,35 @@
+{
+  "status": "metadata_review_not_publication",
+  "candidates": [
+    {
+      "r": "0250AH",
+      "p": "0241IbnHanbal/0241IbnHanbal.Musnad",
+      "n": "0241IbnHanbal.Musnad.JK000145-ara2",
+      "metadata": "00#VERS#CLENGTH##: 6743582\n00#VERS#LENGTH###: 1775062\n00#VERS#URI######: 0241IbnHanbal.Musnad.JK000145-ara2\n80#VERS#BASED####: permalink, permalink, permalink\n80#VERS#COLLATED#: permalink, permalink, permalink\n80#VERS#LINKS####: all@id, vol1@id, vol2@id, vol3@id, volX@id\n90#VERS#ANNOTATOR: the name of the annotator (latin characters; please\n    use consistently)\n90#VERS#COMMENT##: All paratextual elements\n    (introductions, footnotes, indices, ...)\n    removed by HRH and MGR (OpenITI Clean operation, 2023)\n    WARNING: another version of this text may have more developed annotation!\n    Link to the text file as it was before it was cleaned:\n    https://raw.githubusercontent.com/OpenITI/0250AH/pre-clean/data/0241IbnHanbal/0241IbnHanbal.Musnad/0241IbnHanbal.Musnad.JK000145-ara2\n90#VERS#DATE#####: YYYY-MM-DD\n90#VERS#ISSUES###: "
+    },
+    {
+      "r": "0250AH",
+      "p": "0241IbnHanbal/0241IbnHanbal.Musnad",
+      "n": "0241IbnHanbal.Musnad.Shamela0025794-ara1",
+      "metadata": "00#VERS#CLENGTH##: 6219636\n00#VERS#LENGTH###: 1615923\n00#VERS#URI######: 0241IbnHanbal.Musnad.Shamela0025794-ara1\n80#VERS#BASED####: http://www.worldcat.org/oclc/264939610\n80#VERS#COLLATED#: http://www.worldcat.org/oclc/264939610\n80#VERS#LINKS####: https://archive.org/details/musnadahmed\n90#VERS#ANNOTATOR: Gowaart Van Den Bossche\n90#VERS#COMMENT##: This version is not the exact same edition as the pdf\n    but it's very closely related (probably a reprint). Pagination is a bit\n    spotty (a lot of it is simply V00P00), but when it is actually noted it\n    tends to correspond to the edtion. The digital text has a few extra\n    headers which were useful in further subdividing this massive text (and\n    they're broadly similar to other headings) so I have left them in the\n    text. The digital text is of fairly high quality, but still includes\n    some dirty data which should perhaps be cleaned up (footnote markers\n    between brackets, dotted lines for pages with running footnotes but no\n    body text). This version is not the primary version at the moment, I\n    have raised an issue to make it so.\n    NOTE OF THE REVIEWER (HRH): The digital version is the same edition as the PDF.\n    The difference in publishing year is because the publication of the book has\n    lasted between 1995 and 2001. The first volumes of the PDF has 1995 as\n    publishing year and the last ones has 2001, while the digital version just\n    mentions 2001. 2- Third-level header tags was inserted after first-level\n    headers. I changed them into second-level headers. 3- I deleted all editorial\n    sections before each of the 45 volumes.\n90#VERS#DATE#####: 2019-07-24\n90#VERS#ISSUES###: PAGINATION, HTML_TAGS, PRIMARY_VERSION, CLEANED_VERSION"
+    },
+    {
+      "r": "0200AH",
+      "p": "0179MalikIbnAnas/0179MalikIbnAnas.Muwatta",
+      "n": "0179MalikIbnAnas.Muwatta.JK000466-ara1",
+      "metadata": "00#VERS#CLENGTH##: 575044\n00#VERS#LENGTH###: 157007\n00#VERS#URI######: 0179MalikIbnAnas.Muwatta.JK000466-ara1\n80#VERS#BASED####: permalink, permalink, permalink\n80#VERS#COLLATED#: permalink, permalink, permalink\n80#VERS#LINKS####: all@id, vol1@id, vol2@id, vol3@id, volX@id\n90#VERS#ANNOTATOR: the name of the annotator (latin characters; please\n    use consistently)\n90#VERS#COMMENT##: All paratextual elements\n    (introductions, footnotes, indices, ...)\n    removed by HRH and MGR (OpenITI Clean operation, 2023)\n    WARNING: another version of this text may have more developed annotation!\n    Link to the text file as it was before it was cleaned:\n    https://raw.githubusercontent.com/OpenITI/0200AH/pre-clean/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.JK000466-ara1\n90#VERS#DATE#####: YYYY-MM-DD\n90#VERS#ISSUES###: "
+    },
+    {
+      "r": "0200AH",
+      "p": "0179MalikIbnAnas/0179MalikIbnAnas.Muwatta",
+      "n": "0179MalikIbnAnas.Muwatta.Shamela0001699-ara1",
+      "metadata": "00#VERS#CLENGTH##: 558720\n00#VERS#LENGTH###: 148370\n00#VERS#URI######: 0179MalikIbnAnas.Muwatta.Shamela0001699-ara1\n80#VERS#BASED####: http://www.worldcat.org/oclc/1103834751\n80#VERS#COLLATED#: http://www.worldcat.org/oclc/1103834751\n80#VERS#LINKS####: https://archive.org/details/waq5776_906/mode/2up\n90#VERS#ANNOTATOR: HRH\n90#VERS#COMMENT##: The page numbers at the top of the pages are interred\n    into the text. I just untagged them. They must be removed. 2- All\n    editions of this book is tagged at Sarah’s request.\n90#VERS#DATE#####: 2020-03-21\n90#VERS#ISSUES###: PAGINATION, HTML_TAGS"
+    },
+    {
+      "r": "0275AH",
+      "p": "0255CabdAllahDarimi/0255CabdAllahDarimi.Sunan",
+      "n": "0255CabdAllahDarimi.Sunan.JK000842-ara1",
+      "metadata": "00#VERS#CLENGTH##: 674126\n00#VERS#LENGTH###: 179275\n00#VERS#URI######: 0255CabdAllahDarimi.Sunan.JK000842-ara1\n80#VERS#BASED####: permalink, permalink, permalink\n80#VERS#COLLATED#: permalink, permalink, permalink\n80#VERS#LINKS####: all@id, vol1@id, vol2@id, vol3@id, volX@id\n90#VERS#ANNOTATOR: the name of the annotator (latin characters; please\n    use consistently)\n90#VERS#COMMENT##: All paratextual elements\n    (introductions, footnotes, indices, ...)\n    removed by HRH and MGR (OpenITI Clean operation, 2023)\n    Link to the text file as it was before it was cleaned:\n    https://raw.githubusercontent.com/OpenITI/0275AH/pre-clean/data/0255CabdAllahDarimi/0255CabdAllahDarimi.Sunan/0255CabdAllahDarimi.Sunan.JK000842-ara1\n90#VERS#DATE#####: YYYY-MM-DD\n90#VERS#ISSUES###: PRIMARY_VERSION, CLEANED_VERSION"
+    }
+  ]
+}
