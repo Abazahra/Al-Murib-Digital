@@ -1,0 +1,34 @@
+name: Kashshaf numbered marker audit
+on:
+  push:
+    branches: [feat/v4.1-kashshaf-ayah-coverage]
+    paths: ['.github/workflows/kashshaf-numbered-marker-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import pathlib,re,json,collections
+          p=pathlib.Path('library/tafsir/al-kashshaf/source.mARkdown')
+          lines=p.read_text(encoding='utf-8').splitlines()
+          rows=[]; surah=''; patterns=collections.Counter()
+          for i,line in enumerate(lines):
+              s=re.sub(r'\bms\d+\b','',line).strip()
+              if re.match(r'^#\s*>\s*(?:\d+\s*)?\(?\s*سورة\s+',s): surah=s
+              if re.match(r'^#\s*!',s):
+                  patterns[re.sub(r'\d+','N',s)]+=1
+                  rows.append(dict(line=i+1,surah=surah,marker=s,before=lines[max(0,i-3):i],after=lines[i+1:i+5]))
+          print('Numbered blocks:',len(rows))
+          print('Patterns:',patterns.most_common(20))
+          for row in rows[:20]+rows[-10:]: print(json.dumps(row,ensure_ascii=False))
+          pathlib.Path('kashshaf-numbered-markers.json').write_text(json.dumps(rows,ensure_ascii=False),encoding='utf-8')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kashshaf-numbered-markers
+          path: kashshaf-numbered-markers.json
