@@ -1,0 +1,31 @@
+name: Turats Tafsir verse marker audit
+on:
+  push:
+    branches: [feat/v4-stable]
+    paths: ['.github/workflows/turats-verse-marker-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import pathlib,re,collections,json
+          files=[pathlib.Path('library/tafsir/al-kashshaf/source.mARkdown'),*sorted(pathlib.Path('library/tafsir/ibn-kathir').glob('part-*.mARkdown'))]
+          report=[]
+          for p in files:
+              s=p.read_text(encoding='utf-8')
+              headings=[l[:350] for l in s.splitlines() if re.match(r'^\s*###',l)]
+              markers=collections.Counter(re.findall(r'@(?:Q[A-Z]+|[A-Z]{2,})@',s))
+              suras=[l[:350] for l in s.splitlines() if re.search(r'سورة\s+(?:الفاتحة|الإخلاص|البقرة)',l)][:12]
+              report.append(dict(file=str(p),heading_count=len(headings),heading_examples=headings[:15],markers=dict(markers),sura_examples=suras))
+          pathlib.Path('verse-marker-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verse-marker-audit
+          path: verse-marker-audit.json
