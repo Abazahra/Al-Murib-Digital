@@ -146,6 +146,30 @@ jobs:
           }
           console.log('Complete segment candidates',JSON.stringify({count:embedded.length,combined:3852+added.size}));
           await writeFile('kashshaf-segment-candidates.json',JSON.stringify(embedded,null,2));
+          // Locate complete verse strings in the original surah body; not a commentary mapping.
+          const bodyHits=[];const boundaries=[];
+          for(let i=0;i<lines.length;i++)if(/^#\s*>\s*(?:\d+\s*)?\(?\s*سورة\s+/.test(lines[i]))boundaries.push(i);
+          assert.equal(boundaries.length,114);
+          boundaries.push(lines.length);
+          const byteOffsets=[0];for(const line of lines)byteOffsets.push(byteOffsets.at(-1)+Buffer.byteLength(line+'\n'));
+          for(let s=1;s<=114;s++){
+            const verses=data.surahs[s-1].ayahs;
+            for(const a of verses){
+              const id=s+':'+a.number;if(!gaps.has(id)||added.has(id))continue;
+              const v=key(a.text);if(v.length<24||verses.filter(b=>key(b.text)===v).length!==1)continue;
+              const hits=[];
+              for(let i=boundaries[s-1]+1;i<boundaries[s];i++){
+                const q=key(lines[i]);if(!q||!v.includes(q)&&!q.includes(v)&&!q.includes(v.slice(0,12)))continue;
+                const excerpt=lines.slice(i,Math.min(i+5,boundaries[s])).join('\n');
+                if(key(excerpt).includes(v))hits.push(i);
+              }
+              if(!hits.length)continue;
+              const i=hits[0];added.add(id);
+              bodyHits.push({file:path,line:i+1,byteOffset:byteOffsets[i],sha256,surah:s,start:a.number,end:a.number,quote:lines.slice(i,Math.min(i+5,boundaries[s])).join('\n'),method:'body-text-candidate',markerType:'text-occurrence-not-commentary-boundary',matchingWindows:hits.length});
+            }
+          }
+          console.log('Body text candidates',JSON.stringify({count:bodyHits.length,combined:3852+added.size}));
+          await writeFile('kashshaf-body-candidates.json',JSON.stringify(bodyHits,null,2));
           const remaining=[...gaps].filter(k=>!added.has(k));
           const bySurah={};for(const k of remaining){const [s,a]=k.split(':').map(Number);(bySurah[s]??=[]).push(a);}
           console.log('Remaining by surah',JSON.stringify(bySurah));
@@ -161,3 +185,4 @@ jobs:
             kashshaf-remaining-gaps.json
             kashshaf-tagged-candidates.json
             kashshaf-segment-candidates.json
+            kashshaf-body-candidates.json
