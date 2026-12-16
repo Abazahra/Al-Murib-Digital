@@ -1,0 +1,31 @@
+name: Kashshaf gap patterns
+on:
+  push:
+    branches: [feat/v4.1-kashshaf-ayah-coverage]
+    paths: ['.github/workflows/kashshaf-gap-patterns.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import pathlib,json,re,collections
+          data=json.loads(pathlib.Path('library/index/tafsir/ayah-locations.json').read_text())['books']['al-kashshaf']
+          lines=pathlib.Path('library/tafsir/al-kashshaf/source.mARkdown').read_text().splitlines()
+          heads=[i for i,s in enumerate(lines) if re.match(r'^#\s*>\s*(?:\d+\s*)?\(?\s*سورة\s+',s)]
+          assert len(heads)==114
+          heads.append(len(lines))
+          for n,gaps in data['gaps'].items():
+              n=int(n); start,end=heads[n-1:n+1]
+              block=lines[start:end]
+              print('SURAH',n,lines[start],'gaps',len(gaps),'numbered blocks',sum(s.startswith('# !') for s in block),'QB',sum(s.count('@QB@') for s in block))
+              if n<=5:
+                  for s in block:
+                      if re.match(r'^#\s*(?:\||>|!)',s) and not re.match(r'^#\s*\|',s) and len(s)>8:
+                          print('SAMPLE',s[:200])
+                          if sum(1 for x in block[:block.index(s)+1] if re.match(r'^#\s*(?:>|!)',x) and len(x)>8)>15: break
+          PY
