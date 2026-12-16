@@ -1,0 +1,21 @@
+name: Turats final surah diagnostic
+on:
+  push:
+    branches: [feat/v4-stable]
+    paths: ['.github/workflows/turats-final-sura-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import pathlib
+          p=pathlib.Path('library/tafsir/ibn-kathir/part-18.mARkdown')
+          for n,s in enumerate(p.read_text(encoding='utf-8').splitlines(),1):
+              if 3771<=n<=3941 and (s.startswith('# >') or 'أرأيت' in s or 'ارايت' in s):
+                  print(n,s[:350])
+          PY

@@ -1,0 +1,38 @@
+name: Turats surah boundary audit
+on:
+  push:
+    branches: [feat/v4-stable]
+    paths: ['.github/workflows/turats-sura-boundary-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import pathlib,re,json,hashlib
+          groups={'al-kashshaf':[pathlib.Path('library/tafsir/al-kashshaf/source.mARkdown')],'ibn-kathir':sorted(pathlib.Path('library/tafsir/ibn-kathir').glob('part-*.mARkdown'))}
+          report={}
+          for book,files in groups.items():
+              candidates=[]
+              for p in files:
+                  raw=p.read_bytes()
+                  offset=0
+                  for n,line in enumerate(raw.splitlines(keepends=True),1):
+                      s=line.decode('utf-8').strip()
+                      if re.match(r'^#\s*>\s*(?:\d+\s*)?\(?\s*(?:مقدمة تفسير\s+)?سورة\s+',s) or (book=='ibn-kathir' and s=='# > ( السورة التي يذكر فيها الماعون ) <'):
+                          candidates.append({'file':str(p),'line':n,'byteOffset':offset,'heading':s[:350],'sourceSha256':hashlib.sha256(raw).hexdigest() if not candidates or candidates[-1]['file']!=str(p) else candidates[-1]['sourceSha256']})
+                      offset+=len(line)
+              report[book]=candidates
+              print(book,len(candidates))
+              assert len(candidates)==114, 'Unexpected surah heading count: '+book
+              for c in candidates: print(c['file'],c['line'],c['heading'])
+          pathlib.Path('surah-boundaries.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surah-boundaries
+          path: surah-boundaries.json
