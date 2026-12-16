@@ -1,7 +1,7 @@
 name: Fikih V3 regression
 on:
   push:
-    branches: [feat/v3-fiqh-study, fix/v3.1-fiqh-stability]
+    branches: [feat/v3-fiqh-study, fix/v3.1-fiqh-stability, feat/v3.2-intelligent-fiqh-search]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node scripts/test-fiqh-study.mjs
+      - run: node scripts/test-fiqh-study.mjs && node --check service-worker.js
       - run: |
           python3 - <<'PY'
           import re, pathlib, subprocess
