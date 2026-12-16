@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {sections,buildQueryPrompt,buildStudyPrompt,validateStudy} from '../library/rag/fiqh-study.mjs';
+import {sections,buildQueryPrompt,buildStudyPrompt,validateStudy,completeStudy} from '../library/rag/fiqh-study.mjs';
 import {searchChunks,normalizeArabic} from '../library/index/fiqh/reader.mjs';
 const evidence={coverage:[{title:'Al-Mabsut',status:'verified'}],references:[{quote:'الوضوء',title:'Al-Mabsut'}]};
 const answer=Object.fromEntries(sections.map(([k])=>[k,'Penjelasan']));
@@ -13,3 +13,13 @@ assert.equal(JSON.parse(buildStudyPrompt('Wudu','comparative',evidence).contents
 assert.equal(normalizeArabic('الْوُضُوء'),'الوضوء');
 assert.deepEqual(searchChunks([{id:0}],{'الوضوء':[0]},'الْوُضُوء'),[{id:0}]);
 console.log('Fikih V3 regression tests passed');
+
+let calls=0;
+const repaired=await completeStudy('puasa','comparative',evidence,async()=>++calls===1?{...answer,referenceExplanations:[]}:{referenceExplanations:answer.referenceExplanations});
+assert.equal(calls,2);
+assert.deepEqual(repaired.incomplete,[]);
+const partial=await completeStudy('puasa','comparative',evidence,async()=>({...answer,referenceExplanations:[]}));
+assert.deepEqual(partial.incomplete,['R1']);
+await assert.rejects(()=>completeStudy('puasa','comparative',evidence,async()=>({...answer,aqwal:'R99',referenceExplanations:[]})),/Rujukan di luar sumber/);
+await assert.rejects(()=>completeStudy('puasa','comparative',{references:[]},async()=>answer),/Belum ditemukan/);
+console.log('V3.1 recovery tests passed');
