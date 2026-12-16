@@ -94,7 +94,7 @@
                             <h1 class="font-bold text-base tracking-tight">Al-Mu'rib Digital</h1>
                             <span class="arabic-text text-amber-300 text-base font-bold leading-none">المُعْرِبُ الرَّقْمِيُّ</span>
                         </div>
-                        <p class="text-[11px] text-emerald-200">Nahwu • Sharaf • Balaghah • Al-Bayān</p><p class="text-[10px] text-emerald-200">Kajian Qur'an, Hadis, Fikih, dan Kitab Turats</p><p class="text-[11px] text-amber-300 font-semibold">Created by: Q-Yuz. Version 3.1</p>
+                        <p class="text-[11px] text-emerald-200">Nahwu • Sharaf • Balaghah • Al-Bayān</p><p class="text-[10px] text-emerald-200">Kajian Qur'an, Hadis, Fikih, dan Kitab Turats</p><p class="text-[11px] text-amber-300 font-semibold">Created by: Q-Yuz. Version 3.2</p>
                     </div>
                 </div>
 
@@ -533,18 +533,19 @@
 
             <div class="bg-white rounded-2xl border border-parchment-200 p-4 space-y-3">
                 <label for="fiqhMode" class="block text-xs font-semibold">Metode kajian</label>
-                <select id="fiqhMode" class="w-full rounded-xl border border-parchment-300 p-2 text-sm">
+                <select id="fiqhMode" onchange="updateFiqhMode()" class="w-full rounded-xl border border-parchment-300 p-2 text-sm">
                     <option value="search">Penelusuran teks kitab</option>
-                    <option value="study">Al-Fiqh — Kajian fikih</option>
+                    <option value="study" selected>Al-Fiqh — Kajian fikih</option>
                     <option value="comparative">Al-Fiqh Al-Muqāran — Perbandingan mazhab</option>
                 </select>
+                <p id="fiqhModeHelp" class="text-xs text-slate-600">Pahami hukum, dalil dan argumentasi ulama secara mendalam.</p>
                 <label for="fiqhBookSelect" class="block text-xs font-semibold text-slate-700">Pilih kitab</label>
                 <select id="fiqhBookSelect" class="w-full rounded-xl border border-parchment-300 bg-parchment-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-600">
                     <option value="">Memuat daftar kitab...</option>
                 </select>
-                <label for="fiqhSearchInput" class="block text-xs font-semibold text-slate-700">Kata Arab atau pertanyaan fikih (mode kajian)</label>
+                <label for="fiqhSearchInput" class="block text-xs font-semibold text-slate-700">Kata, frasa atau pertanyaan (Arab / Indonesia)</label>
                 <div class="flex gap-2">
-                    <input id="fiqhSearchInput" type="search" dir="auto" placeholder="مثال: كتاب الصلاة" class="arabic-text min-w-0 flex-1 rounded-xl border border-parchment-300 bg-parchment-50 px-3 py-2.5 text-lg text-slate-900 focus:outline-none focus:border-emerald-600">
+                    <input id="fiqhSearchInput" type="search" dir="auto" placeholder="Contoh: apakah rujuk tanpa saksi sah?" class="arabic-text min-w-0 flex-1 rounded-xl border border-parchment-300 bg-parchment-50 px-3 py-2.5 text-lg text-slate-900 focus:outline-none focus:border-emerald-600">
                     <button id="fiqhSearchButton" type="button" onclick="searchFiqhLibrary()" class="shrink-0 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white active:bg-emerald-800">Cari</button>
                 </div>
                 <p class="text-[11px] text-slate-500">Pencarian mengabaikan harakat untuk memudahkan pencocokan. Teks kutipan tetap ditampilkan dari sumber asli.</p>
@@ -805,6 +806,18 @@
             return fiqhLibraryLoading;
         }
 
+        const callFiqhAI = async payload => {
+                const response = await fetch("https://afszdqbsyclgsutviuoy.supabase.co/functions/v1/analyze", {method:'POST',headers:{ 'Content-Type': 'application/json', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmc3pkcWJzeWNsZ3N1dHZpdW95Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDMwMDgsImV4cCI6MjExMjcxOTAwOH0.3bvuWcjlODhWmfLFjKfO5f6Vki1Qda31ivfbE0AfXts', 'apikey': 'sb_publishable_dQi8s6O2sLj78yiNL_e2jQ_uRgy0XMh' },body:JSON.stringify(payload)});
+                const data = await response.json();
+                if (!response.ok) throw Error(data?.error?.message || 'HTTP '+response.status);
+                return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+            };
+
+        function updateFiqhMode() {
+            const mode=document.getElementById('fiqhMode').value;
+            document.getElementById('fiqhModeHelp').textContent=({search:'Temukan ibarat asli kitab. Bahasa Indonesia dibantu AI menjadi istilah Arab; pencarian Arab langsung tanpa AI.',study:'Pahami hukum, dalil dan argumentasi ulama secara mendalam.',comparative:'Bandingkan pendapat, dalil dan sebab perbedaan empat mazhab.'})[mode];
+            document.getElementById('fiqhSearchInput').placeholder=mode==='search'?'Contoh: rujuk tanpa saksi / الرجعة':'Contoh: apakah rujuk tanpa saksi sah?';
+        }
         async function searchFiqhLibrary() {
             const status = document.getElementById('fiqhStatus');
             const results = document.getElementById('fiqhResults');
@@ -814,7 +827,7 @@
             const mode = document.getElementById('fiqhMode').value;
             if (mode !== 'search') return runFiqhStudy(query, mode, bookId);
             if (!query) {
-                status.textContent = 'Masukkan kata atau frasa Arab terlebih dahulu.';
+                status.textContent = 'Masukkan kata, frasa atau pertanyaan terlebih dahulu.';
                 document.getElementById('fiqhSearchInput').focus();
                 return;
             }
@@ -823,12 +836,23 @@
                 return;
             }
             const button = document.getElementById('fiqhSearchButton');
+            if(button.disabled) return;
             button.disabled = true;
             button.classList.add('opacity-60');
             results.innerHTML = '<div class="rounded-xl border border-parchment-200 bg-white p-4 text-center text-xs text-slate-500">Memuat indeks pencarian kitab...</div>';
             status.textContent = 'Memuat indeks dan mencari kecocokan...';
             try {
                 if (!fiqhReader) fiqhReader = await import('./library/index/fiqh/reader.mjs');
+                await loadFiqhLibraryUI();
+                if(!fiqhCatalogState) throw Error('Katalog tidak tersedia');
+                let queries=[query];
+                if(/[a-zA-Z]/.test(query)) {
+                    status.textContent='Mengidentifikasi istilah fikih Arab...';
+                    const study=await import('./library/rag/fiqh-study.mjs');
+                    const expanded=await callFiqhAI(study.buildQueryPrompt(query));
+                    queries=[...new Set((Array.isArray(expanded.queries)?expanded.queries:[]).filter(q=>typeof q==='string'&&/[\u0621-\u064a]/.test(q)&&!/[a-zA-Z]/.test(q)))].slice(0,8);
+                    if(!queries.length) throw Error('Istilah Arab belum ditemukan. Coba kata Arab atau pertanyaan lebih spesifik.');
+                }
                 const ids = bookId === '__all__' ? fiqhCatalogState.catalog.books.map(b => b.book_id) : [bookId];
                 const matches = [];
                 const failed = [];
@@ -836,13 +860,17 @@
                     try {
                         const state = fiqhBookState?.metadata.book_id === id ? fiqhBookState : await fiqhReader.loadFiqhBook(id, fiqhCatalogState);
                         fiqhBookState = state;
-                        for (const chunk of fiqhReader.searchChunks(state.chunks, state.terms, query, bookId === '__all__' ? 10 : 30)) matches.push({chunk,state});
+                        const limit=bookId==='__all__'?10:30;
+                        const ranked=new Map();
+                        for(const term of queries) for(const chunk of fiqhReader.searchChunks(state.chunks,state.terms,term,limit)) ranked.set(chunk,(ranked.get(chunk)||0)+1);
+                        if(!ranked.size) for(const term of queries.flatMap(q=>fiqhReader.tokenizeArabic(q)).filter(t=>/[\u0621-\u064a]/.test(t)&&!['في','من','على','الى','عن','ما','هل','حكم','قال','ان'].includes(t))) for(const chunk of fiqhReader.searchChunks(state.chunks,state.terms,term,limit)) ranked.set(chunk,(ranked.get(chunk)||0)+1);
+                        for(const [chunk] of [...ranked].sort((a,b)=>b[1]-a[1]).slice(0,limit)) matches.push({chunk,state});
                     } catch (error) { failed.push(id); }
                 }
                 const coverage = ' (' + (ids.length - failed.length) + '/' + ids.length + ' kitab berhasil ditelusuri' + (failed.length ? '; gagal: ' + failed.join(', ') : '') + ')';
                 results.innerHTML = '';
                 if (!matches.length) {
-                    results.innerHTML = '<div class="rounded-xl border border-parchment-200 bg-white p-4 text-center text-xs text-slate-500">Tidak ditemukan kecocokan untuk semua kata yang dimasukkan. Coba kata Arab lain atau bentuk tanpa harakat.</div>';
+                    results.innerHTML = '<div class="rounded-xl border border-parchment-200 bg-white p-4 text-center text-xs text-slate-500">Belum ditemukan kecocokan teks. Coba istilah lain atau pilih Al-Fiqh untuk kajian persoalan.</div>';
                     status.textContent = 'Tidak ada hasil pada kitab yang berhasil ditelusuri.' + coverage;
                     return;
                 }
@@ -871,7 +899,7 @@
                     fragment.appendChild(card);
                 });
                 results.appendChild(fragment);
-                status.textContent = matches.length + ' hasil' + coverage + '. Ketuk “Buka teks sumber” untuk memeriksa kutipan lengkap.';
+                status.textContent = matches.length + ' hasil · Istilah: '+queries.join('، ')+coverage + '. Ketuk “Buka teks sumber” untuk memeriksa kutipan lengkap.';
             } catch (error) {
                 console.error('Pencarian fikih:', error);
                 results.innerHTML = '<div class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-800"></div>';
@@ -888,12 +916,7 @@
             if (!question || question.length > 1500) { status.textContent = 'Masukkan pertanyaan 1–1500 karakter.'; return; }
             if (button.disabled) return;
             button.disabled = true; results.replaceChildren();
-            const callAI = async payload => {
-                const response = await fetch("https://afszdqbsyclgsutviuoy.supabase.co/functions/v1/analyze", {method:'POST',headers:{ 'Content-Type': 'application/json', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmc3pkcWJzeWNsZ3N1dHZpdW95Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDMwMDgsImV4cCI6MjExMjcxOTAwOH0.3bvuWcjlODhWmfLFjKfO5f6Vki1Qda31ivfbE0AfXts', 'apikey': 'sb_publishable_dQi8s6O2sLj78yiNL_e2jQ_uRgy0XMh' },body:JSON.stringify(payload)});
-                const data = await response.json();
-                if (!response.ok) throw Error(data?.error?.message || 'HTTP '+response.status);
-                return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-            };
+            const callAI = callFiqhAI;
             const node = (tag, value, cls) => {const el=document.createElement(tag);el.textContent=value;el.className=cls||'';return el;};
             try {
                 status.textContent = 'Menyiapkan istilah pencarian Arab...';
