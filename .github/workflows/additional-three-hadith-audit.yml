@@ -1,0 +1,39 @@
+name: Additional three hadith source audit
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/additional-three-hadith-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: pip install openiti==0.1.6
+      - run: |
+          python - <<'PY'
+          import json, hashlib, urllib.request, re
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          from openiti.helper.ara import ar_ch_cnt, ar_tok_cnt
+          sources=json.loads('''[{"url":"https://raw.githubusercontent.com/OpenITI/0250AH/f696aad3d7ebc3c4fcaf0ef9f8fd6d17df736797/data/0241IbnHanbal/0241IbnHanbal.Musnad/0241IbnHanbal.Musnad.Shamela0025794-ara1.mARkdown","blob":"5a0a8001097b0283153ce0e009fad13e4c0b8ac0","c":6219636,"t":1615923},{"url":"https://raw.githubusercontent.com/OpenITI/0200AH/2ed08acc15faa3f8211023528b4d9732b4483db3/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed","blob":"a8ce4cf6fe5e2ca05d7e7f933cc197ac6bf596af","c":558720,"t":148370},{"url":"https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0255CabdAllahDarimi/0255CabdAllahDarimi.Sunan/0255CabdAllahDarimi.Sunan.JK000842-ara1","blob":"9fb19852b0dd38597a47fb014b5732d9f4dba6a0","c":674126,"t":179275}]''')
+          def audit(s):
+              try:
+                  raw=urllib.request.urlopen(s['url'],timeout=90).read()
+                  blob=hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()
+                  assert blob==s['blob'], 'Git blob mismatch'
+                  body=raw.decode('utf8').split('#META#Header#End#',1)[1]
+                  counts=[ar_ch_cnt(body),ar_tok_cnt(body)]
+                  return dict(s,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),counts=counts,metadata_match=counts==[s['c'],s['t']],headings=len(re.findall(r'^###',body,re.M)),publication_approved=False)
+              except Exception as e:
+                  return dict(s,error=str(e),publication_approved=False)
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              reports=list(pool.map(audit,sources))
+          print(json.dumps(reports))
+          Path('additional-three-audit.json').write_text(json.dumps(reports,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: additional-three-audit
+          path: additional-three-audit.json
