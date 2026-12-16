@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const html = readFileSync('index.html', 'utf8');
@@ -7,7 +8,13 @@ const inlineScripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<
 assert.ok(inlineScripts.length >= 2, 'Expected the app config and application scripts.');
 
 for (const [index, match] of inlineScripts.entries()) {
-  new vm.Script(match[1], { filename: 'index.html:inline-script-' + (index + 1) });
+  const tag=match[0].slice(0,match[0].indexOf('>')+1);
+  if (/\btype\s*=\s*["']module["']/i.test(tag)) {
+    const check=spawnSync(process.execPath,['--input-type=module','--check'],{input:match[1],encoding:'utf8'});
+    assert.equal(check.status,0,'Module syntax error: '+check.stderr);
+  } else {
+    new vm.Script(match[1], { filename: 'index.html:inline-script-' + (index + 1) });
+  }
 }
 
 for (const id of [
