@@ -31,21 +31,18 @@ jobs:
               if expected:assert sha==expected
               header,body=raw.decode('utf8').split('#META#Header#End#',1)
               print(slug,sha,header,meta.decode(),sep='\n')
-              if slug=='alfiyya':
-                  print('Alfiyya candidate audit only; awaiting editorial review')
-                  continue
               assert uri in meta.decode() and 'PRIMARY_VERSION' in meta.decode() and 'CLEANED_VERSION' in meta.decode()
               dest=pathlib.Path('library/nahwu')/slug
               dest.mkdir(parents=True,exist_ok=True)
               (dest/'source.mARkdown').write_bytes(raw)
               (dest/'source-version.yml').write_bytes(meta)
               (dest/'manifest.json').write_text(json.dumps({'source_uri':uri,'source_url':url,'source_repository_commit':commit,'source_sha256':sha,'source_bytes':size,'license':'CC BY-NC-SA 4.0','page_markers':len(re.findall(r'PageV\d+P\d+',body)),'printed_pages_verified':False,'metadata_counts_verified':False},indent=2)+'\n')
-              (dest/'README.md').write_text('# Syarah Ibn Aqil\n\nOpenITI digital source: '+uri+'\n\nLicense: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Original bytes preserved. Digital page markers not collated against print. Metadata counts not independently reconciled.\n')
+              (dest/'README.md').write_text('# '+slug+'\n\nOpenITI digital source: '+uri+'\n\nLicense: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Original bytes preserved. Digital page markers not collated against print. Metadata counts not independently reconciled.\n')
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add library/nahwu/ibn-aqil
+          git add library/nahwu/ibn-aqil library/nahwu/alfiyya
           if ! git diff --cached --quiet; then
-            git commit -m "Import pinned OpenITI Ibn Aqil source with attribution"
+            git commit -m "Import pinned OpenITI Nahwu sources with attribution"
             git push origin HEAD:feat/v4-turats-library
           fi
