@@ -20,15 +20,21 @@ jobs:
               req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'User-Agent':'Turats-source-audit'})
               with urllib.request.urlopen(req) as r:return json.load(r)
           report=[]
-          for repo,author,work in [('0700AH','IbnMalik','Alfiyya'),('0775AH','IbnAqil','Alfiyya')]:
+          for repo,author,work in [('0700AH','Shamela0008522',''),('0775AH','JK001328','')]:
               base='https://api.github.com/repos/OpenITI/'+repo
               commit=get(base+'/commits/master')['sha']
               tree=get(base+'/git/trees/'+commit+'?recursive=1')
               assert not tree.get('truncated'),repo
-              matches=[x for x in tree['tree'] if x['type']=='blob' and author.lower() in x['path'].lower() and (work.lower() in x['path'].lower() or 'sharh' in x['path'].lower())]
+              matches=[x for x in tree['tree'] if x['type']=='blob' and author.lower() in x['path'].lower()]
               report.append({'repo':repo,'commit':commit,'matches':matches})
               print(repo,commit)
-              for x in matches:print(x['path'],x.get('size'),x['sha'])
+              for x in matches:
+                  print(x['path'],x.get('size'),x['sha'])
+                  if x['path'].endswith('.yml'):
+                      import base64
+                      meta=get(base+'/git/blobs/'+x['sha'])
+                      print(base64.b64decode(meta['content']).decode('utf-8'))
+              if not matches:print('NO MATCH:',author)
           with open('nahwu-candidates.json','w') as f:json.dump(report,f,indent=2)
           PY
       - uses: actions/upload-artifact@v4
