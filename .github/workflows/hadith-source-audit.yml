@@ -1,0 +1,43 @@
+name: Hadith source audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/hadith-source-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import urllib.request,json,hashlib,re
+          candidates=['Shamela0001681','Shamela0001727','Shamela0001726','Shamela0001435','Shamela0000829','Shamela0001198']
+          rows=[]
+          for repo in ['0275AH','0300AH','0325AH']:
+              url='https://api.github.com/repos/OpenITI/'+repo+'/git/trees/master?recursive=1'
+              tree=json.load(urllib.request.urlopen(url))
+              assert not tree.get('truncated')
+              for item in tree['tree']:
+                  p=item['path']
+                  if not p.endswith('.yml') or not any(x in p for x in candidates): continue
+                  base=p[:-4]
+                  versions=[v for v in tree['tree'] if v['path'] in [base,base+'.completed',base+'.mARkdown']]
+                  for v in versions:
+                      root='https://raw.githubusercontent.com/OpenITI/'+repo+'/'+tree['sha']+'/'
+                      meta=urllib.request.urlopen(root+p).read().decode('utf-8')
+                      raw=urllib.request.urlopen(root+v['path']).read()
+                      txt=raw.decode('utf-8')
+                      assert '#META#Header#End#' in txt
+                      rows.append(dict(repo=repo,commit=tree['sha'],path=v['path'],metadata=meta,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),headings=len(re.findall(r'^###',txt,re.M))))
+          print(json.dumps(rows,ensure_ascii=False,indent=2))
+          open('hadith-source-audit.json','w').write(json.dumps(rows,ensure_ascii=False,indent=2))
+          assert all(any(c in r['path'] for r in rows) for c in candidates),'Missing candidate'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hadith-source-audit
+          path: hadith-source-audit.json
