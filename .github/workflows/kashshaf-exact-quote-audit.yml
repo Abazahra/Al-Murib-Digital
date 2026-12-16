@@ -52,8 +52,27 @@ jobs:
                 for(let j=0;j+pp.length<=verses.length;j++)if(pp.every((p,k)=>p===loose(verses[j+k])))hits.push(j+1);
               }
             }
+            if(!hits.length){
+              method='continuous-block-candidate';
+              const target=loose(quote);
+              if(target.length>=20){
+                for(let j=0;j<verses.length;j++){
+                  let joined='';
+                  for(let k=j;k<verses.length&&k<j+40;k++){
+                    joined+=loose(verses[k]);
+                    if(joined===target){hits.push(j+1);break;}
+                    if(!target.startsWith(joined))break;
+                  }
+                }
+              }
+            }
             if(hits.length!==1){if(hits.length)ambiguous++;else unmatched++;continue;}
-            const start=hits[0],end=start+parts.length-1;
+            const start=hits[0];let end=start+parts.length-1;
+            if(method==='continuous-block-candidate'){
+              let joined='';end=start-1;
+              while(joined!==loose(quote)&&end<verses.length){joined+=loose(verses[end]);end++;}
+              assert.equal(joined,loose(quote));
+            }
             const newAyahs=[];for(let a=start;a<=end;a++)if(gaps.has(surah+':'+a)){added.add(surah+':'+a);newAyahs.push(a);}
             if(newAyahs.length)rows.push({file:path,line:i+1,byteOffset:startByte,sha256,surah,start,end,heading:line.trim(),quote,newAyahs,method,markerType:'exact-quotation-candidate'});
           }
