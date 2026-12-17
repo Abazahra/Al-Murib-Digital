@@ -1,7 +1,7 @@
 name: Kitab UI regression
 on:
   push:
-    branches: [feat/kitab-reader-first]
+    branches: [feat/kitab-reader-first, fix/kitab-full-translation]
     paths: ['index.html','.github/workflows/kitab-ui-regression.yml']
 permissions:
   contents: read
@@ -100,6 +100,11 @@ jobs:
                 await page.screenshot({path:'kitab-reader-hadith-'+i+'-'+width+'.png',fullPage:true});
                 await page.locator('#turatsBack').click();
               }
+              await page.locator('#turatsCollection button').nth(4).click();
+              await page.locator('#turatsResults select').waitFor();
+              const original=await page.locator('#turatsResults p[dir="rtl"]').textContent();
+              assert.ok(!/PageV\d+P\d+|^~~/m.test(original));
+              assert.ok(original.length>0);
               console.log('PASS '+width);
               await page.close();
             }
