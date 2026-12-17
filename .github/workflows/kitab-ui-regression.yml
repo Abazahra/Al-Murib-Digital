@@ -1,7 +1,7 @@
 name: Kitab UI regression
 on:
   push:
-    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout]
+    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout, feat/version-4.3]
     paths: ['index.html','.github/workflows/kitab-ui-regression.yml']
 permissions:
   contents: read
@@ -75,7 +75,7 @@ jobs:
               }
               await page.locator('#kitabCategoryBack').click();
               await cards.nth(3).click();
-              for(const [i,title] of ['تفسير القرآن العظيم','الكشاف'].entries()){
+              for(const [i,title] of ['تفسير القرآن العظيم','الكشاف','تفسير الجلالين'].entries()){
                 await page.locator('#turatsCollection button').nth(i).click();
                 const reader=page.locator('#turatsResults');
                 await reader.locator('select[aria-label="Daftar bab"]').waitFor({timeout:60000});
