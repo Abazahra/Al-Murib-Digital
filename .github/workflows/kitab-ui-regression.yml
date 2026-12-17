@@ -2,7 +2,7 @@ name: Kitab UI regression
 on:
   push:
     branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout, feat/version-4.3, feat/desktop-sidebar-4.4, feat/professional-desktop-4.5, fix/mobile-library-4.5.1, feat/thematic-search-4.6]
-    paths: ['index.html','.github/workflows/kitab-ui-regression.yml']
+    paths: ['index.html','library/thematic-*.mjs','.github/workflows/kitab-ui-regression.yml']
 permissions:
   contents: read
 jobs:
