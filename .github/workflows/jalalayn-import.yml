@@ -1,4 +1,4 @@
-name: Jalalayn validated import
+name: Jalalayn validated import and integrity check
 on:
   push:
     branches: [feat/version-4.3]
