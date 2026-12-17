@@ -1,7 +1,7 @@
 name: Kitab UI regression
 on:
   push:
-    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout, feat/version-4.3, feat/desktop-sidebar-4.4, feat/professional-desktop-4.5, fix/mobile-library-4.5.1]
+    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout, feat/version-4.3, feat/desktop-sidebar-4.4, feat/professional-desktop-4.5, fix/mobile-library-4.5.1, feat/thematic-search-4.6]
     paths: ['index.html','.github/workflows/kitab-ui-regression.yml']
 permissions:
   contents: read
@@ -35,6 +35,16 @@ jobs:
               await page.screenshot({path:'kitab-layout-'+width+'.png',fullPage:true});
               assert.equal(await page.locator('#desktopLibrarySummary').isVisible(),true);
               assert.equal(await page.locator('#desktopLibraryTotal').textContent(),'Total koleksi: 27 kitab');
+              await page.locator('#kitabFilter').fill('pemimpin yang berbuat dholim');
+              await page.locator('#thematicSubmit').click();
+              await page.waitForFunction(()=>!document.querySelector('#thematicSubmit').disabled,null,{timeout:180000});
+              assert.match(await page.locator('#thematicStatus').textContent(),/27\/27 kitab terbaca/);
+              assert.ok(await page.locator('#thematicResults article blockquote').count()>0);
+              assert.ok(await page.locator('#thematicResults article blockquote').first().evaluate(el=>el.dir==='rtl'));
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+              await page.screenshot({path:'thematic-'+width+'.png',fullPage:true});
+              await page.locator('#thematicClose').click();
+              assert.ok(await page.locator('#kitabCategories').isVisible());
               const cards=page.locator('#kitabCategories button');
               for(const [i,n] of [6,3,2,3,4,9].entries()){const count=cards.nth(i).locator('.desktop-count');assert.ok(await count.isVisible());assert.equal(await count.textContent(),n+' kitab');}
               for(const [i,count] of [6,3,2,3,4,9].entries()){
