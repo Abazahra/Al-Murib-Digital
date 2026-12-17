@@ -64,5 +64,14 @@ export async function searchIndexedBooks(query,{fetcher=fetch,base='./',onProgre
   }catch(e){if(signal?.aborted)throw e;errors.push({id:book.id,message:String(e.message)});}
   onProgress({searched,failed:errors.length,total:totalBooks});
  }
- return {hits:hits.sort((a,b)=>b.score-a.score).slice(0,limit),errors,searched,unsupported:false};
+ const ranked=hits.sort((a,b)=>b.score-a.score);
+ const byBook=new Map();
+ for(const hit of ranked){if(!byBook.has(hit.id))byBook.set(hit.id,[]);byBook.get(hit.id).push(hit);}
+ const diverse=[];
+ for(let round=0;diverse.length<limit;round++){
+  const batch=Array.from(byBook.values(),items=>items[round]).filter(Boolean).sort((a,b)=>b.score-a.score);
+  if(!batch.length)break;
+  diverse.push(...batch.slice(0,limit-diverse.length));
+ }
+ return {hits:diverse,matchedBooks:byBook.size,errors,searched,unsupported:false};
 }
