@@ -1,4 +1,4 @@
-name: Muslim and Nasai digital edition import
+name: Hadith digital edition import
 on:
   push:
     branches: [feat/kitab-reader-first]
@@ -16,14 +16,22 @@ jobs:
           from pathlib import Path
           sources=json.loads(Path('library/hadith/source-audit.json').read_text())['sources']
           out=Path('library/hadith/reader-index');out.mkdir(parents=True,exist_ok=True)
+          extra=json.loads(Path('library/hadith/additional-three-audit-results.json').read_text())['reports']
+          candidates=[]
           for title,slug in [('Sahih Muslim','sahih-muslim'),('Sunan al-Nasai al-Sughra','sunan-nasai')]:
-              s=next(x for x in sources if x['title']==title)
-              raw=urllib.request.urlopen('https://raw.githubusercontent.com/OpenITI/'+s['openiti_repo']+'/'+s['pinned_commit']+'/'+s['source_path'],timeout=90).read()
+              x=next(x for x in sources if x['title']==title)
+              candidates.append((title,slug,'https://raw.githubusercontent.com/OpenITI/'+x['openiti_repo']+'/'+x['pinned_commit']+'/'+x['source_path'],x['source_sha256']))
+          for title,slug,needle in [('Al-Muwaththa Malik','al-muwatta','MalikIbnAnas.Muwatta'),('Sunan Ad-Darimi','sunan-darimi','CabdAllahDarimi.Sunan')]:
+              x=next(x for x in extra if needle in x['url'])
+              candidates.append((title,slug,x['url'],x['sha256']))
+          for title,slug,url,sha in candidates:
+              s={'source_sha256':sha,'source_path':url}
+              raw=urllib.request.urlopen(url,timeout=90).read()
               assert hashlib.sha256(raw).hexdigest()==s['source_sha256']
               start=raw.index(b'#META#Header#End#')+len(b'#META#Header#End#')
               chunks=[];pos=start;heading=''
               for line in raw[start:].splitlines(keepends=True):
-                  if re.match(rb'^###\s+[|$]+',line):heading=line.decode().strip()
+                  if re.match(rb'^(?:###\s+[|$]+|#\s+\|\s+\d+\s*\()',line):heading=line.decode().strip()
                   end=pos+len(line)
                   while pos<end:
                       stop=min(pos+12000,end)
@@ -41,5 +49,5 @@ jobs:
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add library/hadith/reader-index library/hadith/sahih-muslim library/hadith/sunan-nasai
-          if ! git diff --cached --quiet; then git commit -m 'Import two reviewed OpenITI digital editions with reader indexes'; git push; fi
+          git add library/hadith/reader-index library/hadith/sahih-muslim library/hadith/sunan-nasai library/hadith/al-muwatta library/hadith/sunan-darimi
+          if ! git diff --cached --quiet; then git commit -m 'Import reviewed OpenITI digital editions with reader indexes'; git push; fi
