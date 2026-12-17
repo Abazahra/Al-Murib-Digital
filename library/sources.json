@@ -339,8 +339,8 @@
       "commercial_use_allowed": false,
       "adaptation_sharealike_required": true,
       "editorial_material_reviewed": true,
-      "text_imported": false,
-      "next_action": "Import only the pinned JK000818 cleaned source; verify downloaded bytes against OpenITI CLENGTH 938909 and LENGTH 224855; build a separate Tafsir index and test surah/ayah anchors.",
+      "text_imported": true,
+      "next_action": "Imported pinned official digital release; metadata discrepancy documented in reader index.",
       "evidence": [
         "https://rosettalibrary.com/ar/works/tafsir-al-jalalayn",
         "https://github.com/OpenITI/0925AH/blob/master/data/0911Suyuti/0911Suyuti.TafsirJalalayn/0911Suyuti.TafsirJalalayn.JK000818-ara1.yml",
