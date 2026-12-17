@@ -1,0 +1,47 @@
+name: Thematic search tests
+on:
+  push:
+    branches: [feat/thematic-search-4.6]
+  pull_request:
+    paths: ['library/thematic-*.mjs', '.github/workflows/thematic-search-test.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test query expansion and retrieval
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {expandQuery,scorePassage} from './library/thematic-query.mjs';
+          import {searchIndexedBooks,catalog} from './library/thematic-search.mjs';
+          const q=expandQuery('pemimpin yang berbuat dholim');
+          assert.equal(q.groups.length,2);
+          assert.deepEqual(q.groups,expandQuery('pemimpin yang berbuat zalim').groups);
+          assert.equal(scorePassage('الإمام الجائر',q.groups),2);
+          assert.equal(scorePassage('الظلم ظلمات',q.groups),0);
+          assert.equal(scorePassage('الإمام العادل',q.groups),0);
+          assert.equal(expandQuery('xyz').groups.length,0);
+          const raw='الإمام الجائر';
+          const bytes=new TextEncoder().encode(raw);
+          const index={title_id:'Fixture',source_uri:'fixture',publication_approved:true,redistribution_allowed:true,chunks:[{path:'fixture.txt',start_byte:0,end_byte:bytes.length}]};
+          const result=await searchIndexedBooks('pemimpin zalim',{fetcher:async path=>path.endsWith('.json')?new Response(JSON.stringify(index)):new Response(bytes)});
+          assert.equal(result.searched,16);
+          assert.equal(result.errors.length,11); // Synthetic fixture deliberately fails language source integrity checks
+          assert.equal(result.hits.length,16);
+          assert.ok(result.hits.every(h=>h.quote===raw));
+          const unsupported=await searchIndexedBooks('xyz',{fetcher:()=>{throw Error('Unexpected fetch')}});
+          assert.equal(unsupported.unsupported,true);
+          console.log('Synthetic query and retrieval regression tests passed');
+          const {readFile}=await import('node:fs/promises');
+          const actual=await searchIndexedBooks('pemimpin yang berbuat dholim',{fetcher:async path=>new Response(await readFile(path))});
+          console.log(JSON.stringify({searched:actual.searched,errors:actual.errors,hits:actual.hits.slice(0,5)},null,2));
+          assert.equal(actual.searched,27,JSON.stringify(actual.errors));
+          assert.equal(actual.errors.length,0);
+          assert.ok(actual.hits.length>0);
+          for(const hit of actual.hits){assert.ok((await readFile(hit.path,'utf8')).includes(hit.quote),'Quote must exist verbatim: '+hit.id);}
+          console.log('Real source retrieval passed for 27 books');
+          JS
