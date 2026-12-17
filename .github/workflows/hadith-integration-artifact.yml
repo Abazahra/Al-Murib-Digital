@@ -24,6 +24,8 @@ jobs:
           for title,slug,needle in [('Al-Muwaththa Malik','al-muwatta','MalikIbnAnas.Muwatta'),('Sunan Ad-Darimi','sunan-darimi','CabdAllahDarimi.Sunan')]:
               x=next(x for x in extra if needle in x['url'])
               candidates.append((title,slug,x['url'],x['sha256']))
+          # Bukhari JK edition: registry explicitly records editorial review and redistribution permission.
+          candidates.append(('Shahih Bukhari','sahih-bukhari','https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed','69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7'))
           for title,slug,url,sha in candidates:
               s={'source_sha256':sha,'source_path':url}
               raw=urllib.request.urlopen(url,timeout=90).read()
@@ -49,5 +51,5 @@ jobs:
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add library/hadith/reader-index library/hadith/sahih-muslim library/hadith/sunan-nasai library/hadith/al-muwatta library/hadith/sunan-darimi
+          git add library/hadith/reader-index library/hadith/sahih-muslim library/hadith/sunan-nasai library/hadith/al-muwatta library/hadith/sunan-darimi library/hadith/sahih-bukhari
           if ! git diff --cached --quiet; then git commit -m 'Import reviewed OpenITI digital editions with reader indexes'; git push; fi
