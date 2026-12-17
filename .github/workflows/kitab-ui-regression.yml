@@ -1,7 +1,7 @@
 name: Kitab UI regression
 on:
   push:
-    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout, feat/version-4.3, feat/desktop-sidebar-4.4, feat/professional-desktop-4.5, fix/mobile-library-4.5.1, feat/thematic-search-4.6]
+    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout, feat/version-4.3, feat/desktop-sidebar-4.4, feat/professional-desktop-4.5, fix/mobile-library-4.5.1, feat/thematic-search-4.6, fix/thematic-diversity-4.6.1]
     paths: ['index.html','library/thematic-*.mjs','.github/workflows/kitab-ui-regression.yml']
 permissions:
   contents: read
@@ -45,6 +45,7 @@ jobs:
               await page.screenshot({path:'thematic-'+width+'.png',fullPage:true});
               const match=page.locator('#thematicResults article').first();
               const sourceLabel=await match.locator('p').last().textContent();
+              assert.match(await page.locator('#thematicStatus').textContent(),/\b(?:[2-9]|1[0-9]|2[0-7]) kitab cocok/);
               const expectedChunk=Number(sourceLabel.match(/Bagian (\d+)/)[1])-1;
               const expectedTitle=await match.locator('h3').textContent();
               await match.getByRole('button',{name:'Buka kitab dan kaji ibarat',exact:true}).click();
