@@ -26,6 +26,7 @@ jobs:
               candidates.append((title,slug,x['url'],x['sha256']))
           # Bukhari JK edition: registry explicitly records editorial review and redistribution permission.
           candidates.append(('Shahih Bukhari','sahih-bukhari','https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed','69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7'))
+          candidates.append(('Sunan Tirmidzi','sunan-tirmidhi','https://raw.githubusercontent.com/OpenITI/0300AH/fd63638f690c1989966d9cc7612145fca19d878b/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.Shamela0007895-ara2','8ac7c1a66705c26ab2c968a691c885c008735def6d748995e747dee44375f270'))
           for title,slug,url,sha in candidates:
               s={'source_sha256':sha,'source_path':url}
               raw=urllib.request.urlopen(url,timeout=90).read()
@@ -42,6 +43,18 @@ jobs:
                   excluded={j for i in hits for j in (i,i+1)}
                   removed=[dict(line=i+1,sha256=hashlib.sha256(lines[i]).hexdigest()) for i in sorted(excluded)]
                   raw=raw[:start]+b''.join(line for i,line in enumerate(lines) if i not in excluded)
+                  s['source_sha256']=hashlib.sha256(raw).hexdigest()
+              if slug=='sunan-tirmidhi':
+                  lines=raw[start:].splitlines(keepends=True)
+                  i=23869
+                  block=[x.decode() for x in lines[i:i+4]]
+                  assert len(block)==4 and all(x.startswith('### ||') for x in block)
+                  assert 'كذا في طبعة دار' in block[0] and 'ليس في طبعة الرسالة' in block[1] and 'نسخة دار الكتب' in block[2] and 'الشيخ شاكر' in block[3]
+                  quote=block[1].split('وقوله ',1)[1].split(' ليس في طبعة الرسالة',1)[0]
+                  assert quote.startswith('وسألت محمدا') and quote.endswith('مقارب الحديث')
+                  removed=[dict(line=j+1,sha256=hashlib.sha256(lines[j]).hexdigest()) for j in range(i,i+4)]
+                  replacement=('# [نقل تراثي ورد في تعليق النسخة الرقمية، وليس موضعه في المتن محققا]\n# '+quote+'\n').encode()
+                  raw=raw[:start]+b''.join(lines[:i])+replacement+b''.join(lines[i+4:])
                   s['source_sha256']=hashlib.sha256(raw).hexdigest()
               chunks=[];pos=start;heading=''
               for line in raw[start:].splitlines(keepends=True):
@@ -63,5 +76,5 @@ jobs:
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add library/hadith/reader-index library/hadith/sahih-muslim library/hadith/sunan-nasai library/hadith/al-muwatta library/hadith/sunan-darimi library/hadith/sahih-bukhari library/hadith/sunan-ibn-majah library/hadith/sunan-abu-dawud library/hadith/musnad-ahmad
+          git add library/hadith/reader-index library/hadith/sahih-muslim library/hadith/sunan-nasai library/hadith/al-muwatta library/hadith/sunan-darimi library/hadith/sahih-bukhari library/hadith/sunan-ibn-majah library/hadith/sunan-abu-dawud library/hadith/musnad-ahmad library/hadith/sunan-tirmidhi
           if ! git diff --cached --quiet; then git commit -m 'Import reviewed OpenITI digital editions with reader indexes'; git push; fi
