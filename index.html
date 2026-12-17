@@ -2009,8 +2009,8 @@ form.addEventListener('submit',async e=>{
  h.quote=new TextDecoder('utf-8',{fatal:true}).decode(bytes);h.pageMarkers=h.quote.match(/PageV\d+P\d+/g)||[];
  }catch(err){if(seq===renderSequence)status.textContent='Gagal: '+err.message;return;}}
  if(seq!==renderSequence)return;
- const top=add('div','',results,'flex items-center justify-end gap-2');add('span','Daftar bab',top,'text-sm');
- const toc=document.createElement('select');toc.className='border rounded-lg p-2 max-w-full';toc.setAttribute('aria-label','Daftar bab');
+ const top=add('div','',results,'flex items-center justify-end gap-2 w-full min-w-0');top.style.minWidth='0';const tocLabel=add('span','Daftar bab',top,'text-sm whitespace-nowrap shrink-0');tocLabel.style.flexShrink='0';
+ const toc=document.createElement('select');toc.className='border rounded-lg p-2 min-w-0';toc.style.width='min(100%, 24rem)';toc.style.maxWidth='100%';toc.style.minWidth='0';toc.style.flex='0 1 auto';toc.style.textOverflow='ellipsis';toc.setAttribute('aria-label','Daftar bab');
  hits.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(x.heading||('Bagian '+(i+1))).replace(/@Q[BE]@/g,'').replace(/^\s*#+\s*[|$]*\s*/,'');toc.append(o);});toc.value=current;top.append(toc);toc.addEventListener('change',()=>{current=Number(toc.value);renderReader();});
  const arabicTitle=document.getElementById('turatsBook').selectedOptions[0]?.dataset.arabicTitle;if(arabicTitle){const title=add('h3',arabicTitle,results,'text-center font-arabic font-bold text-2xl');title.lang='ar';title.dir='rtl';}add('h3',h.title,results,'text-center font-bold text-lg');add('h4',(h.heading||('Bagian '+(current+1))).replace(/@Q[BE]@/g,'').replace(/^\s*#+\s*[|$]*\s*/,''),results,'font-bold border-t pt-4');
  const cleanQuote=h.quote.replace(/@Q[BE]@/g,'').replace(/^[ \t]*#+[ \t]*[|$]*[ \t]*/gm,'').replace(/^[ \t]*[|$]+[ \t]*/gm,'').replace(/PageV\d+P\d+/g,'').replace(/\bms\d+\b/g,'').replace(/^[ \t]*(?:#+|~~)[ \t]*/gm,'').trim();

@@ -1,7 +1,7 @@
 name: Kitab UI regression
 on:
   push:
-    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context]
+    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout]
     paths: ['index.html','.github/workflows/kitab-ui-regression.yml']
 permissions:
   contents: read
@@ -65,6 +65,7 @@ jobs:
                 const reader=page.locator('#turatsResults');
                 await reader.locator('select[aria-label="Daftar bab"]').waitFor({timeout:60000});
                 assert.equal(await reader.locator('h3[lang="ar"]').textContent(),title);
+                assert.ok(await reader.locator('select[aria-label="Daftar bab"]').evaluate(el=>{const row=el.parentElement, label=row.querySelector('span'), r=row.getBoundingClientRect(), a=label.getBoundingClientRect(), b=el.getBoundingClientRect();return a.left>=r.left-1&&b.right<=r.right+1&&a.right<=b.left+1&&getComputedStyle(label).whiteSpace==='nowrap';}),'Chapter selector and label must fit inside reader row');
                 await reader.getByRole('button',{name:'Selanjutnya ›',exact:true}).click();
                 await page.waitForFunction(()=>document.querySelector('#turatsResults select')?.value==='1');
                 assert.match(await reader.locator('p[dir="rtl"]').textContent(),/[\u0600-\u06ff]/);
@@ -79,6 +80,7 @@ jobs:
                 const reader=page.locator('#turatsResults');
                 await reader.locator('select[aria-label="Daftar bab"]').waitFor({timeout:60000});
                 assert.equal(await reader.locator('h3[lang="ar"]').textContent(),title);
+                assert.ok(await reader.locator('select[aria-label="Daftar bab"]').evaluate(el=>{const row=el.parentElement, label=row.querySelector('span'), r=row.getBoundingClientRect(), a=label.getBoundingClientRect(), b=el.getBoundingClientRect();return a.left>=r.left-1&&b.right<=r.right+1&&a.right<=b.left+1&&getComputedStyle(label).whiteSpace==='nowrap';}),'Chapter selector and label must fit inside reader row');
                 await reader.getByRole('button',{name:'Selanjutnya ›',exact:true}).click();
                 await page.waitForFunction(()=>document.querySelector('#turatsResults select')?.value==='1');
                 assert.match(await reader.locator('p[dir="rtl"]').textContent(),/[\u0600-\u06ff]/);
@@ -93,6 +95,7 @@ jobs:
                 const reader=page.locator('#turatsResults');
                 await reader.locator('select[aria-label="Daftar bab"]').waitFor({timeout:60000});
                 assert.equal(await reader.locator('h3[lang="ar"]').textContent(),title);
+                assert.ok(await reader.locator('select[aria-label="Daftar bab"]').evaluate(el=>{const row=el.parentElement, label=row.querySelector('span'), r=row.getBoundingClientRect(), a=label.getBoundingClientRect(), b=el.getBoundingClientRect();return a.left>=r.left-1&&b.right<=r.right+1&&a.right<=b.left+1&&getComputedStyle(label).whiteSpace==='nowrap';}),'Chapter selector and label must fit inside reader row');
                 await reader.getByRole('button',{name:'Selanjutnya ›',exact:true}).click();
                 await page.waitForFunction(()=>document.querySelector('#turatsResults select')?.value==='1');
                 assert.match(await reader.locator('p[dir="rtl"]').textContent(),/[\u0600-\u06ff]/);
