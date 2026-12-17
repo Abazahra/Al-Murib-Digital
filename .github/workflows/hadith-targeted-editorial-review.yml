@@ -1,4 +1,4 @@
-name: Hadith targeted editorial review
+name: Final four hadith editorial review
 on:
   push:
     branches: [feat/kitab-reader-first]
@@ -20,15 +20,15 @@ jobs:
           candidates += [('https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed','69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7'),('https://raw.githubusercontent.com/OpenITI/0300AH/fd63638f690c1989966d9cc7612145fca19d878b/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.Shamela0007895-ara2','8ac7c1a66705c26ab2c968a691c885c008735def6d748995e747dee44375f270')]
           rows=[]
           for url,sha in candidates:
-              if not any(k in url for k in ('0261Muslim.Sahih','0303Nasai.SunanSughra','0279Tirmidhi.Sunan.Shamela0007895','0255CabdAllahDarimi.Sunan')):continue
+              if not any(k in url for k in ('0273IbnMaja.Sunan','0275AbuDawudSijistani.Sunan','0279Tirmidhi.Sunan.Shamela0007895','0241IbnHanbal.Musnad')):continue
               raw=urllib.request.urlopen(url,timeout=90).read()
               assert hashlib.sha256(raw).hexdigest()==sha
               body=raw.decode().split('#META#Header#End#',1)[1]
               lines=body.splitlines()
               hits=[]
               for i,line in enumerate(lines):
-                  if re.search(r'الهامش|الحاشية|حاشية المحقق|قال المحقق|تعليق المحقق|تحقيق الدكتور|حكم الألباني|قال الألباني',line):
-                      hits.append(dict(line=i+1,context=[x[:1200] for x in lines[max(0,i-1):i+2]]))
+                  if re.search(r'الهامش|الحاشية|حاشية المحقق|قال المحقق|تعليق المحقق|تحقيق الدكتور|حكم الألباني|قال الألباني|دار الغرب|طبعة الرسالة|دار الكتب العلمية|\[حكم الألباني\]',line):
+                      hits.append(dict(line=i+1,context=[x[:2500] for x in lines[max(0,i-3):i+4]]))
               row=dict(uri=url.rsplit('/',1)[-1],hits=hits,first_nonempty=[x[:500] for x in lines if x.strip()][:12],last_nonempty=[x[:500] for x in lines if x.strip()][-12:],publication_approved=False)
               rows.append(row)
               print(json.dumps(row,ensure_ascii=False),flush=True)
