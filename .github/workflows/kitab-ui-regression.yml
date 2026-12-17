@@ -43,6 +43,18 @@ jobs:
               assert.ok(await page.locator('#thematicResults article blockquote').first().evaluate(el=>el.dir==='rtl'));
               assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
               await page.screenshot({path:'thematic-'+width+'.png',fullPage:true});
+              const match=page.locator('#thematicResults article').first();
+              const sourceLabel=await match.locator('p').last().textContent();
+              const expectedChunk=Number(sourceLabel.match(/Bagian (\d+)/)[1])-1;
+              const expectedTitle=await match.locator('h3').textContent();
+              await match.getByRole('button',{name:'Buka kitab dan kaji ibarat',exact:true}).click();
+              const thematicReader=page.locator('#turatsResults');
+              await thematicReader.locator('select[aria-label="Daftar bab"]').waitFor({timeout:60000});
+              assert.equal(await thematicReader.locator('select[aria-label="Daftar bab"]').inputValue(),String(expectedChunk));
+              assert.ok((await thematicReader.locator('h3').allTextContents()).includes(expectedTitle));
+              for(const label of ['Terjemahkan','Jelaskan','Analisis ibarat']) assert.ok(await thematicReader.getByRole('button',{name:label,exact:true}).isVisible());
+              await page.locator('#turatsBack').click();
+              assert.ok(await page.locator('#thematicPanel').isVisible());
               await page.locator('#thematicClose').click();
               assert.ok(await page.locator('#kitabCategories').isVisible());
               const cards=page.locator('#kitabCategories button');
