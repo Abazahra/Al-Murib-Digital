@@ -62,6 +62,18 @@ export function expandQuery(query){
 export function scorePassage(passage,groups){
  if(!groups.length)return 0;
  const normalized=normalizeArabic(passage);
+ // Conservative relation filter for ruler-as-oppressor, not mere co-occurrence.
+ const rulerGroup=groups.some(g=>g.includes('سلطان')&&g.includes('حاكم'));
+ const injusticeGroup=groups.some(g=>g.includes('ظلم')&&g.includes('جائر'));
+ if(rulerGroup&&injusticeGroup){
+  const ruler='(?:امام|حاكم|امير|سلطان|ملك|والي)';
+  const adj='(?:جائر|ظالم)';
+  const text=normalized.replace(/~~|PageV\d+P\d+|ms\d+/g,' ').replace(/\s+/g,' ');
+  const direct=new RegExp('(?:^|[^ء-ي])(?:[وبفل]?ال)?'+ruler+'\\s+(?:ال)?'+adj+'(?:$|[^ء-ي])');
+  const action=new RegExp('(?:^|[^ء-ي])(?:[وف]?)(?:ظلم|يظلم|جار|يجور)\\s+(?:ال)?'+ruler+'(?:$|[^ء-ي])');
+  const possessive=new RegExp('(?:^|[^ء-ي])(?:[وبف]?)(?:ظلم|جور)\\s+(?:ال)?'+ruler+'(?:$|[^ء-ي])');
+  if(!direct.test(text)&&!action.test(text)&&!possessive.test(text))return 0;
+ }
  const matched=groups.map(terms=>terms.some(term=>normalized.includes(term)));
  return matched.every(Boolean)?matched.length:0;
 }
