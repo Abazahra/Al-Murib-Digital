@@ -1,0 +1,87 @@
+{
+  "run": 49927899992,
+  "results": [
+    {
+      "title": "Sahih Muslim",
+      "sha256": "8126f063f53504b68d6e9e133cec049c10acf498c501f5f4897013efc1e56d9e",
+      "headings": 7908,
+      "chunks": 7909,
+      "max_chunk_bytes": 34540,
+      "body_reconstructed": true,
+      "structure_usable": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Sunan Ibn Majah",
+      "sha256": "a8ca427804457198efc8cb516bb5ad91da500a9d8fe1a697a7e11e5239a07782",
+      "headings": 5804,
+      "chunks": 5805,
+      "max_chunk_bytes": 9042,
+      "body_reconstructed": true,
+      "structure_usable": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Sunan Abi Dawud",
+      "sha256": "f153a439d58e7fbeded321cd6ba9cba3b5402c5d3b3286ca3dde9b620d6feef6",
+      "headings": 8093,
+      "chunks": 8094,
+      "max_chunk_bytes": 3110,
+      "body_reconstructed": true,
+      "structure_usable": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Jami al-Tirmidhi",
+      "sha256": "965e8032d319ca639eebeac0f213a154acb379e3faaf49fd9a46b1f9289ec6e2",
+      "headings": 6219,
+      "chunks": 6220,
+      "max_chunk_bytes": 7840,
+      "body_reconstructed": true,
+      "structure_usable": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Sunan al-Nasai al-Sughra",
+      "sha256": "be25ffbca47a4274c181e8955c1f91e5abaeabcebb826c0ef1997650ea27c50c",
+      "headings": 8389,
+      "chunks": 8390,
+      "max_chunk_bytes": 4407,
+      "body_reconstructed": true,
+      "structure_usable": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Musnad Ahmad",
+      "sha256": "00ee0f74327d83af587153983d04ad45367fea42338566c82e871df30c2ceaa6",
+      "headings": 1339,
+      "chunks": 1340,
+      "max_chunk_bytes": 1812938,
+      "body_reconstructed": true,
+      "structure_usable": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Muwatta Malik",
+      "sha256": "1402840d20bf094e127d75450d0e77df82ca2f056c9c426300f6758a3ca1d3fb",
+      "headings": 763,
+      "chunks": 764,
+      "max_chunk_bytes": 12550,
+      "body_reconstructed": true,
+      "structure_usable": true,
+      "publication_approved": false
+    },
+    {
+      "title": "Sunan al-Darimi",
+      "sha256": "9018a1a6cb4301d4e085c0f35a248cc0e0b4d88b4deed8ab2ee92995a5c8b248",
+      "headings": 0,
+      "chunks": 1,
+      "max_chunk_bytes": 1573371,
+      "body_reconstructed": true,
+      "structure_usable": false,
+      "publication_approved": false
+    }
+  ],
+  "diagnostic_only": true,
+  "publication_approved": false
+}

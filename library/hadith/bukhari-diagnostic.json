@@ -1,0 +1,23 @@
+{
+  "uri": "0256Bukhari.Sahih.JK000110-ara1",
+  "source_commit": "bcd338b0a4d98cfda90ff189320ddc4142e0f992",
+  "run": 49867711736,
+  "metadata": {
+    "characters": 2349294,
+    "tokens": 609626
+  },
+  "clean": {
+    "characters": 2309065,
+    "tokens": 593471,
+    "sha256": "69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7"
+  },
+  "preclean": {
+    "characters": 2309065,
+    "tokens": 593471,
+    "sha256": "4466fb3b1228584c69df8b50a56b74a3d6beacd6a410af47c59e9637140db2a8"
+  },
+  "method": "openiti 0.1.6 ar_ch_cnt/ar_tok_cnt on body",
+  "status": "quarantine_metadata_mismatch",
+  "publication_approved": false,
+  "conclusion": "Equal counts do not establish identical text or completeness; cleaning does not explain count delta. Preserve source metadata; compare other editions."
+}

@@ -1,0 +1,42 @@
+name: Bukhari content comparison
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/bukhari-content-comparison.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install openiti==0.1.6
+      - run: |
+          python - <<'PY'
+          import urllib.request, hashlib, json, re
+          from pathlib import Path
+          from openiti.helper.ara import ar_ch_cnt, ar_tok_cnt
+          base='https://raw.githubusercontent.com/OpenITI/0275AH/'
+          path='/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1'
+          revisions=['0e6f8a4fd69f932670f872d207bae037d2727332','317e2dba74d05825fc2a588bf65270fd667d7747','47dfd28db9e158c7101c7df1162d4dc99bb70303']
+          rows=[]
+          bodies=[]
+          for rev in revisions:
+              raw=urllib.request.urlopen(base+rev+path+'.completed',timeout=90).read()
+              meta=urllib.request.urlopen(base+rev+path+'.yml',timeout=90).read().decode('utf8')
+              body=raw.decode('utf8').split('#META#Header#End#',1)[1]
+              bodies.append(body)
+              tokens=re.findall(r'[\u0621-\u063a\u0641-\u064a]+',body)
+              row=dict(revision=rev,body_sha256=hashlib.sha256(body.encode()).hexdigest(),arabic_sequence_sha256=hashlib.sha256(' '.join(tokens).encode()).hexdigest(),arabic_tokens_regex=len(tokens),official_tokens=ar_tok_cnt(body),official_characters=ar_ch_cnt(body),metadata_count_lines=[x for x in meta.splitlines() if 'LENGTH' in x],publication_approved=False)
+              rows.append(row)
+              print(json.dumps(row,ensure_ascii=False))
+          report=dict(revisions=rows,identical_body=all(x==bodies[0] for x in bodies),identical_arabic_sequence=len({x['arabic_sequence_sha256'] for x in rows})==1,publication_approved=False)
+          print(json.dumps(report,ensure_ascii=False))
+          Path('comparison.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bukhari-content-comparison
+          path: comparison.json

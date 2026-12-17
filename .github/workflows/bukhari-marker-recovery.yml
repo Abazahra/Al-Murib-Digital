@@ -1,0 +1,39 @@
+name: Bukhari marker recovery
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/bukhari-marker-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,re,hashlib,json
+          from pathlib import Path
+          url='https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.Shamela0001681-ara1'
+          raw=urllib.request.urlopen(url,timeout=90).read()
+          assert hashlib.sha256(raw).hexdigest()=='16f95173b9ea1927b577ff85dc7e2a8351b8287e4ea9863782c4c5fc87ac8132'
+          body=raw.decode().split('#META#Header#End#',1)[1]
+          strict=set(map(int,re.findall(r'(?m)^###\s*\|\s*(\d+)\s*[-–]\s*$',body)))
+          missing=set(range(1,7564))-strict
+          patterns={'heading_inline':r'(?m)^### *[|$]+ *(\d+) *[-–—:]','paragraph_inline':r'(?m)^# *(\d+) *[-–—:]','continuation_inline':r'(?m)^~~ *(\d+) *[-–—:]','any_line_number':r'(?m)^[#~|$ ]*(\d+) *[-–—:]'}
+          recovered={}
+          for key,pat in patterns.items():
+              recovered[key]=sorted(missing & set(map(int,re.findall(pat,body))))
+          union=set().union(*map(set,recovered.values()))
+          remaining=sorted(missing-union)
+          examples={}
+          for n in remaining:
+              hits=[m.group(0)[:180] for m in re.finditer(r'(?m)^.*?(?<!\d)'+str(n)+r'(?!\d).*$',body)]
+              examples[str(n)]=hits[:3]
+          report=dict(original_missing=len(missing),recovered_by_pattern=recovered,recovered_unique=len(union),remaining=remaining,remaining_examples=examples,publication_approved=False,limitation='Recovered numeric markers are candidates only, not verified hadith content.')
+          print(json.dumps(dict(original_missing=len(missing),recovered_unique=len(union),remaining_count=len(remaining),remaining_sample=remaining[:30],pattern_counts={k:len(v) for k,v in recovered.items()})))
+          Path('marker-recovery.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marker-recovery
+          path: marker-recovery.json

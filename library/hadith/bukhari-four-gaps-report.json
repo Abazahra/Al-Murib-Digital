@@ -1,0 +1,42 @@
+{
+  "run": 49927596658,
+  "targeted": [
+    {
+      "number": 5710,
+      "comparisons": [
+        {
+          "candidate_ordered": null,
+          "alternate_ordered": null
+        }
+      ]
+    },
+    {
+      "number": 5711,
+      "comparisons": [
+        {
+          "candidate_ordered": null,
+          "alternate_ordered": null
+        }
+      ]
+    },
+    {
+      "number": 6074,
+      "comparisons": [
+        {
+          "candidate_ordered": null,
+          "alternate_ordered": null
+        }
+      ]
+    },
+    {
+      "number": 6075,
+      "comparisons": [
+        {
+          "candidate_ordered": null,
+          "alternate_ordered": null
+        }
+      ]
+    }
+  ],
+  "publication_approved": false
+}

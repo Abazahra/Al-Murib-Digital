@@ -1,0 +1,13 @@
+name: Hadith structure tests
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['scripts/audit_hadith_structure.py', '.github/workflows/hadith-structure-test.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/audit_hadith_structure.py --self-test

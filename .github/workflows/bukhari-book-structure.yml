@@ -1,0 +1,34 @@
+name: Bukhari book structure
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/bukhari-book-structure.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,hashlib,re,json,unicodedata
+          from pathlib import Path
+          from collections import Counter
+          base='https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.'
+          def load(name,sha):
+              raw=urllib.request.urlopen(base+name,timeout=90).read()
+              assert hashlib.sha256(raw).hexdigest()==sha
+              body=raw.decode().split('#META#Header#End#',1)[1]
+              headings=[(m[1],m[2].strip()) for m in re.finditer(r'(?m)^###\s*([|$]+)\s*(.*)$',body)]
+              books=[dict(level=level,title=title) for level,title in headings if re.search(r'(?:^|\s)كتاب\s',title)]
+              return dict(level_counts=dict(Counter(level for level,title in headings)),book_candidates=books,first_headings=headings[:8],middle_headings=headings[len(headings)//2:len(headings)//2+8],last_headings=headings[-8:],body_start=body[:300],body_end=body[-300:])
+          report=dict(candidate=load('JK000110-ara1.completed','69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7'),alternate=load('Shamela0001681-ara1','16f95173b9ea1927b577ff85dc7e2a8351b8287e4ea9863782c4c5fc87ac8132'),publication_approved=False)
+          for key in ('candidate','alternate'):
+              x=report[key]
+              print(json.dumps(dict(source=key,levels=x['level_counts'],book_candidates=len(x['book_candidates']),first=x['first_headings'],middle=x['middle_headings'],last=x['last_headings'],book_titles=x['book_candidates'][:120]),ensure_ascii=False))
+          Path('structure.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bukhari-book-structure
+          path: structure.json

@@ -1,0 +1,37 @@
+name: Bukhari navigation pilot (diagnostic only)
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/bukhari-navigation-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import json,sys,urllib.request,hashlib
+          from pathlib import Path
+          sys.path.insert(0,'scripts')
+          from build_hadith_navigation import build
+          registry=json.loads(Path('library/sources.json').read_text())
+          entries=registry if isinstance(registry,list) else registry['sources']
+          source=next(x for x in entries if x.get('source_uri')=='0256Bukhari.Sahih.JK000110-ara1')
+          diagnostic=json.loads(Path('library/hadith/bukhari-diagnostic.json').read_text())
+          raw=urllib.request.urlopen(source['raw_text_url'],timeout=90).read()
+          assert diagnostic['publication_approved'] is False
+          approval=dict(status=source['verification_status'],redistribution_allowed=source['redistribution_allowed'],sha256=diagnostic['clean']['sha256'])
+          chunks=build(raw,approval)
+          assert chunks
+          for c in chunks:
+              assert hashlib.sha256(raw[c['start_byte']:c['end_byte']]).hexdigest()==c['text_sha256']
+          report=dict(uri=source['source_uri'],chunk_count=len(chunks),source_bytes=len(raw),all_chunk_checksums_verified=True,publication_approved=False,reason='Metadata mismatch unresolved; diagnostic only')
+          print(json.dumps(report))
+          Path('bukhari-pilot-report.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bukhari-pilot-report
+          path: bukhari-pilot-report.json

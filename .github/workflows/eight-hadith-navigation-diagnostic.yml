@@ -1,0 +1,44 @@
+name: Eight hadith navigation diagnostic
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/eight-hadith-navigation-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import json,re,hashlib,urllib.request,concurrent.futures
+          from pathlib import Path
+          sources=json.loads(Path('library/hadith/source-audit.json').read_text())['sources'][1:]
+          inputs=[(s['title'],'https://raw.githubusercontent.com/OpenITI/'+s['openiti_repo']+'/'+s['pinned_commit']+'/'+s['source_path'],s['source_sha256']) for s in sources]
+          for title,s in zip(['Musnad Ahmad','Muwatta Malik','Sunan al-Darimi'],json.loads(Path('library/hadith/additional-three-audit-results.json').read_text())['reports']):
+              inputs.append((title,s['url'],s['sha256']))
+          def audit(item):
+              title,url,sha=item
+              raw=urllib.request.urlopen(url,timeout=120).read()
+              assert hashlib.sha256(raw).hexdigest()==sha
+              raw.decode('utf-8')
+              marker=b'#META#Header#End#'
+              start=raw.index(marker)+len(marker)
+              body=raw[start:]
+              heads=list(re.finditer(rb'^### +([|$]+)',body,re.M))
+              offsets=sorted(set([start,len(raw)]+[start+m.start() for m in heads]))
+              chunks=[raw[a:b] for a,b in zip(offsets,offsets[1:])]
+              assert b''.join(chunks)==body
+              for c in chunks: c.decode('utf-8')
+              return dict(title=title,sha256=sha,headings=len(heads),chunks=len(chunks),max_chunk_bytes=max(map(len,chunks)),body_reconstructed=True,structure_usable=bool(heads),publication_approved=False)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(audit,inputs))
+          report=dict(results=results,diagnostic_only=True,publication_approved=False)
+          print(json.dumps(report))
+          Path('eight-navigation-report.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eight-navigation-report
+          path: eight-navigation-report.json

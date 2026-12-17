@@ -1,0 +1,50 @@
+{
+  "run": 49916319843,
+  "reports": [
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0250AH/f696aad3d7ebc3c4fcaf0ef9f8fd6d17df736797/data/0241IbnHanbal/0241IbnHanbal.Musnad/0241IbnHanbal.Musnad.Shamela0025794-ara1.mARkdown",
+      "blob": "5a0a8001097b0283153ce0e009fad13e4c0b8ac0",
+      "c": 6219636,
+      "t": 1615923,
+      "bytes": 15695392,
+      "sha256": "00ee0f74327d83af587153983d04ad45367fea42338566c82e871df30c2ceaa6",
+      "counts": [
+        6091878,
+        1588089
+      ],
+      "metadata_match": false,
+      "headings": 1339,
+      "publication_approved": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0200AH/2ed08acc15faa3f8211023528b4d9732b4483db3/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
+      "blob": "a8ce4cf6fe5e2ca05d7e7f933cc197ac6bf596af",
+      "c": 558720,
+      "t": 148370,
+      "bytes": 1397896,
+      "sha256": "1402840d20bf094e127d75450d0e77df82ca2f056c9c426300f6758a3ca1d3fb",
+      "counts": [
+        555218,
+        146475
+      ],
+      "metadata_match": false,
+      "headings": 763,
+      "publication_approved": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0255CabdAllahDarimi/0255CabdAllahDarimi.Sunan/0255CabdAllahDarimi.Sunan.JK000842-ara1",
+      "blob": "9fb19852b0dd38597a47fb014b5732d9f4dba6a0",
+      "c": 674126,
+      "t": 179275,
+      "bytes": 1574728,
+      "sha256": "9018a1a6cb4301d4e085c0f35a248cc0e0b4d88b4deed8ab2ee92995a5c8b248",
+      "counts": [
+        657049,
+        172969
+      ],
+      "metadata_match": false,
+      "headings": 0,
+      "publication_approved": false
+    }
+  ]
+}

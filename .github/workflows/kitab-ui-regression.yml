@@ -1,0 +1,112 @@
+name: Kitab UI regression
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['index.html','.github/workflows/kitab-ui-regression.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/kitab-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch();
+          try {
+            for(const width of [360,768,1366]){
+              const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:'block'});
+              await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
+              await page.waitForFunction(()=>document.querySelectorAll('#kitabCategories button').length===6);
+              await page.evaluate(()=>switchAppTab('kitab'));
+              const cards=page.locator('#kitabCategories button');
+              for(const [i,count] of [6,3,2,3,4,9].entries()){
+                await cards.nth(i).click();
+                assert.equal(await page.locator('#turatsCollection > *').count(),count);
+                assert.ok(await page.locator('#view-kitab').isVisible());
+                assert.ok(!(await page.locator('#kitabFilter').isVisible()));
+                assert.ok(!(await page.locator('#kitabAdvanced').isVisible()));
+                assert.equal(await page.locator('#turatsCollection > * svg').count(),count);
+                await page.locator('#kitabCategoryBack').click();
+                assert.ok(await page.locator('#kitabFilter').isVisible());
+              }
+              await cards.nth(0).click();
+              await page.locator('#turatsCollection button').first().click();
+              await page.locator('#turatsResults select[aria-label="Daftar bab"]').waitFor({timeout:60000});
+              assert.equal(await page.locator('#turatsResults p[dir="rtl"]').count(),1);
+              assert.equal(await page.locator('#turatsResults h3[lang="ar"]').textContent(),'الآجرومية');
+              const toc=page.locator('#turatsResults select');
+              if(await toc.locator('option').count()>1){await toc.selectOption('1');assert.equal(await toc.inputValue(),'1');await page.locator('#turatsResults').getByRole('button',{name:'‹ Sebelumnya',exact:true}).click();assert.equal(await toc.inputValue(),'0');}
+              await page.screenshot({path:'kitab-reader-'+width+'.png',fullPage:true});
+              for(const label of ['Terjemahkan','Jelaskan','Analisis ibarat']) assert.ok(await page.locator('#turatsResults').getByRole('button',{name:label,exact:true}).isVisible());
+              await page.locator('#turatsBack').click();
+              assert.ok(await page.locator('#kitabCategoryView').isVisible());
+              await page.locator('#kitabCategoryBack').click();
+              await page.locator('#kitabFilter').fill('الإعراب');
+              await page.getByRole('button',{name:'Telusuri isi kitab: الإعراب',exact:true}).click();
+              await page.waitForFunction(()=>!document.querySelector('#turatsForm button').disabled,{timeout:60000});
+              assert.equal(await page.locator('#turatsBook').inputValue(),'all-turats');
+              assert.ok(await page.locator('#turatsResults details').count()>0);
+              assert.ok(!(await page.locator('#turatsStatus').textContent()).includes('gagal dimuat'));
+              await page.locator('#turatsBack').click();
+              await page.locator('#kitabCategoryBack').click();
+              assert.ok(await page.locator('#kitabCategories').isVisible());
+              await cards.nth(4).click();
+              for(const [i,title] of ['المبسوط','المدونة','الأم','المغني'].entries()){
+                await page.locator('#turatsCollection button').nth(i).click();
+                const reader=page.locator('#turatsResults');
+                await reader.locator('select[aria-label="Daftar bab"]').waitFor({timeout:60000});
+                assert.equal(await reader.locator('h3[lang="ar"]').textContent(),title);
+                await reader.getByRole('button',{name:'Selanjutnya ›',exact:true}).click();
+                await page.waitForFunction(()=>document.querySelector('#turatsResults select')?.value==='1');
+                assert.match(await reader.locator('p[dir="rtl"]').textContent(),/[\u0600-\u06ff]/);
+                for(const label of ['Terjemahkan','Jelaskan','Analisis ibarat']) assert.ok(await reader.getByRole('button',{name:label,exact:true}).isVisible());
+                await page.screenshot({path:'kitab-reader-fiqh-'+i+'-'+width+'.png',fullPage:true});
+                await page.locator('#turatsBack').click();
+              }
+              await page.locator('#kitabCategoryBack').click();
+              await cards.nth(3).click();
+              for(const [i,title] of ['تفسير القرآن العظيم','الكشاف'].entries()){
+                await page.locator('#turatsCollection button').nth(i).click();
+                const reader=page.locator('#turatsResults');
+                await reader.locator('select[aria-label="Daftar bab"]').waitFor({timeout:60000});
+                assert.equal(await reader.locator('h3[lang="ar"]').textContent(),title);
+                await reader.getByRole('button',{name:'Selanjutnya ›',exact:true}).click();
+                await page.waitForFunction(()=>document.querySelector('#turatsResults select')?.value==='1');
+                assert.match(await reader.locator('p[dir="rtl"]').textContent(),/[\u0600-\u06ff]/);
+                for(const label of ['Terjemahkan','Jelaskan','Analisis ibarat']) assert.ok(await reader.getByRole('button',{name:label,exact:true}).isVisible());
+                await page.screenshot({path:'kitab-reader-tafsir-'+i+'-'+width+'.png',fullPage:true});
+                await page.locator('#turatsBack').click();
+              }
+              await page.locator('#kitabCategoryBack').click();
+              await cards.nth(5).click();
+              for(const [i,title] of ['صحيح مسلم','سنن النسائي','الموطأ','سنن الدارمي','صحيح البخاري','سنن أبي داود','سنن ابن ماجه','مسند أحمد','سنن الترمذي'].entries()){
+                await page.locator('#turatsCollection button').nth(i).click();
+                const reader=page.locator('#turatsResults');
+                await reader.locator('select[aria-label="Daftar bab"]').waitFor({timeout:60000});
+                assert.equal(await reader.locator('h3[lang="ar"]').textContent(),title);
+                await reader.getByRole('button',{name:'Selanjutnya ›',exact:true}).click();
+                await page.waitForFunction(()=>document.querySelector('#turatsResults select')?.value==='1');
+                assert.match(await reader.locator('p[dir="rtl"]').textContent(),/[\u0600-\u06ff]/);
+                for(const label of ['Terjemahkan','Jelaskan','Analisis ibarat']) assert.ok(await reader.getByRole('button',{name:label,exact:true}).isVisible());
+                await page.screenshot({path:'kitab-reader-hadith-'+i+'-'+width+'.png',fullPage:true});
+                await page.locator('#turatsBack').click();
+              }
+              console.log('PASS '+width);
+              await page.close();
+            }
+          } finally {await browser.close()}
+          JS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kitab-reader-screenshots
+          path: kitab-reader-*.png

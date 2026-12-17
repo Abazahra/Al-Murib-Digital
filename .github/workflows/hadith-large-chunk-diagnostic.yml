@@ -1,0 +1,34 @@
+name: Hadith large chunk diagnostic
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/hadith-large-chunk-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import json,hashlib,urllib.request,re
+          from pathlib import Path
+          sources=json.loads(Path('library/hadith/additional-three-audit-results.json').read_text())['reports']
+          reports=[]
+          for title,s in [('Musnad Ahmad',sources[0]),('Sunan al-Darimi',sources[2])]:
+              raw=urllib.request.urlopen(s['url'],timeout=120).read()
+              assert hashlib.sha256(raw).hexdigest()==s['sha256']
+              body=raw.split(b'#META#Header#End#',1)[1]
+              lines=body.splitlines(keepends=True)
+              chunks=[]; current=b''
+              for line in lines:
+                  if current and (len(current)+len(line)>24000 or re.match(rb'^### +[|$]+',line)):
+                      chunks.append(current); current=b''
+                  current+=line
+              if current: chunks.append(current)
+              assert b''.join(chunks)==body
+              for c in chunks: c.decode('utf-8')
+              reports.append(dict(title=title,segments=len(chunks),max_bytes=max(map(len,chunks)),oversize_segments=sum(len(c)>24000 for c in chunks),body_reconstructed=True,kind='technical_segment_not_hadith_or_chapter',publication_approved=False))
+          print(json.dumps(dict(results=reports)))
+          PY

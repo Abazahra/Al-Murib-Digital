@@ -1,0 +1,52 @@
+name: Bukhari validated import
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/bukhari-validated-import.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install openiti==0.1.6
+      - run: |
+          python - <<'PY'
+          import urllib.request, hashlib, re, json
+          from pathlib import Path
+          root='https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/'
+          name='0256Bukhari.Sahih.JK000110-ara1'
+          raw=urllib.request.urlopen(root+name+'.completed',timeout=60).read()
+          meta=urllib.request.urlopen(root+name+'.yml',timeout=30).read()
+          txt=raw.decode('utf-8')
+          yml=meta.decode('utf-8')
+          assert 'PRIMARY_VERSION' in yml and 'CLEANED_VERSION' in yml
+          assert '2349294' in yml and '609626' in yml
+          assert '#META#Header#End#' in txt
+          body=txt.split('#META#Header#End#',1)[1]
+          from openiti.helper.ara import ar_ch_cnt, ar_tok_cnt
+          counts={'characters':ar_ch_cnt(body),'tokens':ar_tok_cnt(body)}
+          print('Full text counts:',ar_ch_cnt(txt),ar_tok_cnt(txt))
+          print(counts)
+          expected={'characters':2349294,'tokens':609626}
+          oldroot=root.replace('bcd338b0a4d98cfda90ff189320ddc4142e0f992','pre-clean')
+          old=urllib.request.urlopen(oldroot+name+'.completed',timeout=60).read()
+          oldtxt=old.decode('utf-8')
+          oldbody=oldtxt.split('#META#Header#End#',1)[1]
+          before={'characters':ar_ch_cnt(oldbody),'tokens':ar_tok_cnt(oldbody)}
+          print('Pre-clean counts:',before,'full:',ar_ch_cnt(oldtxt),ar_tok_cnt(oldtxt))
+          print('Pre-clean SHA256:',hashlib.sha256(old).hexdigest())
+          print('Clean SHA256:',hashlib.sha256(raw).hexdigest())
+          matched=counts==expected
+          print('Current metadata match:',matched)
+          out=Path('bukhari-validated');out.mkdir()
+          (out/'source.completed').write_bytes(raw)
+          (out/'source-version.yml').write_bytes(meta)
+          (out/'manifest.json').write_text(json.dumps(dict(uri=name,source=root+name+'.completed',sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw),counts=counts,license='CC BY-NC-SA 4.0',limitations=['RANDOM_CHARS','edition pagination and heading discrepancies'],metadata_counts=expected,preclean_counts=before,metadata_match=matched,status='validated_staging_not_published' if matched else 'quarantine_metadata_mismatch'),indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bukhari-diagnostic-not-publication
+          path: bukhari-validated/

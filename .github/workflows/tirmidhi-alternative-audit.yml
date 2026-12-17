@@ -1,0 +1,38 @@
+name: Tirmidhi alternative source audit
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/tirmidhi-alternative-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: pip install openiti==0.1.6
+      - run: |
+          python - <<'PY'
+          import urllib.request, hashlib, json, re
+          from openiti.helper.ara import ar_ch_cnt, ar_tok_cnt
+          from pathlib import Path
+          root='https://raw.githubusercontent.com/OpenITI/0300AH/fd63638f690c1989966d9cc7612145fca19d878b/data/0279Tirmidhi/0279Tirmidhi.Sunan/'
+          name='0279Tirmidhi.Sunan.Shamela0007895-ara2'
+          raw=urllib.request.urlopen(root+name,timeout=60).read()
+          meta=urllib.request.urlopen(root+name+'.yml',timeout=60).read()
+          def blob(b): return hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
+          assert len(raw)==3826249
+          assert blob(raw)=='64612edfe30a8b45e639ce8fc3afaa68b28015e3'
+          assert blob(meta)=='758e3877946d4d0ada798f8d46626646037dc0d1'
+          txt=raw.decode('utf8')
+          body=txt.split('#META#Header#End#',1)[1]
+          counts=dict(characters=ar_ch_cnt(body),tokens=ar_tok_cnt(body))
+          expected=dict(characters=1453498,tokens=384064)
+          report=dict(uri=name,source=root+name,sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw),counts=counts,expected=expected,metadata_match=counts==expected,headings=len(re.findall(r'^###',body,re.M)),publication_approved=False,blocker='Modern edition redistribution rights require review')
+          print(json.dumps(report))
+          Path('tirmidhi-audit.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tirmidhi-audit
+          path: tirmidhi-audit.json

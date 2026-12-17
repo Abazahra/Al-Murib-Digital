@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "audit_run": "https://github.com/Abazahra/Al-Murib-Digital/actions/runs/49865864889",
+  "audited_at_utc": "2026-12-16T17:58:52Z",
+  "source_license_claim": "CC BY-NC-SA 4.0 (OpenITI corpus); specific edition and editorial rights require review",
+  "imported": false,
+  "limitations": [
+    "Workflow checks source presence, UTF-8, header, SHA-256 and number of heading lines. It does not validate every hadith boundary, page marker, edition, rights, or completeness.",
+    "Sahih Muslim OpenITI version warns of repeated page markers and V000P000.",
+    "Jami al-Tirmidhi OpenITI version flags MISSING_TEXT.",
+    "Several version metadata files contain template placeholders; bibliographic details cannot be treated as fully verified.",
+    "Sunan al-Nasai digital version omits the edition's commentary and marginal notes."
+  ],
+  "sources": [
+    {
+      "title": "Sahih al-Bukhari",
+      "openiti_repo": "0275AH",
+      "pinned_commit": "bcd338b0a4d98cfda90ff189320ddc4142e0f992",
+      "source_path": "data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.Shamela0001681-ara1",
+      "metadata_path": "data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.Shamela0001681-ara1.yml",
+      "source_bytes": 6039255,
+      "source_sha256": "16f95173b9ea1927b577ff85dc7e2a8351b8287e4ea9863782c4c5fc87ac8132",
+      "heading_line_count": 12888,
+      "metadata_excerpt": "00#VERS#CLENGTH##: 2383137\n00#VERS#LENGTH###: 611147\n00#VERS#URI######: 0256Bukhari.Sahih.Shamela0001681-ara1\n80#VERS#BASED####: permalink, permalink, permalink\n80#VERS#COLLATED#: permalink, permalink, permalink\n80#VERS#LINKS####: all@id, vol1@id, vol2@id, vol3@id, volX@id\n90#VERS#ANNOTATOR: the name of the annotator (latin characters; please\n    use consistently)\n90#VERS#COMMENT##: a free running comment here; you can add as many\n    lines as you see fit; the main goal of this comment section is to have a\n    place to record valuable information, which is difficult to formalize\n    into the above given categories.\n90#VERS#DATE#####: YYYY-MM-DD\n90#VERS#ISSUES###: formalized issues, separated with commas",
+      "status": "source_audited_not_imported"
+    },
+    {
+      "title": "Sahih Muslim",
+      "openiti_repo": "0275AH",
+      "pinned_commit": "bcd338b0a4d98cfda90ff189320ddc4142e0f992",
+      "source_path": "data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown",
+      "metadata_path": "data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.yml",
+      "source_bytes": 4933663,
+      "source_sha256": "8126f063f53504b68d6e9e133cec049c10acf498c501f5f4897013efc1e56d9e",
+      "heading_line_count": 7909,
+      "metadata_excerpt": "00#VERS#CLENGTH##: 1945463\n00#VERS#LENGTH###: 505827\n00#VERS#URI######: 0261Muslim.Sahih.Shamela0001727-ara1\n80#VERS#BASED####: http://www.worldcat.org/oclc/1158880746\n80#VERS#COLLATED#: http://www.worldcat.org/oclc/1158880746\n80#VERS#LINKS####: https://www.noor-book.com/كتاب-2674-صحيح-الامام-مسلم-ت-محمد-\n    فؤاد-عبدالباقي-ط-1-دار-احياء-التراث-العربي-pdf; https://archive.org/details/SASEH-Moslem\n90#VERS#ANNOTATOR: Omar Abdel-Ghaffar + (SHARIAsource-CnC)\n90#VERS#COMMENT##: The text itself generally corresponds to the printed version.\n    However, the pagination includes repetitions and many \"V000P000\" that appear\n    next to headings. The annotation system is off because of of the numbering of\n    the hadiths themselves.\n    NOTE OF THE REVIEWER (HRH): Some second-level headers do not exist in the PDF and are typed unnumbered by the typist(s). I tagged them with an asterisk (### || *).  2- Find other editions: https://archive.org/details/SahihMuslimKarmi; https://archive.org/details/sahih.muslem_201904; https://archive.org/details/20191030_20191030_1310\n    All paratextual elements\n    (introductions, footnotes, indices, ...)\n    removed by HRH and MGR (OpenITI Clean operation, 202",
+      "status": "source_audited_not_imported"
+    },
+    {
+      "title": "Sunan Ibn Majah",
+      "openiti_repo": "0275AH",
+      "pinned_commit": "bcd338b0a4d98cfda90ff189320ddc4142e0f992",
+      "source_path": "data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.Shamela0001198-ara1",
+      "metadata_path": "data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.Shamela0001198-ara1.yml",
+      "source_bytes": 2535073,
+      "source_sha256": "a8ca427804457198efc8cb516bb5ad91da500a9d8fe1a697a7e11e5239a07782",
+      "heading_line_count": 5805,
+      "metadata_excerpt": "00#VERS#CLENGTH##: 999484\n00#VERS#LENGTH###: 264420\n00#VERS#URI######: 0273IbnMaja.Sunan.Shamela0001198-ara1\n80#VERS#BASED####: permalink, permalink, permalink\n80#VERS#COLLATED#: permalink, permalink, permalink\n80#VERS#LINKS####: all@id, vol1@id, vol2@id, vol3@id, volX@id\n90#VERS#ANNOTATOR: the name of the annotator (latin characters; please\n    use consistently)\n90#VERS#COMMENT##: a free running comment here; you can add as many\n    lines as you see fit; the main goal of this comment section is to have a\n    place to record valuable information, which is difficult to formalize\n    into the above given categories.\n90#VERS#DATE#####: YYYY-MM-DD\n90#VERS#ISSUES###: formalized issues, separated with commas",
+      "status": "source_audited_not_imported"
+    },
+    {
+      "title": "Sunan Abi Dawud",
+      "openiti_repo": "0275AH",
+      "pinned_commit": "bcd338b0a4d98cfda90ff189320ddc4142e0f992",
+      "source_path": "data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.Shamela0001726-ara1",
+      "metadata_path": "data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.Shamela0001726-ara1.yml",
+      "source_bytes": 3398133,
+      "source_sha256": "f153a439d58e7fbeded321cd6ba9cba3b5402c5d3b3286ca3dde9b620d6feef6",
+      "heading_line_count": 8094,
+      "metadata_excerpt": "00#VERS#CLENGTH##: 1340132\n00#VERS#LENGTH###: 349904\n00#VERS#URI######: 0275AbuDawudSijistani.Sunan.Shamela0001726-ara1\n80#VERS#BASED####: permalink, permalink, permalink\n80#VERS#COLLATED#: permalink, permalink, permalink\n80#VERS#LINKS####: all@id, vol1@id, vol2@id, vol3@id, volX@id\n90#VERS#ANNOTATOR: the name of the annotator (latin characters; please\n    use consistently)\n90#VERS#COMMENT##: a free running comment here; you can add as many\n    lines as you see fit; the main goal of this comment section is to have a\n    place to record valuable information, which is difficult to formalize\n    into the above given categories.\n90#VERS#DATE#####: YYYY-MM-DD\n90#VERS#ISSUES###: formalized issues, separated with commas",
+      "status": "source_audited_not_imported"
+    },
+    {
+      "title": "Jami al-Tirmidhi",
+      "openiti_repo": "0300AH",
+      "pinned_commit": "fd63638f690c1989966d9cc7612145fca19d878b",
+      "source_path": "data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.Shamela0001435-ara1",
+      "metadata_path": "data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.Shamela0001435-ara1.yml",
+      "source_bytes": 3702921,
+      "source_sha256": "965e8032d319ca639eebeac0f213a154acb379e3faaf49fd9a46b1f9289ec6e2",
+      "heading_line_count": 6220,
+      "metadata_excerpt": "00#VERS#CLENGTH##: 1430304\n00#VERS#LENGTH###: 377401\n00#VERS#URI######: 0279Tirmidhi.Sunan.Shamela0001435-ara1\n80#VERS#BASED####: permalink, permalink, permalink\n80#VERS#COLLATED#: permalink, permalink, permalink\n80#VERS#LINKS####: all@id, vol1@id, vol2@id, vol3@id, volX@id\n90#VERS#ANNOTATOR: PV\n90#VERS#COMMENT##: This is the Shākir edition of al-Tirmidhī's Sunan.\n    al-Maktaba al-Shamela added to this edition al-Albānī's judgment\n    of the validity (ṣaḥīḥ / ḍaʿīf) of each ḥadīth.\n    PV removed these additions to the text,\n    and fixed the page numbers.\n    NB: some missing paragraphs: e.g., PageV01P020-21.\n90#VERS#DATE#####: 2024-10-08\n90#VERS#ISSUES###: MISSING_TEXT",
+      "status": "source_audited_not_imported"
+    },
+    {
+      "title": "Sunan al-Nasai al-Sughra",
+      "openiti_repo": "0325AH",
+      "pinned_commit": "515c48147f3da852f6c2a0a8edc3f703a206a335",
+      "source_path": "data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.Shamela0000829-ara1",
+      "metadata_path": "data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.Shamela0000829-ara1.yml",
+      "source_bytes": 3460338,
+      "source_sha256": "be25ffbca47a4274c181e8955c1f91e5abaeabcebb826c0ef1997650ea27c50c",
+      "heading_line_count": 8390,
+      "metadata_excerpt": "00#VERS#CLENGTH##: 1391982\n00#VERS#LENGTH###: 361144\n00#VERS#URI######: 0303Nasai.SunanSughra.Shamela0000829-ara1\n80#VERS#BASED####: http://www.worldcat.org/oclc/957290738\n80#VERS#COLLATED#: http://www.worldcat.org/oclc/957290738\n80#VERS#LINKS####: https://archive.org/details/waq106636waq\n90#VERS#ANNOTATOR: PV\n90#VERS#COMMENT##: The text is taken from an edition in which it is\n    published with a sharḥ by al-Suyuti and marginal notes by al-Sindī. The\n    sharḥ and marginal notes are not included in the digitized version.\n90#VERS#DATE#####: 2020-07-08\n90#VERS#ISSUES###: formalized issues, separated with commas",
+      "status": "source_audited_not_imported"
+    }
+  ]
+}

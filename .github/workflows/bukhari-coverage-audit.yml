@@ -1,0 +1,41 @@
+name: Bukhari coverage audit
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/bukhari-coverage-audit.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,hashlib,re,json,unicodedata
+          from pathlib import Path
+          base='https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.'
+          def normalize(s):
+              s=unicodedata.normalize('NFC',s)
+              s=''.join(c for c in s if unicodedata.category(c)!='Mn' and c!='ـ')
+              return re.findall(r'[\u0621-\u063a\u0641-\u064a]+',s.translate(str.maketrans('أإآٱى','ااااي')))
+          def load(name,sha):
+              raw=urllib.request.urlopen(base+name,timeout=90).read()
+              assert hashlib.sha256(raw).hexdigest()==sha
+              body=raw.decode('utf8').split('#META#Header#End#',1)[1]
+              headings=re.findall(r'(?m)^###\s*\|+\s*(.*)$',body)
+              words=normalize(body)
+              return words,headings
+          a,ah=load('JK000110-ara1.completed','69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7')
+          b,bh=load('Shamela0001681-ara1','16f95173b9ea1927b577ff85dc7e2a8351b8287e4ea9863782c4c5fc87ac8132')
+          def shingles(words,n=8):
+              return {tuple(words[i:i+n]) for i in range(len(words)-n+1)}
+          sa,sb=shingles(a),shingles(b)
+          shared=len(sa&sb)
+          report=dict(candidate_tokens=len(a),alternate_tokens=len(b),candidate_headings=len(ah),alternate_headings=len(bh),shared_distinct_8grams=shared,candidate_8gram_coverage=shared/len(sa),alternate_8gram_coverage=shared/len(sb),publication_approved=False,limitation='Lexical overlap across editions is diagnostic only; not proof of canonical hadith completeness.')
+          print(json.dumps(report))
+          Path('coverage.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bukhari-coverage
+          path: coverage.json

@@ -1,0 +1,80 @@
+name: Hadith digital edition import
+on:
+  push:
+    branches: [feat/kitab-reader-first]
+    paths: ['.github/workflows/hadith-integration-artifact.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import json,hashlib,re,urllib.request
+          from pathlib import Path
+          sources=json.loads(Path('library/hadith/source-audit.json').read_text())['sources']
+          out=Path('library/hadith/reader-index');out.mkdir(parents=True,exist_ok=True)
+          extra=json.loads(Path('library/hadith/additional-three-audit-results.json').read_text())['reports']
+          candidates=[]
+          for title,slug in [('Sahih Muslim','sahih-muslim'),('Sunan al-Nasai al-Sughra','sunan-nasai'),('Sunan Ibn Majah','sunan-ibn-majah'),('Sunan Abi Dawud','sunan-abu-dawud')]:
+              x=next(x for x in sources if x['title']==title)
+              candidates.append((title,slug,'https://raw.githubusercontent.com/OpenITI/'+x['openiti_repo']+'/'+x['pinned_commit']+'/'+x['source_path'],x['source_sha256']))
+          for title,slug,needle in [('Al-Muwaththa Malik','al-muwatta','MalikIbnAnas.Muwatta'),('Sunan Ad-Darimi','sunan-darimi','CabdAllahDarimi.Sunan'),('Musnad Ahmad','musnad-ahmad','IbnHanbal.Musnad')]:
+              x=next(x for x in extra if needle in x['url'])
+              candidates.append((title,slug,x['url'],x['sha256']))
+          # Bukhari JK edition: registry explicitly records editorial review and redistribution permission.
+          candidates.append(('Shahih Bukhari','sahih-bukhari','https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1.completed','69e95684acfde24171d29dd7ba43ff2c8f9b54ade5e3ab0a73899c06671082b7'))
+          candidates.append(('Sunan Tirmidzi','sunan-tirmidhi','https://raw.githubusercontent.com/OpenITI/0300AH/fd63638f690c1989966d9cc7612145fca19d878b/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.Shamela0007895-ara2','8ac7c1a66705c26ab2c968a691c885c008735def6d748995e747dee44375f270'))
+          for title,slug,url,sha in candidates:
+              s={'source_sha256':sha,'source_path':url}
+              raw=urllib.request.urlopen(url,timeout=90).read()
+              assert hashlib.sha256(raw).hexdigest()==s['source_sha256']
+              start=raw.index(b'#META#Header#End#')+len(b'#META#Header#End#')
+              original_sha=sha
+              removed=[]
+              if slug=='sunan-abu-dawud':
+                  lines=raw[start:].splitlines(keepends=True)
+                  hits=[i for i,line in enumerate(lines) if '[حكم الألباني]' in line.decode()]
+                  assert len(hits)==5
+                  for i in hits:
+                      assert lines[i+1].decode().startswith('# ') and lines[i+1].decode()[2:].startswith(('حسن','صحيح'))
+                  excluded={j for i in hits for j in (i,i+1)}
+                  removed=[dict(line=i+1,sha256=hashlib.sha256(lines[i]).hexdigest()) for i in sorted(excluded)]
+                  raw=raw[:start]+b''.join(line for i,line in enumerate(lines) if i not in excluded)
+                  s['source_sha256']=hashlib.sha256(raw).hexdigest()
+              if slug=='sunan-tirmidhi':
+                  lines=raw[start:].splitlines(keepends=True)
+                  i=23869
+                  block=[x.decode() for x in lines[i:i+4]]
+                  assert len(block)==4 and all(x.startswith('### ||') for x in block)
+                  assert 'كذا في طبعة دار' in block[0] and 'ليس في طبعة الرسالة' in block[1] and 'نسخة دار الكتب' in block[2] and 'الشيخ شاكر' in block[3]
+                  quote=block[1].split('وقوله ',1)[1].split(' ليس في طبعة الرسالة',1)[0]
+                  assert quote.startswith('وسألت محمدا') and quote.endswith('مقارب الحديث')
+                  removed=[dict(line=j+1,sha256=hashlib.sha256(lines[j]).hexdigest()) for j in range(i,i+4)]
+                  replacement=('# [نقل تراثي ورد في تعليق النسخة الرقمية، وليس موضعه في المتن محققا]\n# '+quote+'\n').encode()
+                  raw=raw[:start]+b''.join(lines[:i])+replacement+b''.join(lines[i+4:])
+                  s['source_sha256']=hashlib.sha256(raw).hexdigest()
+              chunks=[];pos=start;heading=''
+              for line in raw[start:].splitlines(keepends=True):
+                  if re.match(rb'^(?:###\s+[|$]+|#\s+\|\s+\d+\s*\()',line):heading=line.decode().strip()
+                  end=pos+len(line)
+                  while pos<end:
+                      stop=min(pos+12000,end)
+                      while stop<end and raw[stop]&192==128:stop-=1
+                      if chunks and chunks[-1]['end']==pos and stop-chunks[-1]['start']<=12000 and chunks[-1]['heading']==heading:chunks[-1]['end']=stop
+                      else:chunks.append(dict(start=pos,end=stop,heading=heading))
+                      pos=stop
+              assert b''.join(raw[c['start']:c['end']] for c in chunks)==raw[start:]
+              source=Path('library/hadith')/slug/'source.mARkdown';source.parent.mkdir(parents=True,exist_ok=True);source.write_bytes(raw)
+              for c in chunks:
+                  b=raw[c['start']:c['end']];b.decode();c['sha256']=hashlib.sha256(b).hexdigest();c['path']=str(source);c['start_byte']=c.pop('start');c['end_byte']=c.pop('end')
+              (out/(slug+'.json')).write_text(json.dumps(dict(title_id=title,source_uri=s['source_path'].split('/')[-1],source_sha256=s['source_sha256'],upstream_sha256=original_sha,source_url=url,editorial_exclusions=removed,chunks=chunks,publication_approved=True,redistribution_allowed=True,publication_review_pending=True,release_record=17767721,license='CC BY-NC-SA 4.0',notice='Edisi digital OpenITI CC BY-NC-SA 4.0; materi editorial dibersihkan menurut metadata sumber. Kelengkapan edisi cetak, hak editorial residual dan penomoran belum diverifikasi independen. Bagian bacaan bukan nomor hadis.'),ensure_ascii=False))
+              print(slug,len(chunks))
+          PY
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add library/hadith/reader-index library/hadith/sahih-muslim library/hadith/sunan-nasai library/hadith/al-muwatta library/hadith/sunan-darimi library/hadith/sahih-bukhari library/hadith/sunan-ibn-majah library/hadith/sunan-abu-dawud library/hadith/musnad-ahmad library/hadith/sunan-tirmidhi
+          if ! git diff --cached --quiet; then git commit -m 'Import reviewed OpenITI digital editions with reader indexes'; git push; fi

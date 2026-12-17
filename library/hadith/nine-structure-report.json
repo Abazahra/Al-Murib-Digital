@@ -1,0 +1,86 @@
+{
+  "run": 49916754063,
+  "reports": [
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.Shamela0001681-ara1",
+      "bytes": 6039255,
+      "sha256": "16f95173b9ea1927b577ff85dc7e2a8351b8287e4ea9863782c4c5fc87ac8132",
+      "heading_count": 12887,
+      "page_marker_count": 12531,
+      "structure": "heading_markers",
+      "publication_approved": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0261Muslim/0261Muslim.Sahih/0261Muslim.Sahih.Shamela0001727-ara1.mARkdown",
+      "bytes": 4933663,
+      "sha256": "8126f063f53504b68d6e9e133cec049c10acf498c501f5f4897013efc1e56d9e",
+      "heading_count": 7908,
+      "page_marker_count": 8752,
+      "structure": "heading_markers",
+      "publication_approved": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0273IbnMaja/0273IbnMaja.Sunan/0273IbnMaja.Sunan.Shamela0001198-ara1",
+      "bytes": 2535073,
+      "sha256": "a8ca427804457198efc8cb516bb5ad91da500a9d8fe1a697a7e11e5239a07782",
+      "heading_count": 5804,
+      "page_marker_count": 5911,
+      "structure": "heading_markers",
+      "publication_approved": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0275AbuDawudSijistani/0275AbuDawudSijistani.Sunan/0275AbuDawudSijistani.Sunan.Shamela0001726-ara1",
+      "bytes": 3398133,
+      "sha256": "f153a439d58e7fbeded321cd6ba9cba3b5402c5d3b3286ca3dde9b620d6feef6",
+      "heading_count": 8093,
+      "page_marker_count": 7207,
+      "structure": "heading_markers",
+      "publication_approved": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0300AH/fd63638f690c1989966d9cc7612145fca19d878b/data/0279Tirmidhi/0279Tirmidhi.Sunan/0279Tirmidhi.Sunan.Shamela0001435-ara1",
+      "bytes": 3702921,
+      "sha256": "965e8032d319ca639eebeac0f213a154acb379e3faaf49fd9a46b1f9289ec6e2",
+      "heading_count": 6219,
+      "page_marker_count": 3004,
+      "structure": "heading_markers",
+      "publication_approved": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0325AH/515c48147f3da852f6c2a0a8edc3f703a206a335/data/0303Nasai/0303Nasai.SunanSughra/0303Nasai.SunanSughra.Shamela0000829-ara1",
+      "bytes": 3460338,
+      "sha256": "be25ffbca47a4274c181e8955c1f91e5abaeabcebb826c0ef1997650ea27c50c",
+      "heading_count": 8389,
+      "page_marker_count": 2578,
+      "structure": "heading_markers",
+      "publication_approved": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0250AH/f696aad3d7ebc3c4fcaf0ef9f8fd6d17df736797/data/0241IbnHanbal/0241IbnHanbal.Musnad/0241IbnHanbal.Musnad.Shamela0025794-ara1.mARkdown",
+      "bytes": 15695392,
+      "sha256": "00ee0f74327d83af587153983d04ad45367fea42338566c82e871df30c2ceaa6",
+      "heading_count": 1339,
+      "page_marker_count": 23114,
+      "structure": "heading_markers",
+      "publication_approved": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0200AH/2ed08acc15faa3f8211023528b4d9732b4483db3/data/0179MalikIbnAnas/0179MalikIbnAnas.Muwatta/0179MalikIbnAnas.Muwatta.Shamela0001699-ara1.completed",
+      "bytes": 1397896,
+      "sha256": "1402840d20bf094e127d75450d0e77df82ca2f056c9c426300f6758a3ca1d3fb",
+      "heading_count": 763,
+      "page_marker_count": 2585,
+      "structure": "heading_markers",
+      "publication_approved": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenITI/0275AH/bcd338b0a4d98cfda90ff189320ddc4142e0f992/data/0255CabdAllahDarimi/0255CabdAllahDarimi.Sunan/0255CabdAllahDarimi.Sunan.JK000842-ara1",
+      "bytes": 1574728,
+      "sha256": "9018a1a6cb4301d4e085c0f35a248cc0e0b4d88b4deed8ab2ee92995a5c8b248",
+      "heading_count": 0,
+      "page_marker_count": 1030,
+      "structure": "unstructured_review_required",
+      "publication_approved": false
+    }
+  ]
+}
