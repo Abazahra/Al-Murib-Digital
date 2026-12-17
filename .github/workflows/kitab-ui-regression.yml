@@ -1,7 +1,7 @@
 name: Kitab UI regression
 on:
   push:
-    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout, feat/version-4.3, feat/desktop-sidebar-4.4]
+    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout, feat/version-4.3, feat/desktop-sidebar-4.4, feat/professional-desktop-4.5]
     paths: ['index.html','.github/workflows/kitab-ui-regression.yml']
 permissions:
   contents: read
@@ -33,6 +33,8 @@ jobs:
               if(width>=1024){assert.equal(layout.navX,0);assert.equal(layout.navY,0);assert.equal(layout.navW,224);assert.equal(layout.shellW,width);}
               else {assert.ok(layout.navBottom>=899);assert.ok(layout.navY>800);}
               await page.screenshot({path:'kitab-layout-'+width+'.png',fullPage:true});
+              assert.equal(await page.locator('#desktopLibrarySummary').isVisible(),width>=1024);
+              assert.equal(await page.locator('#desktopLibraryTotal').textContent(),'Total koleksi: 27 kitab');
               const cards=page.locator('#kitabCategories button');
               for(const [i,count] of [6,3,2,3,4,9].entries()){
                 await cards.nth(i).click();
