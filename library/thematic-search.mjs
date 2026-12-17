@@ -20,9 +20,17 @@ export function contextualMatches(raw,groups){
   let quote=lines.slice(start,end).join('\n');
   if(quote.length>2500){start=i;end=Math.min(lines.length,i+3);quote=core;}
   const body=quote.split('\n').filter(line=>!/^\s*###/.test(line)).join('\n').replace(/PageV\d+P\d+/g,'');
-  const letters=(body.match(/[\u0621-\u064a]/g)||[]).length;
   const bodyMatch=scorePassage(body,groups)>0;
-  const score=100*groups.length+100*Number(bodyMatch)+Math.min(60,letters/5);
+  const words=normalizeArabic(body).replace(/~~|PageV\d+P\d+|ms\d+/g,' ').split(/\s+/).filter(Boolean);
+  let closest=Infinity;
+  for(let j=0;j<words.length;j++){
+   for(let k=1;k<=Math.min(24,words.length-j);k++){
+    if(k>=closest)break;
+    if(scorePassage(words.slice(j,j+k).join(' '),groups)){closest=k;break;}
+   }
+  }
+  const clauses=body.split(/[،؛.!؟\n]+/).filter(c=>scorePassage(c,groups)>0).length;
+  const score=100*groups.length+100*Number(bodyMatch)+(Number.isFinite(closest)?60/closest:0)+Math.min(3,clauses)*15;
   hits.push({quote,score,kind:bodyMatch?'body':'heading-context'});
   i=end-1;
  }
@@ -64,5 +72,14 @@ export async function searchIndexedBooks(query,{fetcher=fetch,base='./',onProgre
   }catch(e){if(signal?.aborted)throw e;errors.push({id:book.id,message:String(e.message)});}
   onProgress({searched,failed:errors.length,total:totalBooks});
  }
- return {hits:hits.sort((a,b)=>b.score-a.score).slice(0,limit),errors,searched,unsupported:false};
+ const ranked=hits.sort((a,b)=>b.score-a.score);
+ const byBook=new Map();
+ for(const hit of ranked){if(!byBook.has(hit.id))byBook.set(hit.id,[]);byBook.get(hit.id).push(hit);}
+ const diverse=[];
+ for(let round=0;diverse.length<limit;round++){
+  const batch=Array.from(byBook.values(),items=>items[round]).filter(Boolean).sort((a,b)=>b.score-a.score);
+  if(!batch.length)break;
+  diverse.push(...batch.slice(0,limit-diverse.length));
+ }
+ return {hits:diverse,matchedBooks:byBook.size,errors,searched,unsupported:false};
 }
