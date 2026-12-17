@@ -18,10 +18,10 @@ jobs:
           out=Path('library/hadith/reader-index');out.mkdir(parents=True,exist_ok=True)
           extra=json.loads(Path('library/hadith/additional-three-audit-results.json').read_text())['reports']
           candidates=[]
-          for title,slug in [('Sahih Muslim','sahih-muslim'),('Sunan al-Nasai al-Sughra','sunan-nasai')]:
+          for title,slug in [('Sahih Muslim','sahih-muslim'),('Sunan al-Nasai al-Sughra','sunan-nasai'),('Sunan Ibn Majah','sunan-ibn-majah'),('Sunan Abi Dawud','sunan-abu-dawud')]:
               x=next(x for x in sources if x['title']==title)
               candidates.append((title,slug,'https://raw.githubusercontent.com/OpenITI/'+x['openiti_repo']+'/'+x['pinned_commit']+'/'+x['source_path'],x['source_sha256']))
-          for title,slug,needle in [('Al-Muwaththa Malik','al-muwatta','MalikIbnAnas.Muwatta'),('Sunan Ad-Darimi','sunan-darimi','CabdAllahDarimi.Sunan')]:
+          for title,slug,needle in [('Al-Muwaththa Malik','al-muwatta','MalikIbnAnas.Muwatta'),('Sunan Ad-Darimi','sunan-darimi','CabdAllahDarimi.Sunan'),('Musnad Ahmad','musnad-ahmad','IbnHanbal.Musnad')]:
               x=next(x for x in extra if needle in x['url'])
               candidates.append((title,slug,x['url'],x['sha256']))
           # Bukhari JK edition: registry explicitly records editorial review and redistribution permission.
@@ -31,6 +31,18 @@ jobs:
               raw=urllib.request.urlopen(url,timeout=90).read()
               assert hashlib.sha256(raw).hexdigest()==s['source_sha256']
               start=raw.index(b'#META#Header#End#')+len(b'#META#Header#End#')
+              original_sha=sha
+              removed=[]
+              if slug=='sunan-abu-dawud':
+                  lines=raw[start:].splitlines(keepends=True)
+                  hits=[i for i,line in enumerate(lines) if '[حكم الألباني]' in line.decode()]
+                  assert len(hits)==5
+                  for i in hits:
+                      assert lines[i+1].decode().startswith('# ') and lines[i+1].decode()[2:].startswith(('حسن','صحيح'))
+                  excluded={j for i in hits for j in (i,i+1)}
+                  removed=[dict(line=i+1,sha256=hashlib.sha256(lines[i]).hexdigest()) for i in sorted(excluded)]
+                  raw=raw[:start]+b''.join(line for i,line in enumerate(lines) if i not in excluded)
+                  s['source_sha256']=hashlib.sha256(raw).hexdigest()
               chunks=[];pos=start;heading=''
               for line in raw[start:].splitlines(keepends=True):
                   if re.match(rb'^(?:###\s+[|$]+|#\s+\|\s+\d+\s*\()',line):heading=line.decode().strip()
@@ -45,11 +57,11 @@ jobs:
               source=Path('library/hadith')/slug/'source.mARkdown';source.parent.mkdir(parents=True,exist_ok=True);source.write_bytes(raw)
               for c in chunks:
                   b=raw[c['start']:c['end']];b.decode();c['sha256']=hashlib.sha256(b).hexdigest();c['path']=str(source);c['start_byte']=c.pop('start');c['end_byte']=c.pop('end')
-              (out/(slug+'.json')).write_text(json.dumps(dict(title_id=title,source_uri=s['source_path'].split('/')[-1],source_sha256=s['source_sha256'],chunks=chunks,publication_approved=True,redistribution_allowed=True,publication_review_pending=True,release_record=17767721,license='CC BY-NC-SA 4.0',notice='Edisi digital OpenITI CC BY-NC-SA 4.0; materi editorial dibersihkan menurut metadata sumber. Kelengkapan edisi cetak, hak editorial residual dan penomoran belum diverifikasi independen. Bagian bacaan bukan nomor hadis.'),ensure_ascii=False))
+              (out/(slug+'.json')).write_text(json.dumps(dict(title_id=title,source_uri=s['source_path'].split('/')[-1],source_sha256=s['source_sha256'],upstream_sha256=original_sha,source_url=url,editorial_exclusions=removed,chunks=chunks,publication_approved=True,redistribution_allowed=True,publication_review_pending=True,release_record=17767721,license='CC BY-NC-SA 4.0',notice='Edisi digital OpenITI CC BY-NC-SA 4.0; materi editorial dibersihkan menurut metadata sumber. Kelengkapan edisi cetak, hak editorial residual dan penomoran belum diverifikasi independen. Bagian bacaan bukan nomor hadis.'),ensure_ascii=False))
               print(slug,len(chunks))
           PY
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add library/hadith/reader-index library/hadith/sahih-muslim library/hadith/sunan-nasai library/hadith/al-muwatta library/hadith/sunan-darimi library/hadith/sahih-bukhari
+          git add library/hadith/reader-index library/hadith/sahih-muslim library/hadith/sunan-nasai library/hadith/al-muwatta library/hadith/sunan-darimi library/hadith/sahih-bukhari library/hadith/sunan-ibn-majah library/hadith/sunan-abu-dawud library/hadith/musnad-ahmad
           if ! git diff --cached --quiet; then git commit -m 'Import reviewed OpenITI digital editions with reader indexes'; git push; fi
