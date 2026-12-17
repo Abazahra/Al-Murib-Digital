@@ -172,7 +172,7 @@
                             <h1 class="font-bold text-base tracking-tight">Al-Mu'rib Digital</h1>
                             <span class="arabic-text text-amber-300 text-base font-bold leading-none">المُعْرِبُ الرَّقْمِيُّ</span>
                         </div>
-                        <p class="text-[11px] text-emerald-200">Nahwu • Sharaf • Balaghah • Al-Bayān</p><p class="text-[10px] text-emerald-200">Kajian Qur'an, Hadis, Fikih, dan Kitab Turats</p><p class="text-[11px] text-amber-300 font-semibold">Created by: Q-Yuz. Version 4.6</p>
+                        <p class="text-[11px] text-emerald-200">Nahwu • Sharaf • Balaghah • Al-Bayān</p><p class="text-[10px] text-emerald-200">Kajian Qur'an, Hadis, Fikih, dan Kitab Turats</p><p class="text-[11px] text-amber-300 font-semibold">Created by: Q-Yuz. Version 4.6.1</p>
                     </div>
                 </div>
 
@@ -2215,7 +2215,7 @@ button.onclick=async()=>{
  try{
  const data=await searchIndexedBooks(q,{signal:current.signal,onProgress:p=>{if(controller===current)status.textContent='Diperiksa '+(p.searched+p.failed)+'/'+p.total+' kitab';}});
  if(current.signal.aborted)return;
- status.textContent=data.unsupported?'Istilah belum dikenali. Coba kata kunci Arab atau Indonesia yang lebih sederhana.':data.hits.length+' hasil · '+data.searched+'/27 kitab terbaca'+(data.errors.length?' · '+data.errors.length+' gagal':'');
+ status.textContent=data.unsupported?'Istilah belum dikenali. Coba kata kunci Arab atau Indonesia yang lebih sederhana.':data.hits.length+' hasil · '+data.matchedBooks+' kitab cocok · '+data.searched+'/27 kitab terbaca'+(data.errors.length?' · '+data.errors.length+' gagal':'');
  for(const hit of data.hits){const card=add(results,'article','','border rounded-xl p-3 space-y-2');add(card,'h3',hit.title,'font-bold');add(card,'p',hit.kind==='body'?'Kecocokan isi':'Kecocokan judul/konteks','text-xs');if(hit.heading)add(card,'p',hit.heading,'text-sm');const quote=add(card,'blockquote',hit.quote,'font-arabic whitespace-pre-wrap break-words');quote.dir='rtl';add(card,'p',[hit.source,hit.path,'Bagian '+(hit.chunk+1)].filter(Boolean).join(' · '),'text-xs break-all');const open=add(card,'button','Buka kitab dan kaji ibarat','border rounded-lg p-2 text-emerald-800');open.type='button';open.onclick=()=>document.dispatchEvent(new CustomEvent('thematic-open-reader',{detail:hit}));}
  if(data.errors.length)add(results,'p',data.errors.map(e=>e.id+': '+e.message).join('; '),'text-xs');
  }catch(e){if(!current.signal.aborted)status.textContent='Gagal: '+e.message;}finally{if(controller===current)button.disabled=false;}
