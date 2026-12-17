@@ -20,9 +20,17 @@ export function contextualMatches(raw,groups){
   let quote=lines.slice(start,end).join('\n');
   if(quote.length>2500){start=i;end=Math.min(lines.length,i+3);quote=core;}
   const body=quote.split('\n').filter(line=>!/^\s*###/.test(line)).join('\n').replace(/PageV\d+P\d+/g,'');
-  const letters=(body.match(/[\u0621-\u064a]/g)||[]).length;
   const bodyMatch=scorePassage(body,groups)>0;
-  const score=100*groups.length+100*Number(bodyMatch)+Math.min(60,letters/5);
+  const words=normalizeArabic(body).replace(/~~|PageV\d+P\d+|ms\d+/g,' ').split(/\s+/).filter(Boolean);
+  let closest=Infinity;
+  for(let j=0;j<words.length;j++){
+   for(let k=1;k<=Math.min(24,words.length-j);k++){
+    if(k>=closest)break;
+    if(scorePassage(words.slice(j,j+k).join(' '),groups)){closest=k;break;}
+   }
+  }
+  const clauses=body.split(/[،؛.!؟\n]+/).filter(c=>scorePassage(c,groups)>0).length;
+  const score=100*groups.length+100*Number(bodyMatch)+(Number.isFinite(closest)?60/closest:0)+Math.min(3,clauses)*15;
   hits.push({quote,score,kind:bodyMatch?'body':'heading-context'});
   i=end-1;
  }
