@@ -6,6 +6,25 @@ export const catalog={tafsir:['ibn-kathir','al-kashshaf','al-jalalayn'],fiqh:['a
 const languageBooks={nahwu:books,sharaf:sharafBooks,balagha:balaghaBooks};
 export const totalBooks=16+Object.values(languageBooks).flat().length;
 const decoder=new TextDecoder('utf-8',{fatal:true});
+
+// Preserve contiguous source text, prefer substantive body over headings.
+export function contextualMatches(raw,groups){
+ const lines=raw.split('\n'),hits=[];
+ for(let i=0;i<lines.length;i++){
+  const core=lines.slice(i,i+3).join('\n');
+  if(core.length>2500||!scorePassage(core,groups))continue;
+  let start=Math.max(0,i-2),end=Math.min(lines.length,i+5);
+  let quote=lines.slice(start,end).join('\n');
+  if(quote.length>2500){start=i;end=Math.min(lines.length,i+3);quote=core;}
+  const body=quote.split('\n').filter(line=>!/^\s*###/.test(line)).join('\n').replace(/PageV\d+P\d+/g,'');
+  const letters=(body.match(/[\u0621-\u064a]/g)||[]).length;
+  const bodyMatch=scorePassage(body,groups)>0;
+  const score=100*groups.length+100*Number(bodyMatch)+Math.min(60,letters/5);
+  hits.push({quote,score,kind:bodyMatch?'body':'heading-context'});
+  i=end-1;
+ }
+ return hits;
+}
 export async function searchIndexedBooks(query,{fetcher=fetch,base='./',onProgress=()=>{},signal,limit=30}={}){
  const {groups}=expandQuery(query);
  if(!groups.length)return {hits:[],errors:[],searched:0,unsupported:true};
@@ -21,14 +40,7 @@ export async function searchIndexedBooks(query,{fetcher=fetch,base='./',onProgre
     if(path!==c.path){bytes=new Uint8Array(await (await get(c.path)).arrayBuffer());path=c.path;}
     if(c.start_byte<0||c.end_byte>bytes.length||c.end_byte<=c.start_byte)throw Error('Invalid source offsets');
     const raw=decoder.decode(bytes.slice(c.start_byte,c.end_byte));
-    const paragraphs=raw.split('\n');
-    for(let i=0;i<paragraphs.length;i++){
-     const quote=paragraphs.slice(i,i+3).join('\n');
-     if(quote.length>2500||!scorePassage(quote,groups))continue;
-     const score=scorePassage(quote,groups)*100-Math.min(99,quote.length/100);
-     local.push({id,category,title:index.title_id,source:index.source_uri,heading:c.heading,chunk:number,path:c.path,quote,score});
-     i+=2;
-    }
+    for(const match of contextualMatches(raw,groups))local.push({id,category,title:index.title_id,source:index.source_uri,heading:c.heading,chunk:number,path:c.path,...match});
    }
    hits.push(...local.sort((a,b)=>b.score-a.score).slice(0,limit));searched++;
   }catch(e){if(signal?.aborted)throw e;errors.push({id,message:String(e.message)});}
@@ -43,12 +55,7 @@ export async function searchIndexedBooks(query,{fetcher=fetch,base='./',onProgre
    const passages=parsePassages(decoder.decode(bytes),book);
    const local=[];
    for(const [chunk,p] of passages.entries()){
-    const lines=p.quote.split('\n');
-    for(let i=0;i<lines.length;i++){
-     const quote=lines.slice(i,i+3).join('\n');
-     if(quote.length>2500||!scorePassage(quote,groups))continue;
-     local.push({id:book.id,category,title:book.title,heading:p.heading,chunk,path,quote,score:scorePassage(quote,groups)*100-Math.min(99,quote.length/100),pageMarkers:p.pageMarkers});i+=2;
-    }
+    for(const match of contextualMatches(p.quote,groups))local.push({id:book.id,category,title:book.title,heading:p.heading,chunk,path,pageMarkers:p.pageMarkers,...match});
    }
    hits.push(...local.sort((a,b)=>b.score-a.score).slice(0,limit));searched++;
   }catch(e){if(signal?.aborted)throw e;errors.push({id:book.id,message:String(e.message)});}
