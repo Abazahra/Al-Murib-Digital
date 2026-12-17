@@ -75,12 +75,41 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-    </style>
+    
+        .desktop-count {display:none}
+        @media (min-width:1024px) {
+          body {display:block!important;background:#f1f5f2}
+          #appShell {max-width:none!important;width:100%;padding:0 0 0 224px!important;border:0;min-height:100dvh;box-shadow:none}
+          #appShell > header {padding:8px 16px}
+          #appShell > main, #appShell > section[id^="view-"] {width:100%;max-width:1440px;margin-inline:auto;padding:24px 32px;min-width:0}
+          #appNavigation {left:0!important;top:0;bottom:0;transform:none!important;width:224px!important;max-width:224px!important;background:#064b3b!important;border:0;padding:24px 12px;overflow-y:auto}
+          #appNavigation > div {display:flex;flex-direction:column;gap:8px}
+          #appNavigation::before {content:"Al-Mu’rib Digital";display:block;color:#fcd34d;font-weight:700;font-size:19px;padding:12px 8px 28px}
+          #appNavigation button {flex-direction:row;justify-content:flex-start;gap:14px;padding:14px 12px;color:#e2f5ed}
+          #appNavigation button span {font-size:15px}
+          #appNavigation button svg {margin:0;flex-shrink:0}
+          #appNavigation button.bg-emerald-50 {background:#087c58;color:white;box-shadow:inset 3px 0 #fcd34d}
+          #kitabCategories.grid:not([hidden]) {grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+          #kitabCategories button {min-height:158px;text-align:left;padding:20px;border-width:1px;transition:transform .15s,box-shadow .15s}
+          #kitabCategories button:hover {transform:translateY(-2px);box-shadow:0 5px 14px #0001}
+          #kitabCategories button svg {margin:0 0 10px;width:32px;height:32px}
+          #kitabCategories button strong {font-size:24px}
+          #kitabCategories button span {font-size:18px}
+          #kitabCategories button:nth-child(1) {background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+          #kitabCategories button:nth-child(2) {background:#f5f3ff;border-color:#ddd6fe;color:#6d28d9}
+          #kitabCategories button:nth-child(3) {background:#fdf2f8;border-color:#fbcfe8;color:#be185d}
+          #kitabCategories button:nth-child(4) {background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+          #kitabCategories button:nth-child(5) {background:#fffbeb;border-color:#fde68a;color:#92400e}
+          #kitabCategories button:nth-child(6) {background:#fff7ed;border-color:#fed7aa;color:#c2410c}
+          .desktop-count {display:block;font-size:13px;margin-top:6px}
+          #turatsResults p[dir="rtl"] {line-height:2.1}
+        }
+</style>
 </head>
 <body class="bg-parchment-100 text-slate-800 min-h-screen flex justify-center selection:bg-emerald-200">
 
     <!-- App Container (Mobile-First Shell) -->
-    <div class="w-full max-w-2xl bg-parchment-50 min-h-screen flex flex-col shadow-xl border-x border-parchment-200 relative pb-20">
+    <div id="appShell" class="w-full max-w-2xl bg-parchment-50 min-h-screen flex flex-col shadow-xl border-x border-parchment-200 relative pb-20">
 
         <!-- App Top Bar -->
         <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-30 border-b border-emerald-800">
@@ -94,7 +123,7 @@
                             <h1 class="font-bold text-base tracking-tight">Al-Mu'rib Digital</h1>
                             <span class="arabic-text text-amber-300 text-base font-bold leading-none">المُعْرِبُ الرَّقْمِيُّ</span>
                         </div>
-                        <p class="text-[11px] text-emerald-200">Nahwu • Sharaf • Balaghah • Al-Bayān</p><p class="text-[10px] text-emerald-200">Kajian Qur'an, Hadis, Fikih, dan Kitab Turats</p><p class="text-[11px] text-amber-300 font-semibold">Created by: Q-Yuz. Version 4.3</p>
+                        <p class="text-[11px] text-emerald-200">Nahwu • Sharaf • Balaghah • Al-Bayān</p><p class="text-[10px] text-emerald-200">Kajian Qur'an, Hadis, Fikih, dan Kitab Turats</p><p class="text-[11px] text-amber-300 font-semibold">Created by: Q-Yuz. Version 4.4</p>
                     </div>
                 </div>
 
@@ -616,7 +645,7 @@
         </section>
 
         <!-- Bottom Navigation Bar (Mobile App Style) -->
-        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl bg-white/95 backdrop-blur-md border-t border-parchment-200 z-40 px-2 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+        <nav id="appNavigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl bg-white/95 backdrop-blur-md border-t border-parchment-200 z-40 px-2 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
             <div class="grid grid-cols-6 gap-1">
                 <button onclick="switchAppTab('analyze')" id="nav-analyze" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-800 bg-emerald-50 font-semibold transition">
                     <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>
@@ -2109,7 +2138,7 @@ const titles=new Map(groups.flatMap(g=>g[2]).map((id,i)=>[id,arabicTitles[i]]));
 const categories=document.getElementById('kitabCategories'),categoryView=document.getElementById('kitabCategoryView'),collection=document.getElementById('turatsCollection'),filter=document.getElementById('kitabFilter');let selectedGroup=null;
 const extraBooks=[];
 function showBooks(g){selectedGroup=g;filter.hidden=!!g;document.getElementById('kitabAdvanced').hidden=true;document.getElementById('kitabSourceNotes').hidden=true;categories.hidden=true;categories.classList.remove('grid');categoryView.hidden=false;document.getElementById('kitabCategoryTitle').textContent=g?('Kitab '+g[0]):'Hasil pencarian judul';collection.replaceChildren();for(const opt of book.options){if(opt.value.startsWith('all')||(g&&!g[2].includes(opt.value)))continue;if(!((opt.textContent+' '+titles.get(opt.value)).toLowerCase().includes(filter.value.trim().toLowerCase())))continue;const b=document.createElement('button');b.type='button';b.className='flex items-center gap-3 w-full text-left border rounded-xl p-3 bg-white';const ar=document.createElement('strong');ar.className='block text-lg';ar.lang='ar';ar.textContent=titles.get(opt.value);const label=document.createElement('span');label.className='block text-sm';label.textContent=opt.textContent;const names=document.createElement('span');names.className='flex-1 min-w-0';names.append(ar,label);const chevron=document.createElement('span');chevron.textContent='›';chevron.setAttribute('aria-hidden','true');b.append(bookIcon(),names,chevron);b.addEventListener('click',()=>{openTask('read');book.value=opt.value;document.getElementById('turatsTaskTitle').textContent='';document.getElementById('turatsBack').textContent='← Kitab '+(g?g[0]:'');book.hidden=true;document.querySelector('label[for="turatsBook"]').hidden=true;document.getElementById('turatsForm').hidden=true;document.getElementById('turatsForm').requestSubmit();});collection.append(b);}for(const item of extraBooks.filter(x=>(!g||x[0]===g[0])&&(x[1]+' '+x[2]).toLowerCase().includes(filter.value.trim().toLowerCase()))){const b=document.createElement('div');b.className='flex items-center gap-3 border-b p-3';const label=document.createElement('div');const ar=document.createElement('strong');ar.className='block text-lg';ar.textContent=item[2];const name=document.createElement('span');name.className='block text-sm';name.textContent=item[1];const note=document.createElement('small');note.className='block text-slate-500';note.textContent=item[3];label.append(ar,name,note);b.append(bookIcon(),label);const externalSources={"Shahih Muslim":"https://shamela.ws/book/1727","Sunan Nasa'i":"https://shamela.ws/book/829"};if(externalSources[item[1]]){note.textContent='Baca di sumber eksternal · Pembaca internal belum tersedia';const a=document.createElement('a');a.href=externalSources[item[1]];a.target='_blank';a.rel='noopener noreferrer';a.className='block text-emerald-800 underline text-sm mt-1';a.textContent='Buka kitab di Maktabah Syamilah';label.append(a);}collection.append(b);}if(!collection.children.length)collection.textContent='Belum ada judul yang cocok.';if(!g&&filter.value.trim()){const q=filter.value.trim();const search=document.createElement('button');search.type='button';search.className='block w-full border rounded-xl p-3 text-emerald-800 text-left';search.textContent='Telusuri isi kitab: '+q;search.addEventListener('click',()=>{openTask('search');document.getElementById('turatsForm').hidden=false;book.value='all-turats';query.value=q;document.getElementById('turatsForm').requestSubmit();});collection.append(search);}}
-for(const g of groups){const b=document.createElement('button');b.type='button';b.className='border rounded-xl p-4 bg-white text-center';const ar=document.createElement('strong');ar.className='block text-xl';ar.textContent=g[1];const label=document.createElement('span');label.className='block font-semibold';label.textContent=g[0];const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('class','w-6 h-6 mx-auto mb-2');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.7');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M12 6v15M12 6C8 3 4 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-2-1-6-1-10 2Z');icon.append(path);b.append(icon,ar,label);b.addEventListener('click',()=>{filter.value='';showBooks(g);});categories.append(b);}
+for(const g of groups){const b=document.createElement('button');b.type='button';b.className='border rounded-xl p-4 bg-white text-center';const ar=document.createElement('strong');ar.className='block text-xl';ar.textContent=g[1];const label=document.createElement('span');label.className='block font-semibold';label.textContent=g[0];const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('class','w-6 h-6 mx-auto mb-2');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.7');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M12 6v15M12 6C8 3 4 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-2-1-6-1-10 2Z');icon.append(path);const count=document.createElement("small");count.className="desktop-count";count.textContent=g[2].length+" kitab";b.append(icon,ar,label,count);b.addEventListener('click',()=>{filter.value='';showBooks(g);});categories.append(b);}
 document.getElementById('kitabCategoryBack').addEventListener('click',()=>{selectedGroup=null;filter.value='';filter.hidden=false;document.getElementById('kitabAdvanced').hidden=false;document.getElementById('kitabSourceNotes').hidden=false;categoryView.hidden=true;categories.hidden=false;categories.classList.add('grid');});filter.addEventListener('input',()=>showBooks(selectedGroup));for(const b of document.querySelectorAll('[data-turats-task]'))b.addEventListener('click',()=>{document.getElementById('turatsForm').hidden=false;});
 </script></body>
 </html>
