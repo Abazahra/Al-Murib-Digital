@@ -1,7 +1,7 @@
 name: Kitab UI regression
 on:
   push:
-    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout, feat/version-4.3]
+    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed, fix/kitab-deep-context, fix/hadith-reader-layout, feat/version-4.3, feat/desktop-sidebar-4.4]
     paths: ['index.html','.github/workflows/kitab-ui-regression.yml']
 permissions:
   contents: read
@@ -27,6 +27,12 @@ jobs:
               await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
               await page.waitForFunction(()=>document.querySelectorAll('#kitabCategories button').length===6);
               await page.evaluate(()=>switchAppTab('kitab'));
+              const layout=await page.evaluate(()=>{const nav=document.querySelector('#appNavigation').getBoundingClientRect(), shell=document.querySelector('#appShell').getBoundingClientRect(), grid=document.querySelector('#kitabCategories');return {navX:nav.x,navY:nav.y,navW:nav.width,navBottom:nav.bottom,shellW:shell.width,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,overflow:document.documentElement.scrollWidth>innerWidth};});
+              assert.equal(layout.columns,width>=1024?3:2);
+              assert.ok(!layout.overflow);
+              if(width>=1024){assert.equal(layout.navX,0);assert.equal(layout.navY,0);assert.equal(layout.navW,224);assert.equal(layout.shellW,width);}
+              else {assert.ok(layout.navBottom>=899);assert.ok(layout.navY>800);}
+              await page.screenshot({path:'kitab-layout-'+width+'.png',fullPage:true});
               const cards=page.locator('#kitabCategories button');
               for(const [i,count] of [6,3,2,3,4,9].entries()){
                 await cards.nth(i).click();
@@ -128,4 +134,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: kitab-reader-screenshots
-          path: kitab-reader-*.png
+          path: '*.png'
