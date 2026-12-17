@@ -1,14 +1,17 @@
 import {books,parsePassages} from './turats/nahwu.mjs';
 import {balaghaBooks} from './turats/balagha.mjs';
 import {sharafBooks} from './turats/sharaf.mjs';
-import {expandQuery,scorePassage} from './thematic-query.mjs';
+import {expandQuery,scorePassage,normalizeArabic} from './thematic-query.mjs';
 export const catalog={tafsir:['ibn-kathir','al-kashshaf','al-jalalayn'],fiqh:['al-mabsut','al-mudawwana','al-umm','al-mughni'],hadith:['sahih-muslim','sunan-nasai','al-muwatta','sunan-darimi','sahih-bukhari','sunan-abu-dawud','sunan-ibn-majah','musnad-ahmad','sunan-tirmidhi']};
 const languageBooks={nahwu:books,sharaf:sharafBooks,balagha:balaghaBooks};
 export const totalBooks=16+Object.values(languageBooks).flat().length;
+// Use browser-managed HTTP cache, not an unbounded in-memory corpus.
 const decoder=new TextDecoder('utf-8',{fatal:true});
 
 // Preserve contiguous source text, prefer substantive body over headings.
 export function contextualMatches(raw,groups){
+ const normalized=normalizeArabic(raw);
+ if(!groups.length||!groups.every(terms=>terms.some(term=>normalized.includes(term))))return [];
  const lines=raw.split('\n'),hits=[];
  for(let i=0;i<lines.length;i++){
   const core=lines.slice(i,i+3).join('\n');
@@ -29,7 +32,7 @@ export async function searchIndexedBooks(query,{fetcher=fetch,base='./',onProgre
  const {groups}=expandQuery(query);
  if(!groups.length)return {hits:[],errors:[],searched:0,unsupported:true};
  const hits=[],errors=[];let searched=0;
- async function get(path){const res=await fetcher(base+path,{signal});if(!res.ok)throw Error('HTTP '+res.status);return res;}
+ async function get(path){const res=await fetcher(base+path,{signal,cache:'force-cache'});if(!res.ok)throw Error('HTTP '+res.status);return res;}
  for(const [category,ids] of Object.entries(catalog))for(const id of ids){
   if(signal?.aborted)throw new DOMException('Cancelled','AbortError');
   try{
@@ -39,7 +42,7 @@ export async function searchIndexedBooks(query,{fetcher=fetch,base='./',onProgre
    for(const [number,c] of index.chunks.entries()){
     if(path!==c.path){bytes=new Uint8Array(await (await get(c.path)).arrayBuffer());path=c.path;}
     if(c.start_byte<0||c.end_byte>bytes.length||c.end_byte<=c.start_byte)throw Error('Invalid source offsets');
-    const raw=decoder.decode(bytes.slice(c.start_byte,c.end_byte));
+    const raw=decoder.decode(bytes.subarray(c.start_byte,c.end_byte));
     for(const match of contextualMatches(raw,groups))local.push({id,category,title:index.title_id,source:index.source_uri,heading:c.heading,chunk:number,path:c.path,...match});
    }
    hits.push(...local.sort((a,b)=>b.score-a.score).slice(0,limit));searched++;
