@@ -1,7 +1,7 @@
 name: Kitab UI regression
 on:
   push:
-    branches: [feat/kitab-reader-first, fix/kitab-full-translation]
+    branches: [feat/kitab-reader-first, fix/kitab-full-translation, fix/kitab-analysis-speed]
     paths: ['index.html','.github/workflows/kitab-ui-regression.yml']
 permissions:
   contents: read
@@ -105,6 +105,16 @@ jobs:
               const original=await page.locator('#turatsResults p[dir="rtl"]').textContent();
               assert.ok(!/PageV\d+P\d+|^~~/m.test(original));
               assert.ok(original.length>0);
+              await page.locator('#turatsResults').getByRole('button',{name:'Analisis ibarat',exact:true}).click();
+              assert.ok(await page.getByRole('button',{name:'Analisis cepat',exact:true}).isVisible());
+              const deep=page.getByRole('button',{name:'Analisis mendalam — pilih ibarat',exact:true});
+              assert.ok(await deep.isVisible());
+              const selection=page.locator('#turatsResults textarea');
+              assert.ok((await selection.inputValue()).trim().split(/\s+/).length<=12);
+              await selection.fill(Array(13).fill('كلمة').join(' '));
+              await deep.click();
+              assert.ok(await page.locator('#turatsResults').getByText('Pilih 1–12 kata terlebih dahulu.',{exact:true}).isVisible());
+              assert.ok(await page.locator('#view-kitab').isVisible());
               console.log('PASS '+width);
               await page.close();
             }
