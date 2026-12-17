@@ -21,7 +21,7 @@ export async function searchIndexedBooks(query,{fetcher=fetch,base='./',onProgre
     if(path!==c.path){bytes=new Uint8Array(await (await get(c.path)).arrayBuffer());path=c.path;}
     if(c.start_byte<0||c.end_byte>bytes.length||c.end_byte<=c.start_byte)throw Error('Invalid source offsets');
     const raw=decoder.decode(bytes.slice(c.start_byte,c.end_byte));
-    const paragraphs=raw.split(/\n+/);
+    const paragraphs=raw.split('\n');
     for(let i=0;i<paragraphs.length;i++){
      const quote=paragraphs.slice(i,i+3).join('\n');
      if(quote.length>2500||!scorePassage(quote,groups))continue;
@@ -43,7 +43,7 @@ export async function searchIndexedBooks(query,{fetcher=fetch,base='./',onProgre
    const passages=parsePassages(decoder.decode(bytes),book);
    const local=[];
    for(const [chunk,p] of passages.entries()){
-    const lines=p.quote.split(/\n+/);
+    const lines=p.quote.split('\n');
     for(let i=0;i<lines.length;i++){
      const quote=lines.slice(i,i+3).join('\n');
      if(quote.length>2500||!scorePassage(quote,groups))continue;
