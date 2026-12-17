@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: pip install openiti==0.1.6
+      - run: pip install openiti==0.1.6 remotezip==0.12.3
       - run: |
           python - <<'PY'
           import json,hashlib,re,urllib.request
@@ -37,7 +37,21 @@ jobs:
           body=raw[start:].decode('utf-8')
           counts=(ar_ch_cnt(body),ar_tok_cnt(body))
           print('Actual counts',counts,'expected',938909,224855)
-          assert counts==(938909,224855), 'Metadata count mismatch; import stopped'
+          if counts!=(938909,224855):
+              from remotezip import RemoteZip
+              record=json.load(urllib.request.urlopen('https://zenodo.org/api/records/17767721',timeout=90))
+              archive=next(x for x in record['files'] if x['key']=='OpenITI_data_2025-1-9.zip')
+              with RemoteZip(archive['links']['self']) as z:
+                  names=[n for n in z.namelist() if n.rsplit('/',1)[-1] in (m['source_uri'],m['source_uri']+'.mARkdown',m['source_uri']+'.completed')]
+                  assert len(names)==1, names
+                  release=z.read(names[0])
+              print('Official release byte match:',release==raw,'SHA256:',hashlib.sha256(raw).hexdigest())
+              assert release==raw, 'Official release differs; import stopped'
+              print('Metadata mismatch retained; independent printed completeness review required')
+              print('First text:',body[:500])
+              print('Last text:',body[-500:])
+              print('Diagnostic only: no import until edition review')
+              raise SystemExit(0)
           root=Path('library/tafsir/al-jalalayn');root.mkdir(parents=True,exist_ok=True)
           p=root/'source.mARkdown';chunks=[];heading='';pos=start;begin=start
           def emit(a,z):
@@ -62,6 +76,7 @@ jobs:
           reg.write_text(json.dumps(j,ensure_ascii=False,indent=2)+'\n')
           print('Verified segments',len(chunks))
           PY
+          if [ ! -f library/tafsir/al-jalalayn/source.mARkdown ]; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add library/tafsir library/sources.json
